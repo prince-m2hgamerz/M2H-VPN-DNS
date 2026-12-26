@@ -215,11 +215,17 @@ deterministic gzip twin is 6,368 bytes (SHA-256
 The official origin is **`https://m2hvpn.m2hwebsolution.in`** — a Vercel static
 deployment of `public/`. The same host serves the website, the signed directory
 and the signed release feed; no Cloudflare Pages/Wrangler configuration or
-`gh-pages` branch is used. `public/vercel.json` enables clean URLs, sets the
+`gh-pages` branch is used. The project-root `vercel.json` and `public/vercel.json`
+are identical copies: Vercel Git deployments read `vercel.json` from the
+repository root while serving the auto-detected `public/` output directory,
+whereas CLI deployments from `public/` or staged `site/` read the copy inside
+that directory. Together they enable clean URLs, set the
 `Cache-Control: public, max-age=0, must-revalidate` policy on signed feeds and
-aliases, and applies security headers (CSP restricted to `'self'`, HSTS,
+aliases, and apply security headers (CSP restricted to `'self'`, HSTS,
 `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
-`Permissions-Policy`).
+`Permissions-Policy`). The Vercel project is connected to the GitHub repository
+(production branch `main`), so pushes to `main` auto-deploy the site; keep both
+`vercel.json` files identical when changing headers or caching rules.
 
 Built-in app endpoints (`rust_core/src/directory_registry.rs`,
 `rust_core/src/integrity_registry.rs`):
@@ -257,8 +263,10 @@ One-time setup:
 2. Create (or link) a dedicated Vercel project for `public/` (do not reuse the
    `m2hwebsolution.in` project) and attach `m2hvpn.m2hwebsolution.in` to it. Add
    the DNS record Vercel requests for the subdomain (CNAME / verification record)
-   at the DNS host for `m2hwebsolution.in`. Deploy with `npx vercel deploy public
-   --prod` (or let the workflow deploy).
+   at the DNS host for `m2hwebsolution.in`. The project is linked to the GitHub
+   repository (production branch `main`) and `vercel.json` exists identically at
+   the repository root and in `public/`. Deploy with `npx vercel deploy public
+   --prod` (or let Git/CI deploy).
 3. The app ships with the verified directory bundled at
    `app/assets/directory/manifest.json` (+ `manifest.sig`) as the offline seed.
    At runtime it uses the official origin above, with same-origin mirrors,

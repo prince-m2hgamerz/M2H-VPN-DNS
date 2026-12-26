@@ -73,15 +73,17 @@ The workflow never commits generated feeds. The committed snapshots under `publi
 
 ## Website and Vercel deployment
 
-`public/` is a self-contained static site (HTML, `styles.css`, `app.js`, local fonts and images, no external scripts, analytics or trackers). `public/vercel.json` enables clean URLs (`/features`, `/directory`, `/releases`, `/privacy`, ...), sets `Cache-Control: public, max-age=0, must-revalidate` for signed feeds and aliases, and applies CSP (`'self'` only), HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` headers.
+`public/` is a self-contained static site (HTML, `styles.css`, `app.js`, local fonts and images, no external scripts, analytics or trackers). `vercel.json` exists as **two identical copies** — at the repository root and at `public/vercel.json` — enabling clean URLs (`/features`, `/directory`, `/releases`, `/privacy`, ...), setting `Cache-Control: public, max-age=0, must-revalidate` for signed feeds and aliases, and applying CSP (`'self'` only), HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` headers. Vercel Git deployments read the root `vercel.json` while serving the auto-detected `public/` output directory; CLI deployments from `public/` or staged `site/` read the copy inside that directory. Keep both files identical.
+
+The dedicated Vercel project `m2h-vpndns` (separate from `m2hwebsolution.in`) is linked to the `prince-m2hgamerz/M2H-VPN-DNS` GitHub repository with production branch `main`, so pushing to `main` auto-deploys the site. The custom subdomain `m2hvpn.m2hwebsolution.in` is attached to it with the Cloudflare record `CNAME m2hvpn → c80d1b54c783f9b8.vercel-dns-017.com.` (proxy off / DNS only).
 
 Manual deployment from a workstation authenticated with the Vercel CLI:
 
 ```powershell
-npx vercel deploy public --prod
+npx vercel deploy public --prod --project m2h-vpndns
 ```
 
-The dedicated Vercel project for this site must be separate from the existing `m2hwebsolution.in` project, and the custom subdomain `m2hvpn.m2hwebsolution.in` must be attached to it in Vercel (Domains). The DNS record Vercel requests for the subdomain (CNAME/verification) must exist at the DNS provider for `m2hwebsolution.in`.
+If Git deployments ever serve 404s for clean URLs (`/privacy`, `/releases`) or omit the CSP headers, check that the root `vercel.json` exists and matches `public/vercel.json`.
 
 ## Android release
 
