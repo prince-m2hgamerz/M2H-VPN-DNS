@@ -66,7 +66,7 @@ class DirectoryController extends ChangeNotifier {
   Future<void> refreshQuarantine() async {
     try {
       final ids = await rust.quarantinedNodeIds();
-      debugPrint('[vesper-quarantine] store ids=$ids');
+      debugPrint('[m2h-quarantine] store ids=$ids');
       final next = ids.toSet();
       if (setEquals(next, _quarantined)) {
         return;

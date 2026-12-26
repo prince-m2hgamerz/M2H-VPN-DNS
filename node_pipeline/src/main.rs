@@ -12,7 +12,7 @@ use node_aggregator::run::{self, RunOptions};
 #[command(
     name = "node-aggregator",
     version,
-    about = "Build, tunnel-verify, rank, sign and emit the Vesper VPN location directory"
+    about = "Build, tunnel-verify, rank, sign and emit the M.2.H VPN & DNS location directory"
 )]
 struct Cli {
     #[arg(long, default_value = "sources.toml")]

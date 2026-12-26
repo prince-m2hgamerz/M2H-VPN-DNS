@@ -1,13 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:vesper/core/social_links.dart';
-import 'package:vesper/l10n/app_locale.dart';
-import 'package:vesper/theme/app_colors.dart';
-import 'package:vesper/theme/app_theme.dart';
-import 'package:vesper/widgets/connect_hub.dart';
-import 'package:vesper/widgets/socials_sheet.dart';
-import 'package:vesper/widgets/support_button.dart';
+import 'package:m2h_vpn_dns/core/social_links.dart';
+import 'package:m2h_vpn_dns/l10n/app_locale.dart';
+import 'package:m2h_vpn_dns/theme/app_colors.dart';
+import 'package:m2h_vpn_dns/theme/app_theme.dart';
+import 'package:m2h_vpn_dns/widgets/connect_hub.dart';
+import 'package:m2h_vpn_dns/widgets/socials_sheet.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -52,75 +51,51 @@ void _expectNoBannedHues(WidgetTester tester) {
 }
 
 void main() {
-  setUpAll(() {
-    SocialLinks.hydrate(const [
-      SocialLink(
-        platform: SocialPlatform.github,
-        name: 'GitHub',
-        handle: '@HM-dev3',
-        url: 'https://github.com/HM-dev3',
-      ),
-      SocialLink(
-        platform: SocialPlatform.telegram,
-        name: 'Telegram',
-        handle: '@hasib_on',
-        url: 'https://t.me/hasib_on',
-      ),
-      SocialLink(
-        platform: SocialPlatform.x,
-        name: 'X',
-        handle: '@hasib_on',
-        url: 'https://x.com/hasib_on',
-      ),
-      SocialLink(
-        platform: SocialPlatform.instagram,
-        name: 'Instagram',
-        handle: '@hasib_on_',
-        url:
-            'https://www.instagram.com/hasib_on_?jplx=MTV6bnNvMDF1c3V1cA==',
-      ),
-      SocialLink(
-        platform: SocialPlatform.tiktok,
-        name: 'TikTok',
-        handle: '@hasib_on',
-        url: 'https://tiktok.com/@hasib_on',
-      ),
-      SocialLink(
-        platform: SocialPlatform.facebook,
-        name: 'Facebook',
-        handle: 'Facebook',
-        url: 'https://www.facebook.com/share/19vHjuY2Ys/',
-      ),
-    ], 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
-  });
-
   tearDown(() {
     AppLocale.set('en');
     AppColors.setLight(false);
   });
 
-  test('registry keeps the exact six verified links', () {
-    expect(SocialLinks.all.length, 6);
+  test('registry keeps the exact four official M.2.H links', () {
+    expect(SocialLinks.all.length, 4);
+    expect(
+      SocialLinks.all.map((link) => link.platform).toList(),
+      [
+        SocialPlatform.github,
+        SocialPlatform.telegram,
+        SocialPlatform.instagram,
+        SocialPlatform.email,
+      ],
+    );
     SocialLink by(SocialPlatform platform) =>
         SocialLinks.all.firstWhere((link) => link.platform == platform);
-    expect(by(SocialPlatform.github).handle, '@HM-dev3');
-    expect(by(SocialPlatform.github).url, 'https://github.com/HM-dev3');
-    expect(by(SocialPlatform.telegram).handle, '@hasib_on');
-    expect(by(SocialPlatform.telegram).url, 'https://t.me/hasib_on');
-    expect(by(SocialPlatform.x).handle, '@hasib_on');
-    expect(by(SocialPlatform.x).url, 'https://x.com/hasib_on');
-    expect(by(SocialPlatform.instagram).handle, '@hasib_on_');
-    expect(
-      by(SocialPlatform.instagram).url,
-      'https://www.instagram.com/hasib_on_?jplx=MTV6bnNvMDF1c3V1cA==',
-    );
-    expect(by(SocialPlatform.tiktok).handle, '@hasib_on');
-    expect(by(SocialPlatform.tiktok).url, 'https://tiktok.com/@hasib_on');
-    expect(by(SocialPlatform.facebook).url,
-        'https://www.facebook.com/share/19vHjuY2Ys/');
+    expect(by(SocialPlatform.github).name, 'GitHub');
+    expect(by(SocialPlatform.github).handle, '@prince-m2hgamerz');
+    expect(by(SocialPlatform.github).url, 'https://github.com/prince-m2hgamerz');
+    expect(by(SocialPlatform.telegram).name, 'Telegram');
+    expect(by(SocialPlatform.telegram).handle, '@m2hgamerz');
+    expect(by(SocialPlatform.telegram).url, 'https://t.me/m2hgamerz');
+    expect(by(SocialPlatform.instagram).name, 'Instagram');
+    expect(by(SocialPlatform.instagram).handle, '@m2hgamerz');
+    expect(by(SocialPlatform.instagram).url, 'https://instagram.com/m2hgamerz');
+    expect(by(SocialPlatform.email).name, 'Email');
+    expect(by(SocialPlatform.email).handle, 'help@m2hwebsolution.in');
+    expect(by(SocialPlatform.email).url, 'mailto:help@m2hwebsolution.in');
     for (final link in SocialLinks.all) {
-      expect(Uri.parse(link.url).scheme, 'https');
+      expect(isAllowedSocialUrl(link.url), isTrue, reason: link.url);
     }
+  });
+
+  test('open-social validation allows only https and mailto links', () {
+    expect(isAllowedSocialUrl('https://instagram.com/m2hgamerz'), isTrue);
+    expect(isAllowedSocialUrl('mailto:help@m2hwebsolution.in'), isTrue);
+    expect(isAllowedSocialUrl('http://example.com'), isFalse);
+    expect(isAllowedSocialUrl('javascript:alert(1)'), isFalse);
+    expect(isAllowedSocialUrl('file:///etc/passwd'), isFalse);
+    expect(isAllowedSocialUrl('intent://scan/#Intent;scheme=zxing;end'), isFalse);
+    expect(isAllowedSocialUrl('https://'), isFalse);
+    expect(isAllowedSocialUrl('mailto:not-an-address'), isFalse);
+    expect(isAllowedSocialUrl(''), isFalse);
   });
 
   group('socials sheet', () {
@@ -136,32 +111,29 @@ void main() {
         final label =
             '${size.width.toInt()}x${size.height.toInt()} '
             '${dari ? 'Dari' : 'English'}';
-        testWidgets('renders all six platforms at $label', (tester) async {
+        testWidgets('renders all four platforms at $label', (tester) async {
           await _pump(
             tester,
             size,
             SizedBox(
               width: size.width > 600 ? 440 : size.width,
-              child: SocialsSheet(
-                opener: (url) async => true,
-              ),
+              child: SocialsSheet(opener: (url) async => true),
             ),
             dari: dari,
           );
           for (final link in SocialLinks.all) {
             expect(find.text(link.name), findsOneWidget);
           }
-          expect(find.text('@HM-dev3'), findsOneWidget);
-          expect(find.text('@hasib_on_'), findsOneWidget);
+          expect(find.text('@prince-m2hgamerz'), findsOneWidget);
+          expect(
+            find.text(AppLocale.isolateTelemetry('help@m2hwebsolution.in')),
+            findsOneWidget,
+          );
+          final heading = AppLocale.tr('Connect & Follow');
+          expect(find.text(heading), findsOneWidget);
           if (dari) {
-            expect(find.text('شبکه‌های اجتماعی'), findsOneWidget);
             expect(find.textContaining('Connect & Follow'), findsNothing);
-            expect(
-              find.textContaining('Official channels'),
-              findsNothing,
-            );
-          } else {
-            expect(find.text('Connect & Follow'), findsOneWidget);
+            expect(find.textContaining('Official channels'), findsNothing);
           }
           expect(tester.takeException(), isNull);
           _expectNoBannedHues(tester);
@@ -185,9 +157,7 @@ void main() {
         ),
       );
       for (final link in SocialLinks.all) {
-        final card = find.byKey(
-          Key('socialCard_${link.platform.name}'),
-        );
+        final card = find.byKey(Key('socialCard_${link.platform.name}'));
         await tester.ensureVisible(card);
         await tester.pump();
         await tester.tap(card, warnIfMissed: false);
@@ -203,9 +173,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(),
-        home: const Scaffold(
-          body: Center(child: ConnectHubButton()),
-        ),
+        home: const Scaffold(body: Center(child: ConnectHubButton())),
       ),
     );
     await tester.tap(find.byKey(const Key('connectHubButton')));
@@ -216,32 +184,4 @@ void main() {
     }
     expect(find.byKey(const Key('socialsSheetClose')), findsOneWidget);
   });
-
-  testWidgets(
-    'dashboard support button is separate from socials and opens Buy Me a Coffee',
-    (tester) async {
-      for (final dari in [false, true]) {
-        final opened = <String>[];
-        await _pump(
-          tester,
-          const Size(412, 915),
-          SupportButton(
-            opener: (url) async {
-              opened.add(url);
-              return true;
-            },
-          ),
-          dari: dari,
-        );
-        expect(find.byKey(const Key('supportButton')), findsOneWidget);
-        expect(find.text(dari ? 'حمایت' : 'Support'), findsOneWidget);
-        await tester.tap(find.byKey(const Key('supportButton')));
-        await tester.pump();
-        expect(opened, ['https://buymeacoffee.com/Lite.Wallpaper']);
-        expect(SocialLinks.all.length, 6);
-        expect(tester.takeException(), isNull);
-        _expectNoBannedHues(tester);
-      }
-    },
-  );
 }

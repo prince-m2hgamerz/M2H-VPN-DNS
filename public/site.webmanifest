@@ -1,0 +1,23 @@
+{
+  "name": "M.2.H VPN & DNS",
+  "short_name": "M.2.H",
+  "description": "Privacy-first VPN and encrypted DNS client with a signed server directory.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05070b",
+  "theme_color": "#05070b",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

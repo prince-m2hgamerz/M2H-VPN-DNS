@@ -6,25 +6,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:vesper/core/app_lifecycle.dart';
-import 'package:vesper/core/directory_controller.dart';
-import 'package:vesper/core/dns_shield_controller.dart';
-import 'package:vesper/core/fastest_controller.dart';
-import 'package:vesper/core/firewall_controller.dart';
-import 'package:vesper/core/preferences_controller.dart';
-import 'package:vesper/core/private_vault_controller.dart';
-import 'package:vesper/core/theme_controller.dart';
-import 'package:vesper/core/tunnel_controller.dart';
-import 'package:vesper/core/windows_controller.dart';
-import 'package:vesper/features/config/customize_screen.dart';
-import 'package:vesper/features/firewall/app_firewall_screen.dart';
-import 'package:vesper/features/home/home_screen.dart';
-import 'package:vesper/l10n/app_locale.dart';
-import 'package:vesper/src/rust/manifest.dart';
-import 'package:vesper/src/rust/models.dart';
-import 'package:vesper/src/rust/warp.dart';
-import 'package:vesper/theme/app_colors.dart';
-import 'package:vesper/theme/app_theme.dart';
+import 'package:m2h_vpn_dns/core/app_lifecycle.dart';
+import 'package:m2h_vpn_dns/core/directory_controller.dart';
+import 'package:m2h_vpn_dns/core/dns_shield_controller.dart';
+import 'package:m2h_vpn_dns/core/fastest_controller.dart';
+import 'package:m2h_vpn_dns/core/firewall_controller.dart';
+import 'package:m2h_vpn_dns/core/preferences_controller.dart';
+import 'package:m2h_vpn_dns/core/private_vault_controller.dart';
+import 'package:m2h_vpn_dns/core/theme_controller.dart';
+import 'package:m2h_vpn_dns/core/tunnel_controller.dart';
+import 'package:m2h_vpn_dns/core/windows_controller.dart';
+import 'package:m2h_vpn_dns/features/config/customize_screen.dart';
+import 'package:m2h_vpn_dns/features/firewall/app_firewall_screen.dart';
+import 'package:m2h_vpn_dns/features/home/home_screen.dart';
+import 'package:m2h_vpn_dns/l10n/app_locale.dart';
+import 'package:m2h_vpn_dns/src/rust/manifest.dart';
+import 'package:m2h_vpn_dns/src/rust/models.dart';
+import 'package:m2h_vpn_dns/src/rust/warp.dart';
+import 'package:m2h_vpn_dns/theme/app_colors.dart';
+import 'package:m2h_vpn_dns/theme/app_theme.dart';
 
 class _FakeTunnel extends TunnelController {
   _FakeTunnel({this.connected = false, this.stealth = false, this.protocol = ''});
@@ -257,9 +257,10 @@ class _Harness {
 }
 
 const _englishAllowlist = <String>{
-  'vesper',
+  'm2h',
   'vpn',
   'dns',
+  'dns.',
   'warp',
   'ip',
   'mtu',

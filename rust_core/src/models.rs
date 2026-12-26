@@ -73,7 +73,7 @@ impl Default for Preferences {
             split_tunneling: false,
             tunnel_mode: "fastest".into(),
             transport_mode: "proxy".into(),
-            manifest_url: option_env!("VESPER_DEFAULT_MANIFEST_URL")
+            manifest_url: option_env!("M2H_DEFAULT_MANIFEST_URL")
                 .map(str::to_string)
                 .unwrap_or_else(crate::default_manifest_url),
             selected_node_id: String::new(),

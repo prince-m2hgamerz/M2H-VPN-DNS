@@ -144,7 +144,7 @@ pub fn kill_switch_status() -> KillSwitchStatus {
         physical_adapters,
         filters,
         message: if active {
-            "VesperKillSwitch filters are enforcing the tunnel".into()
+            "M2HKillSwitch filters are enforcing the tunnel".into()
         } else {
             "No kill switch filters are installed".into()
         },

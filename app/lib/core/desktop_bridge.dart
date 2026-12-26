@@ -8,7 +8,7 @@ class DesktopBridge {
 
   static final DesktopBridge instance = DesktopBridge._();
 
-  static const MethodChannel _channel = MethodChannel('vesper/desktop');
+  static const MethodChannel _channel = MethodChannel('m2h/desktop');
 
   static bool get isWindows => !kIsWeb && Platform.isWindows;
 

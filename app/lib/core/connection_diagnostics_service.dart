@@ -34,7 +34,7 @@ typedef DiagnosticFormatReportFn = Future<String> Function({
 
 class ConnectionDiagnosticsService {
   ConnectionDiagnosticsService({
-    this.methodChannel = const MethodChannel('com.vesper.vesper/vpn'),
+    this.methodChannel = const MethodChannel('com.m2hwebsolution.vpndns/vpn'),
     DiagnosticPrepareFn? prepareFn,
     DiagnosticDesktopProtocolsFn? desktopProtocolsFn,
     DiagnosticFormatReportFn? formatReportFn,
@@ -114,7 +114,7 @@ class ConnectionDiagnosticsService {
         resultsEnvelopeJson: envelopeJson,
       );
       await _persistEvidenceCopy(report);
-      debugPrint('VESPER_DIAG_REPORT_BEGIN\n$report\nVESPER_DIAG_REPORT_END');
+      debugPrint('M2H_DIAG_REPORT_BEGIN\n$report\nM2H_DIAG_REPORT_END');
       return report;
     } finally {
       if (isAndroid && probesHeld) {
@@ -258,7 +258,7 @@ class ConnectionDiagnosticsService {
   Future<void> _persistEvidenceCopy(String report) async {
     try {
       final file = File(
-        '${Directory.systemTemp.path}${Platform.pathSeparator}vesper_last_diagnostic_report.txt',
+        '${Directory.systemTemp.path}${Platform.pathSeparator}m2h_last_diagnostic_report.txt',
       );
       await file.writeAsString(report, flush: true);
     } catch (_) {}

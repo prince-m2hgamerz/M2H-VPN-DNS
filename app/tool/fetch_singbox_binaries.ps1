@@ -16,7 +16,7 @@ $ExePath = Join-Path $DestDir 'sing-box.exe'
 $WintunPath = Join-Path $DestDir 'wintun.dll'
 
 New-Item -ItemType Directory -Force -Path $DestDir | Out-Null
-$Tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('vesper-singbox-' + [guid]::NewGuid())
+$Tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('m2h-singbox-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Force -Path $Tmp | Out-Null
 try {
   $Zip = Join-Path $Tmp 'sing-box.zip'

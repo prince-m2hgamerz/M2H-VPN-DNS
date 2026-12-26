@@ -137,7 +137,7 @@ void FlutterWindow::OnDestroy() {
 
 void FlutterWindow::RegisterChannel() {
   channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-      flutter_controller_->engine()->messenger(), "vesper/desktop",
+      flutter_controller_->engine()->messenger(), "m2h/desktop",
       &flutter::StandardMethodCodec::GetInstance());
   channel_->SetMethodCallHandler(
       [this](const flutter::MethodCall<flutter::EncodableValue>& call,
@@ -268,7 +268,7 @@ void FlutterWindow::CreateTrayIcon() {
   tray_.uCallbackMessage = kTrayCallbackMessage;
   tray_.hIcon =
       LoadIcon(GetModuleHandle(nullptr), MAKEINTRESOURCE(IDI_APP_ICON));
-  wcsncpy_s(tray_.szTip, _countof(tray_.szTip), L"Vesper", _TRUNCATE);
+  wcsncpy_s(tray_.szTip, _countof(tray_.szTip), L"M.2.H VPN & DNS", _TRUNCATE);
   Shell_NotifyIconW(NIM_ADD, &tray_);
   tray_created_ = true;
 }
@@ -286,7 +286,7 @@ void FlutterWindow::UpdateTrayIcon() {
     return;
   }
   const std::wstring line = locked_ ? lock_status_ : status_line_;
-  std::wstring tooltip = L"Vesper · " + line;
+  std::wstring tooltip = L"M.2.H VPN & DNS · " + line;
   wcsncpy_s(tray_.szTip, _countof(tray_.szTip), tooltip.c_str(), _TRUNCATE);
   Shell_NotifyIconW(NIM_MODIFY, &tray_);
 }

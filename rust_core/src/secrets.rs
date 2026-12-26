@@ -10,7 +10,7 @@ use rand::rngs::OsRng;
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
 
-pub const SECRET_SERVICE: &str = "com.vesper.vpn";
+pub const SECRET_SERVICE: &str = "com.m2hwebsolution.vpndns";
 pub const WARP_DEVICE_KEY: &str = "warp-device-v1";
 
 pub trait SecretStore: Send + Sync {
@@ -137,7 +137,7 @@ impl SecretStore for WindowsCredentialStore {
             bail!("credential payload exceeds the Windows generic credential size limit");
         }
         let mut target = self.target(key);
-        let mut username: Vec<u16> = "vesper".encode_utf16().chain(std::iter::once(0)).collect();
+        let mut username: Vec<u16> = "m2h".encode_utf16().chain(std::iter::once(0)).collect();
         let mut blob = value.as_bytes().to_vec();
         let mut credential: CREDENTIALW = unsafe { std::mem::zeroed() };
         credential.Type = CRED_TYPE_GENERIC;
@@ -299,7 +299,7 @@ mod android_keystore {
     static BRIDGE: OnceLock<Bridge> = OnceLock::new();
 
     #[no_mangle]
-    pub extern "system" fn Java_com_vesper_vesper_VesperKeystore_nativeConfigure(
+    pub extern "system" fn Java_com_m2hwebsolution_vpndns_M2hKeystore_nativeConfigure(
         mut env: JNIEnv,
         class: JClass,
     ) {
@@ -326,7 +326,7 @@ mod android_keystore {
             let _ = env.exception_clear();
             let _ = env.throw_new(
                 "java/lang/IllegalStateException",
-                format!("Vesper Keystore bridge failed: {error:#}"),
+                format!("M.2.H Keystore bridge failed: {error:#}"),
             );
         }
     }

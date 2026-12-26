@@ -181,7 +181,7 @@ class AndroidTunnelController extends TunnelController {
       final consent = await _bridge.prepareVpn();
       if (!consent) {
         throw const TunnelException(
-          'Android VPN consent was denied. Vesper cannot create the TUN device.',
+          'Android VPN consent was denied. M.2.H VPN & DNS cannot create the TUN device.',
           code: 'vpn_consent',
         );
       }
@@ -203,7 +203,7 @@ class AndroidTunnelController extends TunnelController {
         return;
       }
       debugPrint(
-        '[vesper-timing] plan build ${DateTime.now().difference(planStarted).inMilliseconds}ms '
+        '[m2h-timing] plan build ${DateTime.now().difference(planStarted).inMilliseconds}ms '
         '(${bundle.planCount} candidates)',
       );
       _snapshot = TunnelSnapshot(
@@ -222,7 +222,7 @@ class AndroidTunnelController extends TunnelController {
         return;
       }
       debugPrint(
-        '[vesper-timing] plan handoff ${DateTime.now().difference(startAt).inMilliseconds}ms',
+        '[m2h-timing] plan handoff ${DateTime.now().difference(startAt).inMilliseconds}ms',
       );
       _armStateWatchdog();
     } catch (error) {
@@ -381,7 +381,7 @@ class AndroidTunnelController extends TunnelController {
     }
     final failedNodes = state['failedNodes'];
     if (failedNodes is List && failedNodes.isNotEmpty) {
-      debugPrint('[vesper-quarantine] native failedNodes=$failedNodes phase=$phase');
+      debugPrint('[m2h-quarantine] native failedNodes=$failedNodes phase=$phase');
     }
     if (failedNodes is List) {
       final fresh = failedNodes
@@ -448,7 +448,7 @@ class AndroidTunnelController extends TunnelController {
         final startedAt = _connectStartedAt;
         if (startedAt != null) {
           debugPrint(
-            '[vesper-timing] connected in ${DateTime.now().difference(startedAt).inMilliseconds}ms '
+            '[m2h-timing] connected in ${DateTime.now().difference(startedAt).inMilliseconds}ms '
             '(plan + service + readiness)',
           );
           _connectStartedAt = null;

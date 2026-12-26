@@ -5,10 +5,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $ReleaseDir = Join-Path $RepoRoot 'app/build/windows/x64/runner/Release'
-$IssPath = Join-Path $RepoRoot 'installer/windows/vesper_sandbox.iss'
+$IssPath = Join-Path $RepoRoot 'installer/windows/m2h_sandbox.iss'
 $OutputDir = Join-Path $RepoRoot 'dist/windows/sandbox'
-$Setup = Join-Path $OutputDir 'Vesper-Sandbox-x64.exe'
-$SandboxDir = Join-Path $env:LOCALAPPDATA 'VesperSandbox'
+$Setup = Join-Path $OutputDir 'M2H-VPN-DNS-Sandbox-x64.exe'
+$SandboxDir = Join-Path $env:LOCALAPPDATA 'M2HVPN-DNS-Sandbox'
 
 function Find-Iscc {
   $candidates = @(
@@ -33,12 +33,12 @@ $installer = Start-Process -FilePath $Setup -ArgumentList '/VERYSILENT', '/SUPPR
 if ($installer.ExitCode -ne 0) { throw "sandbox install failed with exit code $($installer.ExitCode)" }
 Start-Sleep -Seconds 1
 
-$checked = @('vesper.exe', 'vpn_core.dll', 'sing-box.exe', 'wintun.dll', 'adblock.srs', 'vesper_cleanup.ps1', 'vesper_install.ps1', 'data/flutter_assets/AssetManifest.bin')
+$checked = @('m2h-vpndns.exe', 'vpn_core.dll', 'sing-box.exe', 'wintun.dll', 'adblock.srs', 'm2h_cleanup.ps1', 'm2h_install.ps1', 'data/flutter_assets/AssetManifest.bin')
 foreach ($relative in $checked) {
   $path = Join-Path $SandboxDir $relative
   if (-not (Test-Path $path)) { throw "sandbox is missing $relative" }
 }
-foreach ($relative in @('vesper.exe', 'vpn_core.dll', 'sing-box.exe', 'wintun.dll', 'adblock.srs')) {
+foreach ($relative in @('m2h-vpndns.exe', 'vpn_core.dll', 'sing-box.exe', 'wintun.dll', 'adblock.srs')) {
   $source = (Get-FileHash (Join-Path $ReleaseDir $relative) -Algorithm SHA256).Hash
   $installed = (Get-FileHash (Join-Path $SandboxDir $relative) -Algorithm SHA256).Hash
   if ($source -ne $installed) { throw "payload mismatch for $relative" }

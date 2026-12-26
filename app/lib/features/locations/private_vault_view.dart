@@ -139,7 +139,7 @@ class PrivateVaultView extends StatelessWidget {
                   const SizedBox(height: 6),
                   VText(
                     'Paste a server link, scan a QR code, or add one manually. '
-                    'Vesper validates it before saving.',
+                    'M.2.H VPN & DNS validates it before saving.',
                     style: AppTypography.ui(
                       11.5,
                       FontWeight.w400,

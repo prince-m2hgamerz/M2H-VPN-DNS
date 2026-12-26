@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -9,10 +8,6 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
 
 import 'app.dart';
 import 'core/app_services.dart';
-import 'core/social_links.dart';
-import 'core/update/update_client.dart';
-import 'core/update/update_gate_controller.dart';
-import 'core/update/update_store.dart';
 import 'src/rust/api.dart' as rust_api;
 import 'src/rust/frb_generated.dart';
 
@@ -33,52 +28,17 @@ Future<void> main(List<String> args) async {
   try {
     await RustLib.init(externalLibrary: _externalLibrary());
     final core = await rust_api.initCore(appDataDir: _appDataDirectory());
-    await _hydrateSocials();
     final services = await AppServices.bootstrap(core);
-    final updateGate = UpdateGateController(
-      store: SecureUpdateStore(),
-      client: IoUpdateHttpClient(),
-      enabled: Platform.isAndroid || Platform.isWindows,
-    );
-    unawaited(updateGate.start());
     final startupAction = _startupAction(args);
     runApp(
-      VesperApp(
+      M2hApp(
         services: services,
-        updateGate: updateGate,
         startupAction: startupAction,
       ),
     );
   } catch (error, stackTrace) {
-    debugPrint('Vesper core initialization failed: $error\n$stackTrace');
+    debugPrint('M.2.H VPN & DNS core initialization failed: $error\n$stackTrace');
     runApp(StartupFailureApp(error: error));
-  }
-}
-
-Future<void> _hydrateSocials() async {
-  final entries = await rust_api.socialsList();
-  final links = <SocialLink>[];
-  for (final entry in entries) {
-    final platform = SocialLinks.platformFromId(entry.platform);
-    if (platform == null) {
-      throw StateError('Unknown native social platform: ${entry.platform}');
-    }
-    links.add(
-      SocialLink(
-        platform: platform,
-        name: entry.name,
-        handle: entry.handle,
-        url: entry.url,
-      ),
-    );
-  }
-  final digest = await rust_api.socialsDigest();
-  SocialLinks.hydrate(links, digest);
-  final authorized = await rust_api.socialsAuthorize(
-    digest: SocialLinks.digest,
-  );
-  if (!authorized) {
-    throw StateError('The native socials registry seal did not verify.');
   }
 }
 
@@ -129,5 +89,5 @@ String? _appDataDirectory() {
   final cache = Directory.systemTemp;
   final appRoot = cache.parent;
   return '${appRoot.path}${Platform.pathSeparator}files'
-      '${Platform.pathSeparator}vesper';
+      '${Platform.pathSeparator}m2h_vpndns';
 }

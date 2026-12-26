@@ -1,5 +1,5 @@
 {
-  "appTitle": "Vesper",
+  "appTitle": "M.2.H VPN & DNS",
   "language": "Language",
   "languageEnglish": "English",
   "languageDari": "Dari (Afghanistan)",
@@ -8,7 +8,7 @@
   "navCustomize": "Customize",
   "navSettings": "Settings",
   "windowsSection": "Windows",
-  "launchAtStartup": "Launch Vesper on Windows startup",
+  "launchAtStartup": "Launch M.2.H VPN & DNS on Windows startup",
   "minimizeToTray": "Minimize to System Tray on close",
   "transportMode": "Transport",
   "fullSystemTun": "Full System TUN",
@@ -20,61 +20,8 @@
   "connectFastest": "Connect Fastest",
   "switchToDnsShield": "Switch to DNS Shield",
   "switchToVpn": "Switch to VPN",
-  "openVesper": "Open Vesper",
-  "quitVesper": "Quit Vesper",
-  "updateVerifying": "Verifying Vesper…",
-  "updateVerificationTitle": "Verification required",
-  "updateVerificationBody": "Connect to the internet to verify Vesper.",
-  "updateRetry": "Retry",
-  "updateRetrying": "Retrying…",
-  "updateStillOffline": "Still offline. Check your connection and try again.",
-  "updateAvailableTitle": "Update v{version} available",
-  "@updateAvailableTitle": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "updateAction": "Update",
-  "updateLockTitle": "Update required",
-  "updateLockBody": "This version of Vesper has expired. Download the latest release to continue.",
-  "updateNow": "Update now",
-  "updateLinkError": "Could not open the update link.",
-  "updateRemainingDaysHours": "{days}d {hours}h",
-  "@updateRemainingDaysHours": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      },
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
-  "updateRemainingHoursMinutes": "{hours}h {minutes}m",
-  "@updateRemainingHoursMinutes": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "updateRemainingMinutes": "{minutes}m",
-  "@updateRemainingMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "updateRemainingLessThanMinute": "<1 min",
-  "updateRemainingSuffix": "left",
-  "updateNotificationTitle": "A new Vesper version is available",
-  "updateNotificationBody": "Version {version} is ready. {time} before this version expires.",
+  "openApp": "Open M.2.H VPN & DNS",
+  "quitApp": "Quit M.2.H VPN & DNS",
   "@updateNotificationBody": {
     "placeholders": {
       "version": {
@@ -85,7 +32,6 @@
       }
     }
   },
-  "updateNotificationBodyNoDeadline": "Version {version} is ready. Update to receive it.",
   "@updateNotificationBodyNoDeadline": {
     "placeholders": {
       "version": {
@@ -93,24 +39,12 @@
       }
     }
   },
-  "updateNotificationLockTitle": "Vesper update required",
-  "updateNotificationLockBody": "This version has expired. Open Vesper to update.",
-  "updateChannelName": "Vesper updates",
-  "updateChannelDescription": "Background version checks for Vesper",
   "socials": "Socials",
   "socialsHeader": "Connect & Follow",
   "socialsSubtitle": "Official channels, releases & support",
   "socialsSettingsEntry": "Creator & Socials",
   "socialsDockLabel": "Official Channels & Support",
-  "updateBannerTitle": "Update v{version}",
-  "@updateBannerTitle": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "onboardingWelcomeTitle": "Welcome to Vesper",
+  "onboardingWelcomeTitle": "Welcome to M.2.H VPN & DNS",
   "onboardingWelcomeSubtitle": "Private, fast, and effortless.",
   "onboardingFeature1Title": "Fastest Encrypted VPN",
   "onboardingFeature1Body": "Connects automatically to the fastest verified server or Cloudflare WARP with zero-leak protection.",
@@ -120,15 +54,15 @@
   "onboardingFeature3Body": "Zero accounts, zero ads, zero tracking. Credentials stay sealed on your device.",
   "onboardingContinue": "Continue",
   "onboardingPrivacyTitle": "Privacy you can verify",
-  "onboardingPrivacyBody1": "Vesper has no user accounts and never logs your traffic. Routes use free public servers, Cloudflare WARP, or your own BYOS server.",
-  "onboardingPrivacyBody2": "DNS filtering runs entirely on your device, and the app verifies its version online through a signed update check.",
-  "onboardingAgreement": "I understand and agree to use Vesper",
+  "onboardingPrivacyBody1": "M.2.H VPN & DNS has no user accounts and never logs your traffic. Routes use free public servers, Cloudflare WARP, or your own BYOS server.",
+  "onboardingPrivacyBody2": "DNS filtering runs entirely on your device, and the bundled server directory is verified locally with a signed manifest.",
+  "onboardingAgreement": "I understand and agree to use M.2.H VPN & DNS",
   "onboardingPermissionsTitle": "Permissions setup",
-  "onboardingPermissionsSubtitle": "Vesper needs these to protect you from the first tap.",
+  "onboardingPermissionsSubtitle": "M.2.H VPN & DNS needs these to protect you from the first tap.",
   "onboardingVpnTitle": "VPN Protection",
-  "onboardingVpnBody": "Required so Android lets Vesper establish the encrypted tunnel.",
+  "onboardingVpnBody": "Required so Android lets M.2.H VPN & DNS establish the encrypted tunnel.",
   "onboardingNotificationsTitle": "Notifications",
-  "onboardingNotificationsBody": "Active shield status, quick disconnect, and update alerts. Android 13 and newer.",
+  "onboardingNotificationsBody": "Active shield status and quick disconnect controls. Android 13 and newer.",
   "onboardingBatteryTitle": "Background stability",
   "onboardingBatteryBody": "Optional. Stops aggressive battery managers from killing active tunnels.",
   "onboardingGranted": "Granted",

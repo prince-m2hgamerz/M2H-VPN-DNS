@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:vesper/core/format.dart';
-import 'package:vesper/theme/app_colors.dart';
-import 'package:vesper/theme/app_theme.dart';
-import 'package:vesper/theme/app_typography.dart';
-import 'package:vesper/widgets/glass_panel.dart';
+import 'package:m2h_vpn_dns/core/format.dart';
+import 'package:m2h_vpn_dns/theme/app_colors.dart';
+import 'package:m2h_vpn_dns/theme/app_theme.dart';
+import 'package:m2h_vpn_dns/theme/app_typography.dart';
+import 'package:m2h_vpn_dns/widgets/glass_panel.dart';
 
 void main() {
   tearDown(() => AppColors.setLight(false));

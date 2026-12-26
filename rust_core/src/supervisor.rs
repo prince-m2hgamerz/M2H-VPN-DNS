@@ -67,7 +67,7 @@ fn initialize_runtime(data_dir: &Path) -> Result<Arc<TunnelRuntime>> {
         let report = crate::windows_recovery::recover_on_startup(data_dir);
         if !report.errors.is_empty() {
             eprintln!(
-                "Vesper recovery completed with warnings: {}",
+                "M.2.H recovery completed with warnings: {}",
                 report.errors.join(" | ")
             );
         }
@@ -682,7 +682,7 @@ async fn hyper_race_connect(
         Vec::new()
     };
     let (regional_bypass, regional_rule_set) = regional_settings(&preferences);
-    let block_warp = std::env::var("VESPER_SIMULATE_BLOCK_WARP")
+    let block_warp = std::env::var("M2H_SIMULATE_BLOCK_WARP")
         .map(|value| value == "1" || value.eq_ignore_ascii_case("true"))
         .unwrap_or(false);
     let warp_pair = warp.and_then(|device| {
@@ -884,7 +884,7 @@ async fn hyper_race_connect(
             }
         }
         eprintln!(
-            "[vesper] hyper-race warm win {} ({}) in {}ms",
+            "[m2h] hyper-race warm win {} ({}) in {}ms",
             entries[windex].tag,
             crate::diversity::class_name(entries[windex].class),
             started.elapsed().as_millis()
@@ -1019,7 +1019,7 @@ async fn hyper_race_connect(
             }
         }
         eprintln!(
-            "[vesper] hyper-race win {} ({}) in {}ms (race {}ms)",
+            "[m2h] hyper-race win {} ({}) in {}ms (race {}ms)",
             entries[winner_idx].tag,
             crate::diversity::class_name(entries[winner_idx].class),
             started.elapsed().as_millis(),
@@ -1141,7 +1141,7 @@ async fn attempt_with_budget(
 }
 
 fn connect_deadline() -> Duration {
-    std::env::var("VESPER_CONNECT_DEADLINE_MS")
+    std::env::var("M2H_CONNECT_DEADLINE_MS")
         .ok()
         .and_then(|value| value.trim().parse::<u64>().ok())
         .map(Duration::from_millis)
@@ -1249,7 +1249,7 @@ async fn attempt(
                 && !matches!(error.code, "config_invalid" | "exit_mismatch") =>
         {
             eprintln!(
-                "[vesper] TUN 'system' stack failed ({}); retrying once with gvisor + MTU 1280",
+                "[m2h] TUN 'system' stack failed ({}); retrying once with gvisor + MTU 1280",
                 error.message
             );
             attempt_variant(
@@ -2099,7 +2099,7 @@ impl ProbeClient {
             .timeout(Duration::from_secs(8))
             .pool_max_idle_per_host(0)
             .redirect(reqwest::redirect::Policy::none())
-            .user_agent("VspTunnel/0.1")
+            .user_agent("M2HTunnel/0.1")
             .build()?;
         Ok(Self { client })
     }

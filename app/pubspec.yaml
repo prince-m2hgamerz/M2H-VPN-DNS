@@ -1,5 +1,5 @@
-name: vesper
-description: "Vesper — privacy-first, multi-hop VPN client for Android, Windows and macOS."
+name: m2h_vpn_dns
+description: "M.2.H VPN & DNS - privacy-first, multi-hop VPN client and DNS shield for Android, Windows and macOS."
 publish_to: 'none'
 version: 1.1.2+4
 
@@ -18,23 +18,17 @@ dependencies:
   intl: any
   flutter_secure_storage: ^11.2.0
   ffi: ^2.1.0
-  package_info_plus: ^10.2.2
   url_launcher: ^6.3.3
-  flutter_local_notifications: ^23.0.4
-  flutter_local_notifications_windows: ^4.0.1
-  workmanager: ^0.10.10
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 dependency_overrides:
   flutter_secure_storage_windows:
     path: packages/flutter_secure_storage_windows
-  flutter_local_notifications_windows:
-    path: packages/flutter_local_notifications_windows
-  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -49,7 +43,7 @@ flutter:
     - assets/shield/HAGEZI-LICENSE.txt
     - assets/rulesets/direct-ru.srs
     - assets/rulesets/direct-ir.srs
-    - assets/branding/vesper_shield.png
+    - assets/branding/m2h_shield.png
   fonts:
     - family: SpaceGrotesk
       fonts:

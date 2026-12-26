@@ -106,7 +106,7 @@ pub async fn classify_exit_ips(ips: Vec<String>) -> HashMap<String, (String, boo
     let client = match reqwest::Client::builder()
         .no_proxy()
         .timeout(Duration::from_secs(4))
-        .user_agent("VesperASNClassifier/1.0")
+        .user_agent("M2HASNClassifier/1.0")
         .build()
     {
         Ok(client) => Arc::new(client),

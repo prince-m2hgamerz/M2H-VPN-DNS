@@ -118,8 +118,8 @@ impl RegionalBypass {
 
     pub fn rule_set_tag(self) -> Option<&'static str> {
         match self {
-            Self::Russia => Some("vsp-direct-ru"),
-            Self::Iran => Some("vsp-direct-ir"),
+            Self::Russia => Some("m2h-direct-ru"),
+            Self::Iran => Some("m2h-direct-ir"),
             Self::Off | Self::Auto | Self::Lan => None,
         }
     }
@@ -436,7 +436,7 @@ fn inbounds_for(spec: &BuildSpec) -> Vec<Value> {
         }
         if cfg!(windows) && !android {
             tun["stack"] = json!(spec.tun_stack.as_deref().unwrap_or("system"));
-            tun["interface_name"] = json!("Vesper");
+            tun["interface_name"] = json!("M.2.H VPN");
         }
         inbounds.push(tun);
     }
@@ -564,7 +564,7 @@ fn finish(
         }));
     }
     if adblock.is_some() {
-        rules.push(json!({ "rule_set": ["vsp-adblock"], "action": "reject" }));
+        rules.push(json!({ "rule_set": ["m2h-adblock"], "action": "reject" }));
     }
     if spec.quic_compatibility && spec.mode != TunnelMode::Warp {
         rules.push(json!({
@@ -581,7 +581,7 @@ fn finish(
     let mut rule_sets = Vec::<Value>::new();
     if let Some(path) = adblock {
         rule_sets.push(json!({
-            "tag": "vsp-adblock",
+            "tag": "m2h-adblock",
             "type": "local",
             "format": "binary",
             "path": path.trim()
@@ -652,7 +652,7 @@ fn finish(
 
 fn split_process_lists(entries: &[String]) -> (Vec<String>, Vec<String>) {
     let mut paths = Vec::<String>::new();
-    let mut names = vec!["sing-box.exe".to_string(), "vesper.exe".to_string()];
+    let mut names = vec!["sing-box.exe".to_string(), "m2h-vpndns.exe".to_string()];
     for entry in entries {
         let trimmed = entry.trim();
         if trimmed.is_empty() {
@@ -727,7 +727,7 @@ fn dns_config(
         }));
     }
     if adblock {
-        dns_rules.push(json!({ "rule_set": ["vsp-adblock"], "action": "reject" }));
+        dns_rules.push(json!({ "rule_set": ["m2h-adblock"], "action": "reject" }));
     }
     if let Some((tag, server)) = regional {
         servers.push(json!({
@@ -1645,7 +1645,7 @@ mod tests {
         assert_eq!(built.json["dns"]["servers"][1]["tag"], "doh-fallback");
         assert_eq!(built.json["dns"]["servers"][0]["connect_timeout"], "3s");
         assert_eq!(built.json["route"]["auto_detect_interface"], true);
-        assert_eq!(built.json["route"]["rule_set"][0]["tag"], "vsp-adblock");
+        assert_eq!(built.json["route"]["rule_set"][0]["tag"], "m2h-adblock");
         assert_eq!(built.json["dns"]["rules"][0]["action"], "reject");
         run_check(&built.json);
 
@@ -1724,7 +1724,7 @@ mod tests {
     }
 
     fn engine() -> Option<PathBuf> {
-        std::env::var("VESPER_SING_BOX_BIN")
+        std::env::var("M2H_SING_BOX_BIN")
             .ok()
             .filter(|value| !value.trim().is_empty())
             .map(PathBuf::from)
@@ -1862,7 +1862,7 @@ mod tests {
             "teams.exe".into(),
         ];
         let built = build(&spec).unwrap();
-        assert_eq!(built.json["inbounds"][1]["interface_name"], "Vesper");
+        assert_eq!(built.json["inbounds"][1]["interface_name"], "M.2.H VPN");
         assert_eq!(built.json["inbounds"][1]["mtu"], 1400);
         assert_eq!(built.json["inbounds"][1]["stack"], "system");
         assert_eq!(built.json["route"]["auto_detect_interface"], true);
@@ -1891,7 +1891,7 @@ mod tests {
                 .map(|values| values.iter().any(|value| value == "teams.exe"))
                 .unwrap_or(false)
         }));
-        assert_eq!(built.json["route"]["rule_set"][0]["tag"], "vsp-adblock");
+        assert_eq!(built.json["route"]["rule_set"][0]["tag"], "m2h-adblock");
         assert_eq!(built.json["dns"]["rules"][0]["action"], "reject");
         assert_eq!(built.json["dns"]["strategy"], "ipv4_only");
         run_check(&built.json);
@@ -2073,8 +2073,8 @@ mod tests {
         assert!(ru.is_file(), "direct-ru.srs is missing");
         assert!(ir.is_file(), "direct-ir.srs is missing");
         for (bypass, path, tag, server) in [
-            (RegionalBypass::Russia, ru, "vsp-direct-ru", "77.88.8.8"),
-            (RegionalBypass::Iran, ir, "vsp-direct-ir", "178.22.122.100"),
+            (RegionalBypass::Russia, ru, "m2h-direct-ru", "77.88.8.8"),
+            (RegionalBypass::Iran, ir, "m2h-direct-ir", "178.22.122.100"),
         ] {
             let ss = node(
                 ProtocolKind::Shadowsocks,

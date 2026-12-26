@@ -1,4 +1,4 @@
-# Vesper architecture
+# M.2.H VPN & DNS architecture
 
 Zero-cost, privacy-first VPN client for Android, Windows and macOS.
 
@@ -13,7 +13,7 @@ Zero-cost, privacy-first VPN client for Android, Windows and macOS.
                         ▼
         manifest.json + manifest.sig + health_report.json
                         │
-                 gh-pages branch (GitHub Pages / jsDelivr)
+        Vercel static site (https://m2hvpn.m2hwebsolution.in)
                         │
                         ▼
         Flutter app ─► vpn_core (FRB) ─► verify Ed25519, SQLite, prober
@@ -29,8 +29,9 @@ Zero-cost, privacy-first VPN client for Android, Windows and macOS.
 | `rust_core/` | Shared schema, Ed25519 verification, async TCP/TLS/QUIC prober, SQLite state, FRB surface. |
 | `node_pipeline/` | `node-aggregator` CLI: ingestion, two-stage verification, GeoIP, ranking, signing, emission. |
 | `app/` | Flutter app (`android`, `windows`, `macos`) with the design system and adaptive shell. |
-| `.github/workflows/update-manifest.yml` | 20-minute free GitHub Actions build, verification and gh-pages deploy. |
-| `keys/` | `manifest_signing_key.hex` (gitignored secret) and `manifest_public_key.hex` (public). |
+| `.github/workflows/update-manifest.yml` | 20-minute GitHub Actions build, verification and Vercel production deploy of the signed directory with the public site. |
+| `public/` | Static website (features, directory, security, releases, privacy, terms, support) and the committed snapshot of the signed directory and release feeds; deployed to Vercel at `https://m2hvpn.m2hwebsolution.in`. |
+| `keys/` | Public verification keys only (`manifest_public_key.hex`, `version_public_key.hex`). Private signing seeds live offline in `dist/keys/` and are never committed. |
 | `docs/architecture.md` | This contract. |
 
 ## 1. Manifest data contract
@@ -41,9 +42,9 @@ Zero-cost, privacy-first VPN client for Android, Windows and macOS.
 ```json
 {
   "schema_version": 1,
-  "generated_at": 1795425627,
-  "expires_at": 1795447227,
-  "key_id": "c4337b851760fd3d",
+  "generated_at": 1798272927,
+  "expires_at": 2113632927,
+  "key_id": "659b74f4033d1642",
   "total_locations": 2,
   "total_nodes": 5,
   "locations": [
@@ -99,9 +100,10 @@ Zero-cost, privacy-first VPN client for Android, Windows and macOS.
 
 ### Loader semantics (`vpn_core`)
 
-- URLs must be HTTPS; loopback HTTP is allowed only for local verification.
-- The sibling URL `manifest.sig` is fetched; both files are bound.
-- Body limit 4 MiB, signature limit 4 KiB, network timeout 25 s.
+- URLs must be HTTPS; loopback HTTP is allowed only for local verification. Body limit 4 MiB, signature limit 4 KiB; redirects are capped at five and may only target HTTPS or loopback HTTP.
+- The built-in source is `https://m2hvpn.m2hwebsolution.in/manifest.json` (`M2H_DEFAULT_MANIFEST_URL`, overridable at build time with `MANIFEST_URL`). For any URL on the official host, `vpn_core::loader` walks four same-origin mirrors — `/manifest.json`, `/manifest.json.gz`, `/data/manifest.json`, `/data/manifest.json.gz` — with a 4 s per-mirror budget (`directory_registry.rs`). A custom source on any other host is fetched alone with the 25 s timeout; no built-in mirrors are used for custom sources.
+- The gzip mirror is transport compression only; after decoding, the exact manifest bytes must verify against the sibling `<dir>/manifest.sig` (single detached Ed25519 signature over `manifest.json`). Both files are bound.
+- A manifest older than the verified local copy is rejected so a stale mirror can never downgrade the directory.
 - The raw verified JSON and signature are cached in SQLite. Every cache read
   re-verifies the signature and key id.
 - Refresh sends `If-None-Match` / `If-Modified-Since` from the cached response.
@@ -199,49 +201,80 @@ city rows, rejection reasons and manifest hashes. A zero-verified run still emit
 a valid signed empty manifest for auditability; the workflow then skips deploying
 it so the last good directory stays live.
 
-Final Phase 4 run (`--limit-per-source 120 --max-candidates 700`): 21 sources
-configured, 20 fetched; 1,470 parsed, 785 deduped, 562 passed stage 1, 286
-tunnel-verified, 59 city buckets, 24 countries, 133 emitted nodes. The signed
-manifest is 72,546 bytes (`ef96d55e…e8bd138`, gzip 14,813 bytes), key
-`c4337b851760fd3d`.
+Bundled snapshot signed for the M.2.H manifest key (`key_id`
+`659b74f4033d1642`, `generated_at` 1798272927, `expires_at` 2113632927):
+21 locations, 76 nodes across 15 countries (40 Shadowsocks, 34 VLESS Reality,
+1 Hysteria2, 1 Trojan; tiers: 9 / 6 / 1 / 5 for tier1–tier4). The signed
+`manifest.json` is 55,748 bytes (SHA-256
+`11a64ee6a60e9cd3fd2e7acacd367173480b223e613268c1bab3225528b029d5`), the
+deterministic gzip twin is 6,368 bytes (SHA-256
+`cea86c1adb755b36d2e475e2e3b19145ee3538e88b2652746c1ccef93294057e`).
 
-## 3. Zero-cost hosting and CI
+## 3. Self-hosted origin, Vercel hosting and CI
+
+The official origin is **`https://m2hvpn.m2hwebsolution.in`** — a Vercel static
+deployment of `public/`. The same host serves the website, the signed directory
+and the signed release feed; no Cloudflare Pages/Wrangler configuration or
+`gh-pages` branch is used. `public/vercel.json` enables clean URLs, sets the
+`Cache-Control: public, max-age=0, must-revalidate` policy on signed feeds and
+aliases, and applies security headers (CSP restricted to `'self'`, HSTS,
+`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
+`Permissions-Policy`).
+
+Built-in app endpoints (`rust_core/src/directory_registry.rs`,
+`rust_core/src/integrity_registry.rs`):
+
+| Feed | Primary | Same-origin aliases |
+| --- | --- | --- |
+| Directory | `/manifest.json` + `/manifest.sig` | `/manifest.json.gz`, `/data/manifest.json`, `/data/manifest.json.gz` (each with sibling `manifest.sig`) |
+| Release feed | `/version.json` + `/version.sig` | `/m2h/version.json`, `/data/version.json`, `/updates/version.json` (each with sibling `.sig`) |
 
 `.github/workflows/update-manifest.yml`:
 
 - cron `*/20 * * * *` plus manual dispatch, serialized by a concurrency group;
-- free Ubuntu runner, pinned and SHA-256-verified sing-box 1.14.4;
+- Ubuntu runner, pinned and SHA-256-verified sing-box 1.14.11;
 - monthly-cached DB-IP City Lite MMDB, cached Rust target and rolling uptime state;
 - manifest signing seed from the `NODE_SIGNING_KEY_HEX` repository secret;
-- publishes only `dist/` to the `gh-pages` branch with
-  `peaceiris/actions-gh-pages` (force-orphan, clean payload) when at least one
-  node passed verification.
+- validates the new `dist/` artifacts and zero-MITM gate, uploads the audited
+  `dist/` as a workflow artifact, and (when at least one node passed
+  verification on the default branch) copies `public/` to `site/`, replaces
+  `site/manifest.json`, `site/manifest.sig`, `site/manifest.json.gz` and the
+  byte-identical `site/data/` copies with the fresh signed files, and deploys
+  `./site` to Vercel production with `vercel deploy ./site --prod`.
+- required repository secrets for publishing: `NODE_SIGNING_KEY_HEX`,
+  `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. The workflow never
+  commits generated feeds; the snapshots under `public/` and
+  `app/assets/directory/` are refreshed intentionally at release time (see
+  `docs/release_publishing.md`).
 
 One-time setup:
 
-1. Push the repository and set the secret:
-   `gh secret set NODE_SIGNING_KEY_HEX < keys/manifest_signing_key.hex`.
-   Back up the seed offline; rotating it requires updating
+1. Push the repository and set the secrets:
+   `gh secret set NODE_SIGNING_KEY_HEX`, `gh secret set VERCEL_TOKEN`,
+   `gh secret set VERCEL_ORG_ID`, `gh secret set VERCEL_PROJECT_ID`.
+   Back up the signing seed offline; rotating it requires updating
    `SIGNING_PUBLIC_KEY_HEX` in `rust_core` and rebuilding the app.
-2. In **Settings → Pages**, select "Deploy from a branch", branch `gh-pages`,
-   folder `/`.
-3. Point the app at the signed manifest, either at build time:
-   `flutter build windows --release --dart-define=MANIFEST_URL=https://<user>.github.io/<repo>/manifest.json`
-   or in the app's Settings screen.
-
-GitHub Pages is the freshest free URL (the manifest is tiny). jsDelivr
-(`https://cdn.jsdelivr.net/gh/<user>/<repo>@gh-pages/manifest.json`) adds an edge
-cache but may lag behind the 20-minute cadence; the URL is still fully signed and
-verified. GitHub's cron scheduler is best-effort and can be delayed under load.
+2. Create (or link) a dedicated Vercel project for `public/` (do not reuse the
+   `m2hwebsolution.in` project) and attach `m2hvpn.m2hwebsolution.in` to it. Add
+   the DNS record Vercel requests for the subdomain (CNAME / verification record)
+   at the DNS host for `m2hwebsolution.in`. Deploy with `npx vercel deploy public
+   --prod` (or let the workflow deploy).
+3. The app ships with the verified directory bundled at
+   `app/assets/directory/manifest.json` (+ `manifest.sig`) as the offline seed.
+   At runtime it uses the official origin above, with same-origin mirrors,
+   verified cache fallback and downgrade protection.
 
 ## 4. Flutter app
 
 - FRB 2.13 generated bindings live in `app/lib/src/rust/`; the Rust surface
   includes directory/preferences/probe/diagnostics plus engine support, WARP
   enrollment, tunnel connect/disconnect/status and Clash-backed metrics.
-- `DirectoryController` loads the verified cache first (instant), refreshes in
-  the background only when the cache is stale/older than 15 minutes, and exposes
-  per-node live probe results. Directory refresh is one-shot, not polled.
+- `DirectoryController` merges the verified cache and the bundled signed seed at
+  startup (keeping the newer), then calls `autoRefreshIfNeeded()`, which refreshes
+  from the configured source only when the copy is missing/expired/older than
+  `AppConfig.directoryFreshness` (15 minutes). The default source is the official
+  origin (`AppConfig.defaultManifestUrl`). Manual refresh is one-shot; nothing is
+  polled on a timer. It also exposes per-node live probe results.
 - `TunnelController` drives the real state machine. WARP modes enter
   `enrollingWarp` (reusing a stored device whenever possible), then `connecting`.
   The Connect screen subscribes to 1 Hz metrics only while visible and the app is
@@ -254,7 +287,7 @@ verified. GitHub's cron scheduler is best-effort and can be delayed under load.
   telemetry (rolling 5,000 rows).
 - Native composition avoids Flutter plugins (no Developer Mode symlinks):
   - **Windows:** CMake verifies the pinned 79 MB `sing-box.exe` hash, stages it
-    plus `vpn_core.dll` beside `vesper.exe`, and the Rust core re-verifies the
+    plus `vpn_core.dll` beside `m2h-vpndns.exe`, and the Rust core re-verifies the
     engine hash immediately before each launch.
   - **macOS:** the Rust dylib build phase exists, but a Network Extension plus
     `Libbox.xcframework` is required for the tunnel; neither is published
@@ -264,12 +297,13 @@ verified. GitHub's cron scheduler is best-effort and can be delayed under load.
     dedicated `:vpn` `VpnService`, sealed plans, Always-On restore, Keystore BYOS
     vault, split tunneling and a Quick Settings tile. See
     `docs/android_engine.md` for hashes and phone proofs.
-- Design system: `app/lib/theme/`. Obsidian `#09090B`, elevated `#121216`, glass
-  `#1A1A20` at 62% with 18 px backdrop blur and 1 px `#F4F1EC` 9% top hairline,
-  burgundy `#7A1422`/`#9E1B2E`/`#4A0A14`, pearl `#F4F1EC`, secondary `#A19D99`,
-  muted `#635F5C`, status emerald `#2E9E6B`, amber `#C98A2E`, red `#C93B4B`.
-  Purple/violet/indigo and neon cyan are excluded; a unit test enforces the hue
-  ban. Space Grotesk UI and JetBrains Mono with tabular figures for all numbers.
+- Design system: `app/lib/theme/`. Strict monochrome: canvas `#000000`, surface
+  `#0B0B0D`, subtle `#141418`, glass `#1A1A20` at 62% with 18 px backdrop blur
+  and white 9% hairline, active fill `#FFFFFF` with `#F4F4F5` ink, secondary
+  `#A1A1AA`, muted `#52525B`; light mode mirrors this with a white canvas. Purple,
+  violet, indigo and neon cyan hues are excluded and a unit test enforces the
+  monochrome palette. Space Grotesk UI and JetBrains Mono with tabular figures
+  for all numbers.
 
 ## 5. Security and limitations
 
@@ -288,6 +322,13 @@ verified. GitHub's cron scheduler is best-effort and can be delayed under load.
   Administrator elevation; the elevated helper and tray lifecycle are not
   delivered. Kill switch, split tunneling and DNS sinkhole enforcement are still
   stored policy only.
+- DNS Shield, blocklist updates, WARP and connectivity probes are independent of
+  the metadata origin; the app does not send browsing history, DNS queries, device
+  identifiers or analytics with signed-directory or release-feed requests.
+- The signed directory and release feed are public, static content on Vercel.
+  Requests to `m2hvpn.m2hwebsolution.in` expose standard web request metadata
+  (IP address, user agent, path, time) to Vercel as described in the privacy
+  policy.
 - The supervisor restores WinINet settings on disconnect, app exit and next-start
   crash recovery, and kills a verified orphan engine by PID. WARP credentials
   live in Windows Credential Manager/macOS Keychain, with an AES-GCM local vault
@@ -297,8 +338,8 @@ verified. GitHub's cron scheduler is best-effort and can be delayed under load.
   WARP MASQUE enrollment. The app reports WARP · WG; it does not claim MASQUE.
 - Windows Firewall may prompt once for the bundled engine's UDP socket; the
   non-elevated proxy tunnel still works if the prompt is cancelled.
-- GitHub Actions and Pages free tiers are best-effort; when feeds fail or nothing
-  verifies, deployment is skipped and the previous signed directory remains.
+- GitHub Actions and Vercel free tiers are best-effort; when feeds fail or nothing
+  verifies, deployment is skipped and the previous signed directory remains live.
 - Android's fresh DNS Shield process measured 47,023 KB PSS with libbox absent;
   WARP VPN mode measured 97,648 KB because the gvisor-capable AAR is required for
   WireGuard. In-process VPN→DNS switching retains libgojni until process restart.
@@ -311,19 +352,22 @@ verified. GitHub's cron scheduler is best-effort and can be delayed under load.
 ## 6. Reproduce
 
 ```powershell
-# Rust
+# Rust (stage the checksum-verified sing-box 1.14.11 binary first)
+$env:M2H_SING_BOX_BIN = '<path>\sing-box.exe'
+cargo fmt --all --check
 cargo test --workspace
 
-# Pipeline (real network + real tunnels)
-node_pipeline\target\release\node-aggregator.exe `
-  --sources node_pipeline\sources.toml --tiers node_pipeline\tiers.toml `
-  --limit-per-source 120 --out dist `
-  --sing-box <sing-box-1.14.4> --mmdb <dbip-city-lite.mmdb> `
-  --state node_pipeline\state --signing-key keys\manifest_signing_key.hex `
-  --workers 12 --verify-budget-secs 480 --max-candidates 700
+# Pipeline (real network + real tunnels; signing key stays in gitignored dist/keys/)
+cd node_pipeline
+cargo run --release -p node_aggregator --bin node-aggregator -- `
+  --sources sources.toml --tiers tiers.toml `
+  --limit-per-source 250 --out ..\dist `
+  --sing-box <sing-box-1.14.11> --mmdb <dbip-city-lite.mmdb> `
+  --state state --signing-key ..\dist\keys\manifest_signing_key.hex `
+  --workers 20 --verify-budget-secs 480 --max-verify 1500
 
 # App
-cd app
+cd ..\app
 flutter analyze
 flutter test
 flutter build windows --release
@@ -375,7 +419,7 @@ Android shares the Rust manifest/WARP/config code but not the Windows process
 supervisor. `vpn_core::android_plan` resolves node hosts, orders protocol-diverse
 same-city candidates, emits Android TUN configs and returns them as a sealed
 plan. The Flutter `AndroidTunnelController` calls `prepareVpn`, writes the plan
-through Android Keystore, starts `VesperVpnService` in `:vpn`, and consumes
+through Android Keystore, starts `M2hVpnService` in `:vpn`, and consumes
 state/metrics over EventChannel. The service uses the system TUN stack, invokes
 libbox's `CommandServer`, requires a real trace exit before reporting
 `connected`, and handles Always-On null-intent starts from the sealed plan even
@@ -404,10 +448,13 @@ applied live through JNI without reconnecting. Algorithmic proof and phone
 measurements are in `android_engine.md`. The AAR must keep `with_gvisor` for
 WARP's WireGuard endpoint even though the Android TUN stack remains `system`.
 
-## 10. Signed update gate and engine coupling
+## 10. Signed directory, release feed and engine coupling
 
-- `version.json` + detached `version.sig` are served from `https://hasibm.com/vesper/` and verified with an Ed25519 release key embedded in `rust_core/src/integrity_registry.rs`. URLs, the key, and the six social links are XOR-obfuscated compile-time tables decoded at runtime; the registry exposes a SHA-256 socials seal that the UI must echo back (`socials_digest`) or `integrity_compromised` is latched.
-- `rust_core::integrity` owns the gate: strict 7-day grace from `release_utc` (an earlier `deadline_utc` is honored, a later one is clamped), HTTP `Date` trust, native monotonic clocks (`CLOCK_BOOTTIME` + boot_id on Android, `GetTickCount64` + boot epoch on Windows), a 24 h offline ceiling, and fail-closed anchors persisted in `update_gate.json`.
-- Engine coupling: `supervisor::connect`, `android_plan::prepare`, `dns_shield::prepare`, `fastest_race::start_race`, and the Windows DNS/Gaming entry points call `integrity::engine_guard` before compiling or launching any engine. Android `:vpn` additionally calls the JNI gate (`VesperGateNative`) before every sealed-plan start, including Always-On restore, and APK signing-certificate pinning is injected at release build time via `VESPER_ANDROID_CERT_SHA256`.
-- Windows release builds ship `integrity.json` + `integrity.sig` beside `vesper.exe` (Ed25519 over SHA-256 hashes of `vesper.exe`, `vpn_core.dll`, `sing-box.exe`, `wintun.dll`, `data/app.so`, and `vesper-helper.exe` when present); `vpn_core` verifies the seal and checks for debuggers before starting engines. The elevated helper is still deferred, so the mutual helper↔DLL half of the design remains future work.
+- **Self-hosted signed endpoints.** `rust_core/src/directory_registry.rs` defines `OFFICIAL_ORIGIN = "https://m2hvpn.m2hwebsolution.in"`, the four same-origin directory mirrors (`/manifest.json`, `/manifest.json.gz`, `/data/manifest.json`, `/data/manifest.json.gz`) and `default_manifest_url()`. `rust_core/src/integrity_registry.rs` defines the same origin, `manifest_url()` → `/version.json`, `release_page_url()` → `/releases`, and four version-feed mirrors (`/version.json`, `/m2h/version.json`, `/data/version.json`, `/updates/version.json`). No third-party or legacy origin is configured anywhere.
+- **Directory verification.** The bundled directory manifest (`app/assets/directory/manifest.json` + `manifest.sig`) is verified against the manifest public key (`SIGNING_PUBLIC_KEY_HEX` in `manifest.rs`). At runtime the loader walks the same-origin mirrors, verifies the detached Ed25519 signature over the exact manifest bytes, rejects downgrades, and falls back to the verified cache or bundled seed. The Flutter startup path refreshes only when the cached copy is missing/expired/older than 15 minutes or on manual refresh.
+- **Release feed verification.** `version_feed::fetch_version_multi_mirror[_budgeted]` fetches the signed `version.json` + `version.sig` pair, requires a valid HTTP `Date` header, verifies the Ed25519 signature with `version_public_key_hex()`, and returns a `VersionFeedOutcome`. It is called by connection diagnostics (`rust_core/src/diagnostics.rs`) and the Windows QA gate tool (`rust_core/src/bin/windows_qa.rs`, which feeds the result to `api::gate_verify`). There is no Flutter background updater or periodic version poller; the `gate_verify`/`gate_offline` FRB bindings remain available for explicit verification.
+- **Official socials** are four plain compile-time constants (GitHub `@prince-m2hgamerz`, Telegram `@m2hgamerz`, Instagram `@m2hgamerz`, Email `help@m2hwebsolution.in`) in `integrity_registry.rs`. The registry exposes a SHA-256 socials seal (`SOCIALS_SEAL_HEX`) that the UI must echo back (`socials_digest`) or `integrity_compromised` is latched. The UI `openSocialUrl` helper only permits `https:` and `mailto:` links.
+- `rust_core::integrity` owns the local gate: manifest structure checks, origin allow-list checks (`verify_manifest` rejects any source URL outside the official origin/mirrors unless the dev-origin flag is explicitly enabled in non-release builds), version/deadline comparison, fail-closed HMAC-authenticated anchors persisted in `update_gate.json` (key label `m2h-gate-hmac-v1`), socials seal enforcement, and integrity-error latching. A remote HTTP `Date` is only trusted after the signed release feed verifies against the embedded version key.
+- Engine coupling: `supervisor::connect`, `android_plan::prepare`, `dns_shield::prepare`, `fastest_race::start_race`, and the Windows DNS/Gaming entry points call `integrity::engine_guard` before compiling or launching any engine. Android `:vpn` additionally calls the JNI gate (`M2hGateNative`) before every sealed-plan start, including Always-On restore, and APK signing-certificate pinning is injected at release build time via `M2H_ANDROID_CERT_SHA256`.
+- Windows release builds ship `integrity.json` + `integrity.sig` beside `m2h-vpndns.exe` (Ed25519 over SHA-256 hashes of `m2h-vpndns.exe`, `vpn_core.dll`, `sing-box.exe`, `wintun.dll`, `data/app.so`, and `m2h-helper.exe` when present); `vpn_core` verifies the seal and checks for debuggers before starting engines. The elevated helper is still deferred, so the mutual helper↔DLL half of the design remains future work.
 - Release procedure, key rotation, and manifest signing: `docs/release_publishing.md`. One command signs a release: `pwsh app/tool/sign_version_manifest.ps1 -Version 1.1.2 ...`.

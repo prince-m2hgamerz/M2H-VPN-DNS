@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Vesper';
+  String get appTitle => 'M.2.H VPN & DNS';
 
   @override
   String get language => 'Language';
@@ -37,7 +37,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get windowsSection => 'Windows';
 
   @override
-  String get launchAtStartup => 'Launch Vesper on Windows startup';
+  String get launchAtStartup => 'Launch M.2.H VPN & DNS on Windows startup';
 
   @override
   String get minimizeToTray => 'Minimize to System Tray on close';
@@ -73,98 +73,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get switchToVpn => 'Switch to VPN';
 
   @override
-  String get openVesper => 'Open Vesper';
+  String get openApp => 'Open M.2.H VPN & DNS';
 
   @override
-  String get quitVesper => 'Quit Vesper';
-
-  @override
-  String get updateVerifying => 'Verifying Vesper…';
-
-  @override
-  String get updateVerificationTitle => 'Verification required';
-
-  @override
-  String get updateVerificationBody =>
-      'Connect to the internet to verify Vesper.';
-
-  @override
-  String get updateRetry => 'Retry';
-
-  @override
-  String get updateRetrying => 'Retrying…';
-
-  @override
-  String get updateStillOffline =>
-      'Still offline. Check your connection and try again.';
-
-  @override
-  String updateAvailableTitle(String version) {
-    return 'Update v$version available';
-  }
-
-  @override
-  String get updateAction => 'Update';
-
-  @override
-  String get updateLockTitle => 'Update required';
-
-  @override
-  String get updateLockBody =>
-      'This version of Vesper has expired. Download the latest release to continue.';
-
-  @override
-  String get updateNow => 'Update now';
-
-  @override
-  String get updateLinkError => 'Could not open the update link.';
-
-  @override
-  String updateRemainingDaysHours(int days, int hours) {
-    return '${days}d ${hours}h';
-  }
-
-  @override
-  String updateRemainingHoursMinutes(int hours, int minutes) {
-    return '${hours}h ${minutes}m';
-  }
-
-  @override
-  String updateRemainingMinutes(int minutes) {
-    return '${minutes}m';
-  }
-
-  @override
-  String get updateRemainingLessThanMinute => '<1 min';
-
-  @override
-  String get updateRemainingSuffix => 'left';
-
-  @override
-  String get updateNotificationTitle => 'A new Vesper version is available';
-
-  @override
-  String updateNotificationBody(String version, String time) {
-    return 'Version $version is ready. $time before this version expires.';
-  }
-
-  @override
-  String updateNotificationBodyNoDeadline(String version) {
-    return 'Version $version is ready. Update to receive it.';
-  }
-
-  @override
-  String get updateNotificationLockTitle => 'Vesper update required';
-
-  @override
-  String get updateNotificationLockBody =>
-      'This version has expired. Open Vesper to update.';
-
-  @override
-  String get updateChannelName => 'Vesper updates';
-
-  @override
-  String get updateChannelDescription => 'Background version checks for Vesper';
+  String get quitApp => 'Quit M.2.H VPN & DNS';
 
   @override
   String get socials => 'Socials';
@@ -182,12 +94,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get socialsDockLabel => 'Official Channels & Support';
 
   @override
-  String updateBannerTitle(String version) {
-    return 'Update v$version';
-  }
-
-  @override
-  String get onboardingWelcomeTitle => 'Welcome to Vesper';
+  String get onboardingWelcomeTitle => 'Welcome to M.2.H VPN & DNS';
 
   @override
   String get onboardingWelcomeSubtitle => 'Private, fast, and effortless.';
@@ -222,35 +129,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingPrivacyBody1 =>
-      'Vesper has no user accounts and never logs your traffic. Routes use free public servers, Cloudflare WARP, or your own BYOS server.';
+      'M.2.H VPN & DNS has no user accounts and never logs your traffic. Routes use free public servers, Cloudflare WARP, or your own BYOS server.';
 
   @override
   String get onboardingPrivacyBody2 =>
-      'DNS filtering runs entirely on your device, and the app verifies its version online through a signed update check.';
+      'DNS filtering runs entirely on your device, and the bundled server directory is verified locally with a signed manifest.';
 
   @override
-  String get onboardingAgreement => 'I understand and agree to use Vesper';
+  String get onboardingAgreement =>
+      'I understand and agree to use M.2.H VPN & DNS';
 
   @override
   String get onboardingPermissionsTitle => 'Permissions setup';
 
   @override
   String get onboardingPermissionsSubtitle =>
-      'Vesper needs these to protect you from the first tap.';
+      'M.2.H VPN & DNS needs these to protect you from the first tap.';
 
   @override
   String get onboardingVpnTitle => 'VPN Protection';
 
   @override
   String get onboardingVpnBody =>
-      'Required so Android lets Vesper establish the encrypted tunnel.';
+      'Required so Android lets M.2.H VPN & DNS establish the encrypted tunnel.';
 
   @override
   String get onboardingNotificationsTitle => 'Notifications';
 
   @override
   String get onboardingNotificationsBody =>
-      'Active shield status, quick disconnect, and update alerts. Android 13 and newer.';
+      'Active shield status and quick disconnect controls. Android 13 and newer.';
 
   @override
   String get onboardingBatteryTitle => 'Background stability';

@@ -4,17 +4,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:vesper/core/app_lifecycle.dart';
-import 'package:vesper/core/onboarding_store.dart';
-import 'package:vesper/core/firewall_controller.dart';
-import 'package:vesper/core/preferences_controller.dart';
-import 'package:vesper/core/windows_controller.dart';
-import 'package:vesper/features/onboarding/onboarding_gate.dart';
-import 'package:vesper/features/onboarding/onboarding_screen.dart';
-import 'package:vesper/l10n/app_locale.dart';
-import 'package:vesper/src/rust/models.dart';
-import 'package:vesper/theme/app_colors.dart';
-import 'package:vesper/theme/app_theme.dart';
+import 'package:m2h_vpn_dns/core/app_lifecycle.dart';
+import 'package:m2h_vpn_dns/core/onboarding_store.dart';
+import 'package:m2h_vpn_dns/core/firewall_controller.dart';
+import 'package:m2h_vpn_dns/core/preferences_controller.dart';
+import 'package:m2h_vpn_dns/core/windows_controller.dart';
+import 'package:m2h_vpn_dns/features/onboarding/onboarding_gate.dart';
+import 'package:m2h_vpn_dns/features/onboarding/onboarding_screen.dart';
+import 'package:m2h_vpn_dns/l10n/app_locale.dart';
+import 'package:m2h_vpn_dns/src/rust/models.dart';
+import 'package:m2h_vpn_dns/theme/app_colors.dart';
+import 'package:m2h_vpn_dns/theme/app_theme.dart';
 
 Preferences _preferences({String language = 'en'}) => Preferences(
   adBlockDns: true,
@@ -121,12 +121,12 @@ void main() {
               dari: dari,
             );
             if (dari) {
-              expect(find.text('به Vesper خوش آمدید'), findsOneWidget);
+              expect(find.text('به M.2.H VPN & DNS خوش آمدید'), findsOneWidget);
               expect(find.textContaining('Welcome'), findsNothing);
               expect(find.textContaining('Fastest Encrypted VPN'), findsNothing);
               expect(find.textContaining('Continue'), findsNothing);
             } else {
-              expect(find.text('Welcome to Vesper'), findsOneWidget);
+              expect(find.text('Welcome to M.2.H VPN & DNS'), findsOneWidget);
               expect(find.text('Fastest Encrypted VPN'), findsOneWidget);
             }
             expect(tester.takeException(), isNull);
@@ -183,7 +183,7 @@ void main() {
         _screen(onLanguage: picked.add),
       );
       expect(find.text('دری (افغانستان)'), findsNothing);
-      expect(find.text('Welcome to Vesper'), findsOneWidget);
+      expect(find.text('Welcome to M.2.H VPN & DNS'), findsOneWidget);
       expect(picked, isEmpty);
     });
   });
@@ -227,7 +227,7 @@ void main() {
     await tester.pumpWidget(gate());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
-    expect(find.text('Welcome to Vesper'), findsOneWidget);
+    expect(find.text('Welcome to M.2.H VPN & DNS'), findsOneWidget);
     expect(find.text('HOME'), findsNothing);
 
     Future<void> tapKey(String key) async {
@@ -252,6 +252,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('HOME'), findsOneWidget);
-    expect(find.text('Welcome to Vesper'), findsNothing);
+    expect(find.text('Welcome to M.2.H VPN & DNS'), findsNothing);
   }, skip: Platform.isWindows);
 }

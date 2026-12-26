@@ -220,7 +220,7 @@ pub fn apply_loopback(
 ) -> Result<()> {
     let script = loopback_script(adapters, bind_v6, primary, secondary)?;
     windows_shell::powershell(&script, APPLY_TIMEOUT)
-        .context("switching adapter DNS to the Vesper loopback shield")?;
+        .context("switching adapter DNS to the M.2.H loopback shield")?;
     flush_cache();
     Ok(())
 }

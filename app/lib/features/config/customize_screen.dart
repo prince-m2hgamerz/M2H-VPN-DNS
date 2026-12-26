@@ -68,7 +68,7 @@ class _CustomizeScreenState extends State<CustomizeScreen> {
                 const SizedBox(height: 4),
                 VText(
                   _mode == 'vpn'
-                      ? 'Tune how Vesper connects and protects.'
+                      ? 'Tune how M.2.H VPN & DNS connects and protects.'
                       : 'Choose your encrypted DNS and filters.',
                   style: AppTypography.ui(
                     11,

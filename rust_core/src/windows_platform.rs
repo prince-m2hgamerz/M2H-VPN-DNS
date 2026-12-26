@@ -8,7 +8,7 @@ use winreg::RegKey;
 use crate::windows_shell;
 
 const RUN_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-const RUN_VALUE: &str = "Vesper";
+const RUN_VALUE: &str = "M2HVPNDNS";
 
 pub fn kill_process(pid: u32) -> Result<()> {
     windows_shell::run_hidden(
@@ -39,7 +39,7 @@ fn read_run_value(name: &str) -> bool {
 fn write_run_value(name: &str, enabled: bool) -> Result<()> {
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
     if enabled {
-        let exe = std::env::current_exe().context("resolving vesper.exe")?;
+        let exe = std::env::current_exe().context("resolving m2h-vpndns.exe")?;
         let key = hkcu
             .open_subkey_with_flags(RUN_KEY, KEY_WRITE)
             .context("opening the Windows startup registry key")?;
@@ -59,7 +59,7 @@ fn write_run_value(name: &str, enabled: bool) -> Result<()> {
 }
 
 pub fn relaunch_elevated(start: Option<&str>) -> Result<()> {
-    let exe = std::env::current_exe().context("resolving vesper.exe")?;
+    let exe = std::env::current_exe().context("resolving m2h-vpndns.exe")?;
     let action = start.unwrap_or("").trim();
     let arguments = if action.is_empty() {
         "'--elevated-instance'".to_string()
@@ -144,7 +144,7 @@ mod tests {
 
     #[test]
     fn startup_round_trip_uses_a_private_value() {
-        let name = "VesperStartupProbe";
+        let name = "M2HStartupProbe";
         let before = read_run_value(name);
         write_run_value(name, !before).unwrap();
         assert_eq!(read_run_value(name), !before);

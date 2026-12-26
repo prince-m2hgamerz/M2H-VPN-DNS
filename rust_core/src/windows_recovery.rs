@@ -144,7 +144,7 @@ fn write_locked(data_dir: &Path, state: &RecoveryState) -> Result<()> {
 pub fn recover_on_startup(data_dir: &Path) -> RecoveryReport {
     let mut report = RecoveryReport::default();
     let Some(state) = read(data_dir) else {
-        match crate::windows_proxy::clear_dead_vesper_proxy() {
+        match crate::windows_proxy::clear_dead_m2h_proxy() {
             Ok(true) => {
                 report.recovered = true;
                 report.restored_proxy = true;
@@ -187,7 +187,7 @@ pub fn recover_on_startup(data_dir: &Path) -> RecoveryReport {
             }
         }
     } else {
-        match crate::windows_proxy::clear_dead_vesper_proxy() {
+        match crate::windows_proxy::clear_dead_m2h_proxy() {
             Ok(true) => report.restored_proxy = true,
             Ok(false) => {}
             Err(error) => report.errors.push(format!("proxy restore: {error:#}")),
@@ -289,9 +289,9 @@ mod tests {
             state.kill_switch = true;
             state.engine = Some(EngineJournal {
                 pid: 42,
-                path: "C:\\Vesper\\sing-box.exe".into(),
-                config_path: "C:\\Vesper\\config.json".into(),
-                log_path: "C:\\Vesper\\engine.log".into(),
+                path: "C:\\M2H\\sing-box.exe".into(),
+                config_path: "C:\\M2H\\config.json".into(),
+                log_path: "C:\\M2H\\engine.log".into(),
             });
         })
         .unwrap();

@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Vesper local-first encrypted DNS shield engine"
+description = "M.2.H VPN & DNS local-first encrypted DNS shield engine"
 
 [lib]
 crate-type = ["rlib"]

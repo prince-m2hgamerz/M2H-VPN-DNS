@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -8,7 +7,6 @@ import '../../core/android_vpn_bridge.dart';
 import '../../core/app_lifecycle.dart';
 import '../../core/onboarding_store.dart';
 import '../../core/preferences_controller.dart';
-import '../../core/update/update_gate_controller.dart';
 import '../../l10n/app_locale.dart';
 import '../../l10n/v_text.dart';
 import '../../theme/app_colors.dart';
@@ -83,18 +81,7 @@ class _OnboardingGateState extends State<OnboardingGate> {
       return true;
     }
     try {
-      final plugin = FlutterLocalNotificationsPlugin();
-      final android = plugin
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >();
-      final granted = await android?.requestNotificationsPermission() ?? false;
-      if (granted && mounted) {
-        try {
-          context.read<UpdateGateController>().onNotificationsPermissionGranted();
-        } catch (_) {}
-      }
-      return granted;
+      return await _bridge.requestNotificationsPermission();
     } catch (_) {
       return false;
     }
@@ -159,7 +146,7 @@ class _OnboardingSplash extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
-                'assets/branding/vesper_shield.png',
+                'assets/branding/m2h_shield.png',
                 width: 44,
                 height: 52,
                 fit: BoxFit.contain,
@@ -167,7 +154,7 @@ class _OnboardingSplash extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               VText(
-                'VESPER',
+                'M.2.H',
                 style: AppTypography.ui(
                   14,
                   FontWeight.w600,

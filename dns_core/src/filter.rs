@@ -8,7 +8,7 @@ use flate2::read::GzDecoder;
 use sha2::{Digest, Sha256};
 
 const BUNDLED_RULES: &[u8] = include_bytes!("../data/blocklist.txt.gz");
-const MAGIC: &[u8; 8] = b"VESPERVF";
+const MAGIC: &[u8; 8] = b"M2HDNSVF";
 const FORMAT_VERSION: u16 = 1;
 const HEADER_LEN: usize = 64;
 const NODE_SIZE: usize = 12;

@@ -6,15 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:vesper/core/app_lifecycle.dart';
-import 'package:vesper/core/firewall_controller.dart';
-import 'package:vesper/core/windows_controller.dart';
-import 'package:vesper/features/onboarding/onboarding_screen.dart';
-import 'package:vesper/features/onboarding/onboarding_windows.dart';
-import 'package:vesper/l10n/app_locale.dart';
-import 'package:vesper/l10n/generated/app_localizations.dart';
-import 'package:vesper/src/rust/models.dart';
-import 'package:vesper/theme/app_theme.dart';
+import 'package:m2h_vpn_dns/core/app_lifecycle.dart';
+import 'package:m2h_vpn_dns/core/firewall_controller.dart';
+import 'package:m2h_vpn_dns/core/windows_controller.dart';
+import 'package:m2h_vpn_dns/features/onboarding/onboarding_screen.dart';
+import 'package:m2h_vpn_dns/features/onboarding/onboarding_windows.dart';
+import 'package:m2h_vpn_dns/l10n/app_locale.dart';
+import 'package:m2h_vpn_dns/l10n/generated/app_localizations.dart';
+import 'package:m2h_vpn_dns/src/rust/models.dart';
+import 'package:m2h_vpn_dns/theme/app_theme.dart';
 
 class _FakeWindowsController extends WindowsController {
   bool launchAtStartup = false;
@@ -60,9 +60,10 @@ class _FakeWindowsController extends WindowsController {
 }
 
 const Set<String> _allowlist = {
-  'vesper',
+  'm2h',
   'vpn',
   'dns',
+  'dns.',
   'tun',
   'uac',
   'ip',
@@ -133,7 +134,6 @@ Widget _harness({
         desktopSetup: const WindowsSetupPanel(
           serviceProbe: _serviceReady,
           firewallProbe: _serviceReady,
-          notificationsProbe: _serviceReady,
         ),
         onLanguageChanged: (_) {},
         onCompleted: () {},
@@ -175,7 +175,7 @@ void main() {
     expect(find.text('Windows setup & permissions'), findsOneWidget);
     expect(find.text('Service Active'), findsOneWidget);
     expect(find.text('Ready'), findsOneWidget);
-    expect(find.text('Launch Vesper at Windows Startup'), findsOneWidget);
+    expect(find.text('Launch M.2.H VPN & DNS at Windows Startup'), findsOneWidget);
     expect(find.text('Off'), findsOneWidget);
     await tester.ensureVisible(find.text('Off'));
     await tester.tap(find.text('Off'));

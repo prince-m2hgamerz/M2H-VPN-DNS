@@ -8,7 +8,7 @@ import '../../theme/app_typography.dart';
 import '../../widgets/glass_panel.dart';
 import '../../widgets/monochrome_light_field.dart';
 import '../../widgets/obsidian_backdrop.dart';
-import '../update/update_widgets.dart';
+import '../../widgets/glass_button.dart';
 
 typedef OnboardingPermissionRequest = Future<bool> Function();
 
@@ -153,14 +153,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Row(
                           children: [
                             Image.asset(
-                              'assets/branding/vesper_shield.png',
+                              'assets/branding/m2h_shield.png',
                               width: 22,
                               height: 26,
                               fit: BoxFit.contain,
                               filterQuality: FilterQuality.high,
                             ),
                             const SizedBox(width: 9),
-                            const VesperWordmark(size: 14),
+                            VText(
+                              'M.2.H',
+                              style: AppTypography.ui(
+                                14,
+                                FontWeight.w600,
+                                letterSpacing: 14 * 0.28,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 18),
@@ -222,17 +229,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           const SizedBox(height: 6),
                         ],
-                        Opacity(
-                          opacity: _canContinue ? 1 : 0.45,
-                          child: UpdatePrimaryButton(
-                            key: const Key('onboardingContinue'),
-                            label: _step == 2
-                                ? AppLocale.tr('Finish')
-                                : AppLocale.tr('Continue'),
-                            height: 50,
-                            expand: true,
-                            onTap: _canContinue ? _continue : null,
-                          ),
+                        GlassButton(
+                          key: const Key('onboardingContinue'),
+                          label: _step == 2
+                              ? AppLocale.tr('Finish')
+                              : AppLocale.tr('Continue'),
+                          variant: GlassButtonVariant.primary,
+                          expand: true,
+                          onPressed: _canContinue ? _continue : null,
                         ),
                       ],
                     ),
@@ -296,7 +300,7 @@ class _WelcomeStep extends StatelessWidget {
               ],
             ),
             child: Image.asset(
-              'assets/branding/vesper_shield.png',
+              'assets/branding/m2h_shield.png',
               width: 54,
               height: 62,
               fit: BoxFit.contain,
@@ -306,7 +310,7 @@ class _WelcomeStep extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         VText(
-          'Welcome to Vesper',
+          'Welcome to M.2.H VPN & DNS',
           textAlign: TextAlign.center,
           style: AppTypography.ui(
             26,
@@ -317,7 +321,7 @@ class _WelcomeStep extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         VText(
-          'Private, fast, and effortless.',
+          'Private DNS. Protected traffic. Yours.',
           textAlign: TextAlign.center,
           style: AppTypography.ui(
             12,
@@ -435,7 +439,7 @@ class _AgreementStep extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           VText(
-            'Vesper has no user accounts and never logs your traffic. '
+            'M.2.H VPN & DNS has no user accounts and never logs your traffic. '
             'Routes use free public servers, Cloudflare WARP, or your own '
             'BYOS server.',
             style: AppTypography.ui(
@@ -447,8 +451,8 @@ class _AgreementStep extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           VText(
-            'DNS filtering runs entirely on your device, and the app verifies '
-            'its version online through a signed update check.',
+            'DNS filtering runs entirely on your device, and the bundled '
+            'server directory is verified locally with a signed manifest.',
             style: AppTypography.ui(
               12,
               FontWeight.w400,
@@ -506,7 +510,7 @@ class _AgreementStep extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: VText(
-                        'I understand and agree to use Vesper',
+                        'I understand and agree to use M.2.H VPN & DNS',
                         style: AppTypography.ui(
                           12.5,
                           FontWeight.w500,
@@ -558,7 +562,7 @@ class _PermissionsStep extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         VText(
-          'Vesper needs these to protect you from the first tap.',
+          'M.2.H VPN & DNS needs these to protect you from the first tap.',
           style: AppTypography.ui(
             12,
             FontWeight.w400,
@@ -572,8 +576,8 @@ class _PermissionsStep extends StatelessWidget {
           icon: Icons.shield_outlined,
           title: 'VPN Protection',
           body:
-              'Required so Android lets Vesper establish the encrypted '
-              'tunnel.',
+              'Required so Android lets M.2.H VPN & DNS establish the '
+              'encrypted tunnel.',
           status: vpnGranted
               ? _PermissionStatus.granted
               : _PermissionStatus.allow,
@@ -586,7 +590,7 @@ class _PermissionsStep extends StatelessWidget {
           icon: Icons.notifications_none_rounded,
           title: 'Notifications',
           body:
-              'Active shield status, quick disconnect, and update alerts. '
+              'Active shield status and quick disconnect controls. '
               'Android 13 and newer.',
           status: notificationsGranted
               ? _PermissionStatus.granted

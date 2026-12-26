@@ -25,7 +25,7 @@ use windows_sys::Win32::System::Rpc::RPC_C_AUTHN_WINNT;
 
 use crate::windows_shell;
 
-const RULE_TAG: &str = "VesperKillSwitch";
+const RULE_TAG: &str = "M2HKillSwitch";
 const SUBLAYER_KEY: GUID = GUID::from_u128(0x7665737065724b53_0000_000000000001);
 const PERMIT_LOOPBACK: u64 = 260;
 const PERMIT_APP: u64 = 240;
@@ -163,7 +163,7 @@ pub fn apply() -> Result<KillSwitchInfo> {
 
 fn install(engine: HANDLE) -> Result<(Vec<u64>, KillSwitchInfo)> {
     unsafe { FwpmSubLayerDeleteByKey0(engine, &SUBLAYER_KEY) };
-    let mut name = wide("VesperKillSwitch");
+    let mut name = wide("M2HKillSwitch");
     let sublayer = FWPM_SUBLAYER0 {
         subLayerKey: SUBLAYER_KEY,
         displayData: FWPM_DISPLAY_DATA0 {
@@ -305,7 +305,7 @@ impl AppIds {
         let mut blobs = Vec::new();
         for path in [
             crate::engine::engine_binary_path()?,
-            std::env::current_exe().context("resolving vesper.exe")?,
+            std::env::current_exe().context("resolving m2h-vpndns.exe")?,
         ] {
             let wide = wide(&path.display().to_string());
             let mut blob: *mut FWP_BYTE_BLOB = std::ptr::null_mut();

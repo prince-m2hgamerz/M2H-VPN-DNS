@@ -192,9 +192,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         style: AppTypography.ui(13, FontWeight.w500),
                       ),
                       subtitle: VText(
-                        directory.hasRemoteSource
-                            ? 'Custom signed source'
-                            : 'Bundled verified directory',
+                        directory.isBundledSeed
+                            ? 'Bundled verified directory'
+                            : directory.configuredUrl == AppConfig.manifestUrl
+                            ? 'Official signed directory'
+                            : 'Custom signed source',
                         style: AppTypography.ui(
                           10.5,
                           FontWeight.w400,
@@ -314,8 +316,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     MonoSwitchRow(
-                      title: 'Launch Vesper on Windows startup',
-                      subtitle: 'Starts Vesper when this user signs in',
+                      title: 'Launch M.2.H VPN & DNS on Windows startup',
+                      subtitle: 'Starts M.2.H VPN & DNS when this user signs in',
                       value: windows.status?.launchAtStartup ?? false,
                       onChanged: windows.busy
                           ? null
@@ -356,7 +358,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     VText(
                       windows.elevated
                           ? 'Administrator session detected. TUN routes every app through the Wintun adapter.'
-                          : 'TUN needs Administrator elevation. Vesper prompts for elevation when you connect with TUN.',
+                          : 'TUN needs Administrator elevation. M.2.H VPN & DNS prompts for elevation when you connect with TUN.',
                       style: AppTypography.ui(
                         10.5,
                         FontWeight.w400,
@@ -378,7 +380,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const SizedBox(height: 10),
                       _Notice(
                         text: preferences.value.killSwitch
-                            ? 'Kill switch armed for elevated TUN sessions (VesperKillSwitch).'
+                            ? 'Kill switch armed for elevated TUN sessions (M2HKillSwitch).'
                             : 'Kill switch is off in Customize.',
                         error: false,
                       ),
@@ -388,7 +390,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const SizedBox(height: 10),
                       const _Notice(
                         text:
-                            'sing-box.exe or wintun.dll is missing beside vesper.exe. Reinstall Vesper.',
+                            'sing-box.exe or wintun.dll is missing beside the app executable. Reinstall M.2.H VPN & DNS.',
                         error: true,
                       ),
                     ],

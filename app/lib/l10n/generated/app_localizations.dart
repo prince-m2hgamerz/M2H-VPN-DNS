@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -102,7 +99,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Vesper'**
+  /// **'M.2.H VPN & DNS'**
   String get appTitle;
 
   /// No description provided for @language.
@@ -156,7 +153,7 @@ abstract class AppLocalizations {
   /// No description provided for @launchAtStartup.
   ///
   /// In en, this message translates to:
-  /// **'Launch Vesper on Windows startup'**
+  /// **'Launch M.2.H VPN & DNS on Windows startup'**
   String get launchAtStartup;
 
   /// No description provided for @minimizeToTray.
@@ -225,161 +222,17 @@ abstract class AppLocalizations {
   /// **'Switch to VPN'**
   String get switchToVpn;
 
-  /// No description provided for @openVesper.
+  /// No description provided for @openApp.
   ///
   /// In en, this message translates to:
-  /// **'Open Vesper'**
-  String get openVesper;
+  /// **'Open M.2.H VPN & DNS'**
+  String get openApp;
 
-  /// No description provided for @quitVesper.
+  /// No description provided for @quitApp.
   ///
   /// In en, this message translates to:
-  /// **'Quit Vesper'**
-  String get quitVesper;
-
-  /// No description provided for @updateVerifying.
-  ///
-  /// In en, this message translates to:
-  /// **'Verifying Vesper…'**
-  String get updateVerifying;
-
-  /// No description provided for @updateVerificationTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Verification required'**
-  String get updateVerificationTitle;
-
-  /// No description provided for @updateVerificationBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect to the internet to verify Vesper.'**
-  String get updateVerificationBody;
-
-  /// No description provided for @updateRetry.
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get updateRetry;
-
-  /// No description provided for @updateRetrying.
-  ///
-  /// In en, this message translates to:
-  /// **'Retrying…'**
-  String get updateRetrying;
-
-  /// No description provided for @updateStillOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'Still offline. Check your connection and try again.'**
-  String get updateStillOffline;
-
-  /// No description provided for @updateAvailableTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Update v{version} available'**
-  String updateAvailableTitle(String version);
-
-  /// No description provided for @updateAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Update'**
-  String get updateAction;
-
-  /// No description provided for @updateLockTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Update required'**
-  String get updateLockTitle;
-
-  /// No description provided for @updateLockBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This version of Vesper has expired. Download the latest release to continue.'**
-  String get updateLockBody;
-
-  /// No description provided for @updateNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Update now'**
-  String get updateNow;
-
-  /// No description provided for @updateLinkError.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not open the update link.'**
-  String get updateLinkError;
-
-  /// No description provided for @updateRemainingDaysHours.
-  ///
-  /// In en, this message translates to:
-  /// **'{days}d {hours}h'**
-  String updateRemainingDaysHours(int days, int hours);
-
-  /// No description provided for @updateRemainingHoursMinutes.
-  ///
-  /// In en, this message translates to:
-  /// **'{hours}h {minutes}m'**
-  String updateRemainingHoursMinutes(int hours, int minutes);
-
-  /// No description provided for @updateRemainingMinutes.
-  ///
-  /// In en, this message translates to:
-  /// **'{minutes}m'**
-  String updateRemainingMinutes(int minutes);
-
-  /// No description provided for @updateRemainingLessThanMinute.
-  ///
-  /// In en, this message translates to:
-  /// **'<1 min'**
-  String get updateRemainingLessThanMinute;
-
-  /// No description provided for @updateRemainingSuffix.
-  ///
-  /// In en, this message translates to:
-  /// **'left'**
-  String get updateRemainingSuffix;
-
-  /// No description provided for @updateNotificationTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A new Vesper version is available'**
-  String get updateNotificationTitle;
-
-  /// No description provided for @updateNotificationBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version} is ready. {time} before this version expires.'**
-  String updateNotificationBody(String version, String time);
-
-  /// No description provided for @updateNotificationBodyNoDeadline.
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version} is ready. Update to receive it.'**
-  String updateNotificationBodyNoDeadline(String version);
-
-  /// No description provided for @updateNotificationLockTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Vesper update required'**
-  String get updateNotificationLockTitle;
-
-  /// No description provided for @updateNotificationLockBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This version has expired. Open Vesper to update.'**
-  String get updateNotificationLockBody;
-
-  /// No description provided for @updateChannelName.
-  ///
-  /// In en, this message translates to:
-  /// **'Vesper updates'**
-  String get updateChannelName;
-
-  /// No description provided for @updateChannelDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Background version checks for Vesper'**
-  String get updateChannelDescription;
+  /// **'Quit M.2.H VPN & DNS'**
+  String get quitApp;
 
   /// No description provided for @socials.
   ///
@@ -411,16 +264,10 @@ abstract class AppLocalizations {
   /// **'Official Channels & Support'**
   String get socialsDockLabel;
 
-  /// No description provided for @updateBannerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Update v{version}'**
-  String updateBannerTitle(String version);
-
   /// No description provided for @onboardingWelcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Vesper'**
+  /// **'Welcome to M.2.H VPN & DNS'**
   String get onboardingWelcomeTitle;
 
   /// No description provided for @onboardingWelcomeSubtitle.
@@ -480,19 +327,19 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPrivacyBody1.
   ///
   /// In en, this message translates to:
-  /// **'Vesper has no user accounts and never logs your traffic. Routes use free public servers, Cloudflare WARP, or your own BYOS server.'**
+  /// **'M.2.H VPN & DNS has no user accounts and never logs your traffic. Routes use free public servers, Cloudflare WARP, or your own BYOS server.'**
   String get onboardingPrivacyBody1;
 
   /// No description provided for @onboardingPrivacyBody2.
   ///
   /// In en, this message translates to:
-  /// **'DNS filtering runs entirely on your device, and the app verifies its version online through a signed update check.'**
+  /// **'DNS filtering runs entirely on your device, and the bundled server directory is verified locally with a signed manifest.'**
   String get onboardingPrivacyBody2;
 
   /// No description provided for @onboardingAgreement.
   ///
   /// In en, this message translates to:
-  /// **'I understand and agree to use Vesper'**
+  /// **'I understand and agree to use M.2.H VPN & DNS'**
   String get onboardingAgreement;
 
   /// No description provided for @onboardingPermissionsTitle.
@@ -504,7 +351,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPermissionsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Vesper needs these to protect you from the first tap.'**
+  /// **'M.2.H VPN & DNS needs these to protect you from the first tap.'**
   String get onboardingPermissionsSubtitle;
 
   /// No description provided for @onboardingVpnTitle.
@@ -516,7 +363,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingVpnBody.
   ///
   /// In en, this message translates to:
-  /// **'Required so Android lets Vesper establish the encrypted tunnel.'**
+  /// **'Required so Android lets M.2.H VPN & DNS establish the encrypted tunnel.'**
   String get onboardingVpnBody;
 
   /// No description provided for @onboardingNotificationsTitle.
@@ -528,7 +375,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingNotificationsBody.
   ///
   /// In en, this message translates to:
-  /// **'Active shield status, quick disconnect, and update alerts. Android 13 and newer.'**
+  /// **'Active shield status and quick disconnect controls. Android 13 and newer.'**
   String get onboardingNotificationsBody;
 
   /// No description provided for @onboardingBatteryTitle.

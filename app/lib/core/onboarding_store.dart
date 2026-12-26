@@ -12,7 +12,7 @@ class SecureOnboardingStore implements OnboardingStore {
 
   final FlutterSecureStorage _storage;
 
-  static const String _key = 'vesper.onboarding.completed';
+  static const String _key = 'm2h.onboarding.completed';
 
   @override
   Future<bool> isCompleted() async {

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /data/
+Disallow: /m2h/
+Disallow: /updates/
+
+Sitemap: https://m2hvpn.m2hwebsolution.in/sitemap.xml

@@ -75,16 +75,28 @@ pub fn direct_client(timeout: Duration) -> reqwest::Result<reqwest::Client> {
         .timeout(timeout)
         .connect_timeout(timeout.min(Duration::from_millis(2_000)))
         .redirect(reqwest::redirect::Policy::none())
-        .user_agent(concat!("VspDirect/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("M2HDirect/", env!("CARGO_PKG_VERSION")))
         .build()
 }
 
+fn disabled_outcome() -> VersionFeedOutcome {
+    VersionFeedOutcome {
+        verified: false,
+        source_url: None,
+        latest_version: None,
+        latest_build: None,
+        deadline_utc: None,
+        date_header: None,
+        mirror_errors: Vec::new(),
+    }
+}
+
 pub async fn fetch_version_multi_mirror() -> VersionFeedOutcome {
-    fetch_version_with_mirrors(
-        crate::integrity_registry::version_mirrors(),
-        crate::integrity_registry::version_public_key_hex(),
-    )
-    .await
+    let mirrors = crate::integrity_registry::version_mirrors();
+    if mirrors.is_empty() {
+        return disabled_outcome();
+    }
+    fetch_version_with_mirrors(mirrors, crate::integrity_registry::version_public_key_hex()).await
 }
 
 pub async fn fetch_version_multi_mirror_budgeted(
@@ -92,6 +104,9 @@ pub async fn fetch_version_multi_mirror_budgeted(
     overall_budget: Duration,
 ) -> VersionFeedOutcome {
     let mirrors = crate::integrity_registry::version_mirrors();
+    if mirrors.is_empty() {
+        return disabled_outcome();
+    }
     let pk = crate::integrity_registry::version_public_key_hex();
     let client = match direct_client(per_mirror_timeout) {
         Ok(client) => client,
@@ -418,11 +433,27 @@ mod tests {
     }
 
     #[test]
-    fn integrity_gate_accepts_official_mirror_urls_but_rejects_unlisted_domains() {
+    fn remote_version_mirrors_use_the_self_hosted_origin() {
+        let mirrors = crate::integrity_registry::version_mirrors();
+        assert_eq!(mirrors.len(), 4);
+        assert_eq!(mirrors[0], crate::integrity_registry::manifest_url());
+        assert!(mirrors
+            .iter()
+            .all(|url| url.starts_with("https://m2hvpn.m2hwebsolution.in/")));
+        let unique: std::collections::BTreeSet<&String> = mirrors.iter().collect();
+        assert_eq!(unique.len(), mirrors.len());
+    }
+
+    #[test]
+    fn integrity_gate_rejects_unlisted_and_legacy_origins() {
         let (body, sig) = prod_fixtures();
         let mirrors = crate::integrity_registry::version_mirrors();
+        assert!(!mirrors.is_empty());
         let now_ms = chrono::Utc::now().timestamp_millis();
-        for url in &mirrors {
+        for url in [
+            "https://evil.example.com/version.json",
+            "https://legacy-origin.example/version.json",
+        ] {
             let report = crate::integrity::verify_manifest(
                 &body,
                 &sig,
@@ -433,22 +464,22 @@ mod tests {
                 false,
                 false,
             );
-            assert_ne!(
+            assert_eq!(
                 report.failure.as_deref(),
                 Some("origin_mismatch"),
-                "mirror {url} rejected"
+                "origin {url} must be rejected"
             );
         }
-        let rogue = crate::integrity::verify_manifest(
+        let official = crate::integrity::verify_manifest(
             &body,
             &sig,
             now_ms,
-            "https://evil.example.com/version.json",
-            "1.1.0",
-            Some(2),
+            &crate::integrity_registry::manifest_url(),
+            "1.1.2",
+            Some(4),
             false,
             false,
         );
-        assert_eq!(rogue.failure.as_deref(), Some("origin_mismatch"));
+        assert_ne!(official.failure.as_deref(), Some("origin_mismatch"));
     }
 }

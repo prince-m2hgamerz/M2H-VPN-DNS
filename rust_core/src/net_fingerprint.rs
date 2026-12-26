@@ -1,7 +1,7 @@
 use sha2::{Digest, Sha256};
 
 pub fn host_fingerprint() -> String {
-    if let Ok(raw) = std::env::var("VESPER_NETWORK_FINGERPRINT") {
+    if let Ok(raw) = std::env::var("M2H_NETWORK_FINGERPRINT") {
         let trimmed = raw.trim();
         if !trimmed.is_empty() {
             return trimmed.to_string();

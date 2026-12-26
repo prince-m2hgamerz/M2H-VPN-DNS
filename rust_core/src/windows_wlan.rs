@@ -144,7 +144,7 @@ fn marker_path() -> Result<std::path::PathBuf> {
     }
     let base = std::env::var("LOCALAPPDATA").context("LOCALAPPDATA is not set")?;
     Ok(std::path::PathBuf::from(base)
-        .join("Vesper")
+        .join("M2H")
         .join("wlan_journal.json"))
 }
 

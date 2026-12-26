@@ -52,12 +52,14 @@ class InstalledApp {
 }
 
 class AndroidVpnBridge {
-  static const MethodChannel _channel = MethodChannel('com.vesper.vesper/vpn');
+  static const MethodChannel _channel = MethodChannel(
+    'com.m2hwebsolution.vpndns/vpn',
+  );
   static const EventChannel _events = EventChannel(
-    'com.vesper.vesper/vpn_events',
+    'com.m2hwebsolution.vpndns/vpn_events',
   );
   static const EventChannel _dnsEvents = EventChannel(
-    'com.vesper.vesper/dns_events',
+    'com.m2hwebsolution.vpndns/dns_events',
   );
 
   Stream<Map<String, dynamic>> get events => _events
@@ -70,6 +72,10 @@ class AndroidVpnBridge {
 
   Future<bool> prepareVpn() async =>
       await _channel.invokeMethod<bool>('prepareVpn') ?? false;
+
+  Future<bool> requestNotificationsPermission() async =>
+      await _channel.invokeMethod<bool>('requestNotificationsPermission') ??
+      false;
 
   Future<void> startTunnel(String planJson) =>
       _channel.invokeMethod<void>('startTunnel', {'planJson': planJson});

@@ -21,11 +21,7 @@ use vpn_core::ProtocolKind;
 const PROBE_204: &str = "https://connectivitycheck.gstatic.com/generate_204";
 const PROBE_TRACE: &str = "https://www.cloudflare.com/cdn-cgi/trace";
 const PROBE_LARGE: &str = "https://speed.cloudflare.com/__down?bytes=2097152";
-const PROBE_CONFIRM_URLS: [&str; 3] = [
-    "https://raw.githubusercontent.com/HM-dev3/Vesper/main/Cargo.lock",
-    "https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js",
-    "https://speed.cloudflare.com/__down?bytes=65536",
-];
+const PROBE_CONFIRM_URLS: [&str; 1] = ["https://speed.cloudflare.com/__down?bytes=65536"];
 const MIN_LARGE_BYTES: usize = 2 * 1024 * 1024;
 const MIN_CONFIRM_BYTES: usize = 65_536;
 const STALL_16KB_BYTES: usize = 14 * 1024;
@@ -72,7 +68,7 @@ pub struct Verifier {
 }
 
 fn payload_concurrency() -> usize {
-    std::env::var("VESPER_PAYLOAD_CONCURRENCY")
+    std::env::var("M2H_PAYLOAD_CONCURRENCY")
         .ok()
         .and_then(|value| value.trim().parse::<usize>().ok())
         .unwrap_or(3)
@@ -178,7 +174,7 @@ pub async fn local_exit_ip() -> Result<String> {
     let client = Client::builder()
         .no_proxy()
         .timeout(Duration::from_secs(20))
-        .user_agent(concat!("VesperVerifier/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("M2HVerifier/", env!("CARGO_PKG_VERSION")))
         .build()?;
     let response = client
         .get(PROBE_TRACE)
@@ -313,7 +309,7 @@ async fn verify_one(
         .connect_timeout(Duration::from_millis(3_500))
         .pool_max_idle_per_host(2)
         .redirect(reqwest::redirect::Policy::none())
-        .user_agent(concat!("VesperVerifier/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("M2HVerifier/", env!("CARGO_PKG_VERSION")))
         .build()
     {
         Ok(client) => client,

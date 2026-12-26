@@ -42,7 +42,7 @@ fn gaming_pin() -> &'static Mutex<Option<(Instant, dns_core::upstream::Target, f
 }
 
 pub fn test_port() -> Option<u16> {
-    std::env::var("VESPER_DNS_TEST_PORT")
+    std::env::var("M2H_DNS_TEST_PORT")
         .ok()
         .and_then(|value| value.trim().parse::<u16>().ok())
         .filter(|value| *value > 0)
@@ -427,7 +427,7 @@ fn verify_system_canary(engine: &Arc<DnsEngine>) -> Result<()> {
                     }) {
                         return Ok(());
                     }
-                    last_error = "Windows resolved the canary but Vesper never received it".into();
+                    last_error = "Windows resolved the canary but M.2.H never received it".into();
                 } else if output.trim().is_empty() {
                     last_error = "Windows returned no canary answer".into();
                 } else {
@@ -439,7 +439,7 @@ fn verify_system_canary(engine: &Arc<DnsEngine>) -> Result<()> {
         std::thread::sleep(Duration::from_millis(400));
     }
     bail!(
-        "the Windows resolver did not answer through Vesper ({}). Check Windows DoH enforcement or adapter permissions",
+        "the Windows resolver did not answer through M.2.H ({}). Check Windows DoH enforcement or adapter permissions",
         last_error
     )
 }
@@ -498,7 +498,7 @@ fn spawn_engine(
         mpsc::channel::<Result<(tokio::runtime::Handle, String, bool), String>>();
     let (stop_tx, stop_rx) = watch::channel(false);
     let join = std::thread::Builder::new()
-        .name("vesper-dns".into())
+        .name("m2h-dns".into())
         .spawn(move || {
             unsafe {
                 use windows_sys::Win32::System::Threading::{

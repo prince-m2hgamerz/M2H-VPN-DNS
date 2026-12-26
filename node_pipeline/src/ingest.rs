@@ -43,9 +43,9 @@ pub async fn ingest(sources: &[SourceSpec], limit_per_source: usize) -> IngestRe
     vpn_core::crypto::ensure_provider();
     let client = match Client::builder()
         .user_agent(concat!(
-            "VesperDirectoryBot/",
+            "M2HDirectoryBot/",
             env!("CARGO_PKG_VERSION"),
-            " (+https://github.com/)"
+            " (+https://github.com/prince-m2hgamerz)"
         ))
         .timeout(Duration::from_secs(240))
         .connect_timeout(Duration::from_secs(15))

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support &amp; FAQ — M.2.H VPN &amp; DNS</title>
+  <meta name="description" content="Get help with M.2.H VPN &amp; DNS: installation, verifying the signed AAB and directory, custom mirrors, privacy questions and official contact channels.">
+  <meta name="theme-color" content="#05070b">
+  <link rel="canonical" href="https://m2hvpn.m2hwebsolution.in/support">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="M.2.H VPN &amp; DNS">
+  <meta property="og:title" content="Support &amp; FAQ — M.2.H VPN &amp; DNS">
+  <meta property="og:description" content="Get help with M.2.H VPN &amp; DNS: installation, verifying the signed AAB and directory, custom mirrors, privacy questions and official contact channels.">
+  <meta property="og:url" content="https://m2hvpn.m2hwebsolution.in/support">
+  <meta property="og:image" content="https://m2hvpn.m2hwebsolution.in/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Support &amp; FAQ — M.2.H VPN &amp; DNS">
+  <meta name="twitter:description" content="Get help with M.2.H VPN &amp; DNS: installation, verifying the signed AAB and directory, custom mirrors, privacy questions and official contact channels.">
+  <meta name="twitter:image" content="https://m2hvpn.m2hwebsolution.in/assets/og-image.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/" aria-label="M.2.H VPN &amp; DNS home">
+        <img src="/assets/logo.png" width="36" height="36" alt="">
+        <span class="brand-text">M.2.H <span>VPN &amp; DNS</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="primary-nav" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="primary-nav" class="site-nav" aria-label="Primary">
+        <a href="/features">Features</a>
+        <a href="/directory">Directory</a>
+        <a href="/security">Security</a>
+        <a href="/releases">Releases</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/support">Support</a>
+      </nav>
+      <a class="btn btn-small btn-primary nav-cta" href="/releases">Get M.2.H</a>
+    </div>
+  </header>
+
+<main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Support</span></nav>
+        <span class="eyebrow">Support &amp; FAQ</span>
+        <h1>Help, verification and direct contact.</h1>
+        <p class="lead">Answers to common questions about installation, directory verification, privacy and custom server profiles.</p>
+        <div class="anchor-links">
+          <a href="#faq">FAQ</a>
+          <a href="#install">Install &amp; verify</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container narrow">
+        <div class="section-head">
+          <span class="eyebrow">Frequently asked</span>
+          <h2>Common questions</h2>
+        </div>
+        <div class="faq">
+          <details open>
+            <summary>Is M.2.H VPN &amp; DNS free? Do I need an account?</summary>
+            <div class="faq-body">
+              <p>Yes, it is free and requires no account, email address or subscription. There are no ads, in-app purchases or analytics. The app connects to third-party VPN servers listed in its signed directory, to Cloudflare WARP, or to servers you supply yourself.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How do I install the Android release?</summary>
+            <div class="faq-body">
+              <p>The public artifact is a signed Android App Bundle (<code>.aab</code>) at <a href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases">GitHub Releases</a>, prepared for Google Play submission and archival. An App Bundle is not installed directly on a phone; Google Play delivers device-specific APKs from it. For local testing outside Play, use Google's <code>bundletool</code> to generate APKs from the bundle or build the app from source with Flutter.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How do I verify the directory and release files?</summary>
+            <div class="faq-body">
+              <p>Compare the SHA-256 of <code>manifest.json</code> with the value shown on the <a href="/directory">Directory</a> page, then verify the detached <code>manifest.sig</code> with the manifest public key in the repository. For the release feed, run the repository's <code>m2h-sign-release verify version.json version.sig</code> command. The Android app performs the same manifest verification automatically using its embedded public key.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Why does the app contact m2hvpn.m2hwebsolution.in?</summary>
+            <div class="faq-body">
+              <p>The app downloads its signed directory from this origin and refreshes it when the cached copy is missing, expired or older than 15 minutes. In diagnostics it also checks the signed release feed. No account, analytics or device identifier is sent; standard HTTPS request metadata such as IP address and user agent is visible to the hosting provider, as with any website request. Full details are in the <a href="/privacy">privacy policy</a>.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What happens if this website or a mirror is unreachable?</summary>
+            <div class="faq-body">
+              <p>The app keeps using the last verified directory in its local cache, or the signed directory bundled inside the app. A failed refresh never replaces a valid directory with unverified data. An older signed directory cannot overwrite a newer verified one.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Can I use my own directory server?</summary>
+            <div class="faq-body">
+              <p>You can point the app at another HTTPS URL in Settings, but the manifest must still carry a valid Ed25519 signature from the embedded M.2.H manifest key. This lets you use your own mirror or CDN of the official signed directory; it is not a way to trust a different signing key. Loopback HTTP is accepted only for local testing.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Can I add my own VPN server?</summary>
+            <div class="faq-body">
+              <p>Yes. Bring-Your-Own-Server (BYOS) profiles can be imported by configuration URI or QR code and are stored in an encrypted local vault. See the <a href="/features">features page</a> for supported routing modes.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Does the app collect logs or telemetry?</summary>
+            <div class="faq-body">
+              <p>No. There is no analytics, crash reporting, advertising or tracking SDK. Diagnostics run only when you request them, are stored locally, and are shared only if you export them. Reports mask client IPs to a /24 and redact credentials.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Why is v1.1.2 not on the Play Store here?</summary>
+            <div class="faq-body">
+              <p>This website does not claim a Play Store listing URL. The signed AAB is submission-ready; before uploading, follow the Play App Signing certificate-pin guidance on the <a href="/security">Security</a> page.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Which social channels are official?</summary>
+            <div class="faq-body">
+              <p>Only GitHub (<a href="https://github.com/prince-m2hgamerz">prince-m2hgamerz</a>), Telegram (<a href="https://t.me/m2hgamerz">@m2hgamerz</a>), Instagram (<a href="https://instagram.com/m2hgamerz">@m2hgamerz</a>) and email (<a href="mailto:help@m2hwebsolution.in">help@m2hwebsolution.in</a>). Links to any other channel are not official.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="install">
+      <div class="container">
+        <div class="split">
+          <div>
+            <span class="eyebrow">Install &amp; verify</span>
+            <h2>From download to verified install.</h2>
+            <ul class="check-list">
+              <li>Download the signed AAB and <code>SHA256SUMS-android.txt</code> from <a href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/tag/v1.1.2">the v1.1.2 GitHub Release</a>.</li>
+              <li>Run <code>sha256sum -c SHA256SUMS-android.txt</code> in the download folder.</li>
+              <li>Verify the signer with <code>jarsigner -verify -verbose -certs</code> and compare the certificate SHA-256 with the value on the <a href="/releases">Releases</a> page.</li>
+              <li>For Play submission, choose Play App Signing Option A or rebuild for Option B as described in <a href="/security">Security</a>.</li>
+              <li>For a local device test, generate APKs with Google's <code>bundletool</code> or run from source (see the repository README).</li>
+            </ul>
+          </div>
+          <div>
+            <div class="hero-panel">
+              <p class="panel-sub">QUICK VERIFICATION</p>
+              <pre><code># 1. Verify the bundle hash
+sha256sum -c SHA256SUMS-android.txt
+
+# 2. Verify the JAR signature
+jarsigner -verify -verbose -certs \
+  m2h-vpndns-v1.1.2-arm64-v8a.aab
+
+# 3. Print the signer certificate
+keytool -printcert -jarfile \
+  m2h-vpndns-v1.1.2-arm64-v8a.aab</code></pre>
+              <div class="panel-rows">
+                <div class="panel-row"><span>Artifact</span><strong>arm64-v8a AAB</strong></div>
+                <div class="panel-row"><span>Package</span><strong>com.m2hwebsolution.vpndns</strong></div>
+                <div class="panel-row"><span>Version</span><strong>1.1.2 (build 4)</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="grid grid-3">
+          <article class="card">
+            <span class="card-kicker">Email</span>
+            <h3>Support &amp; security</h3>
+            <p>Questions, bug reports and coordinated vulnerability reports.</p>
+            <p><a class="btn btn-small btn-secondary" href="mailto:help@m2hwebsolution.in">help@m2hwebsolution.in</a></p>
+          </article>
+          <article class="card">
+            <span class="card-kicker">GitHub</span>
+            <h3>Source &amp; issues</h3>
+            <p>Read the code, audit report and release notes, or open an issue.</p>
+            <p><a class="btn btn-small btn-secondary" href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS">prince-m2hgamerz/M2H-VPN-DNS</a></p>
+          </article>
+          <article class="card">
+            <span class="card-kicker">Social</span>
+            <h3>Official channels</h3>
+            <p>Telegram <a href="https://t.me/m2hgamerz">@m2hgamerz</a> · Instagram <a href="https://instagram.com/m2hgamerz">@m2hgamerz</a></p>
+            <p><a class="btn btn-small btn-secondary" href="https://github.com/prince-m2hgamerz">GitHub profile</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <img src="/assets/logo.png" width="36" height="36" alt="">
+            <span class="brand-text">M.2.H <span>VPN &amp; DNS</span></span>
+          </a>
+          <p>A privacy-first VPN and encrypted DNS client from M.2.H Web Solution. Self-hosted signed metadata, no accounts, no trackers.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="/features">Features</a></li>
+            <li><a href="/directory">Signed directory</a></li>
+            <li><a href="/releases">Releases</a></li>
+            <li><a href="/support">Support &amp; FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Trust</h3>
+          <ul>
+            <li><a href="/security">Security</a></li>
+            <li><a href="/privacy">Privacy policy</a></li>
+            <li><a href="/terms">Terms of use</a></li>
+            <li><a href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS">Source code</a></li>
+            <li><a href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS/blob/main/docs/security_audit_report.md">Security audit</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Connect</h3>
+          <ul>
+            <li><a href="https://github.com/prince-m2hgamerz">GitHub</a></li>
+            <li><a href="https://t.me/m2hgamerz">Telegram</a></li>
+            <li><a href="https://instagram.com/m2hgamerz">Instagram</a></li>
+            <li><a href="mailto:help@m2hwebsolution.in">help@m2hwebsolution.in</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> M.2.H Web Solution. All rights reserved.</span>
+        <span>No cookies · No analytics · No trackers</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

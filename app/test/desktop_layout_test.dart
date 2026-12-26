@@ -7,27 +7,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:vesper/core/app_lifecycle.dart';
-import 'package:vesper/core/directory_controller.dart';
-import 'package:vesper/core/dns_shield_controller.dart';
-import 'package:vesper/core/fastest_controller.dart';
-import 'package:vesper/core/firewall_controller.dart';
-import 'package:vesper/core/preferences_controller.dart';
-import 'package:vesper/core/private_vault_controller.dart';
-import 'package:vesper/core/theme_controller.dart';
-import 'package:vesper/core/tunnel_controller.dart';
-import 'package:vesper/core/update/update_client.dart';
-
-import 'package:vesper/core/update/update_gate_controller.dart';
-import 'package:vesper/core/update/update_store.dart';
-import 'package:vesper/core/windows_controller.dart';
-import 'package:vesper/features/shell/app_shell.dart';
-import 'package:vesper/l10n/app_locale.dart';
-import 'package:vesper/src/rust/manifest.dart';
-import 'package:vesper/src/rust/models.dart';
-import 'package:vesper/src/rust/warp.dart';
-import 'package:vesper/theme/app_colors.dart';
-import 'package:vesper/theme/app_theme.dart';
+import 'package:m2h_vpn_dns/core/app_lifecycle.dart';
+import 'package:m2h_vpn_dns/core/directory_controller.dart';
+import 'package:m2h_vpn_dns/core/dns_shield_controller.dart';
+import 'package:m2h_vpn_dns/core/fastest_controller.dart';
+import 'package:m2h_vpn_dns/core/firewall_controller.dart';
+import 'package:m2h_vpn_dns/core/preferences_controller.dart';
+import 'package:m2h_vpn_dns/core/private_vault_controller.dart';
+import 'package:m2h_vpn_dns/core/theme_controller.dart';
+import 'package:m2h_vpn_dns/core/tunnel_controller.dart';
+import 'package:m2h_vpn_dns/core/windows_controller.dart';
+import 'package:m2h_vpn_dns/features/shell/app_shell.dart';
+import 'package:m2h_vpn_dns/l10n/app_locale.dart';
+import 'package:m2h_vpn_dns/src/rust/manifest.dart';
+import 'package:m2h_vpn_dns/src/rust/models.dart';
+import 'package:m2h_vpn_dns/src/rust/warp.dart';
+import 'package:m2h_vpn_dns/theme/app_colors.dart';
+import 'package:m2h_vpn_dns/theme/app_theme.dart';
 
 class _DesktopFakeTunnel extends TunnelController {
   _DesktopFakeTunnel({TunnelSnapshot? initialSnapshot})
@@ -109,15 +105,16 @@ Preferences _preferences() => Preferences(
 );
 
 const Set<String> _allowlist = {
-  'vesper',
-  'vesper.',
+  'm2h',
+  'm2h.',
   'vpn',
   'dns',
+  'dns.',
   'tun',
   'wintun',
   'sing-box.exe',
   'wintun.dll',
-  'vesper.exe',
+  'm2h.exe',
   'exe',
   'ip',
   'qr',
@@ -232,13 +229,6 @@ void main() {
             value: WindowsController(),
           ),
           ChangeNotifierProvider<FirewallController>.value(value: FirewallController()),
-          ChangeNotifierProvider<UpdateGateController>.value(
-            value: UpdateGateController(
-              store: SecureUpdateStore(),
-              client: IoUpdateHttpClient(),
-                            enabled: false,
-            ),
-          ),
         ],
         child: MaterialApp(
           theme: buildAppTheme(),
@@ -273,10 +263,9 @@ void main() {
           dari: false,
         );
         expect(tester.takeException(), isNull);
-        expect(find.text('VESPER'), findsWidgets);
+        expect(find.text('M.2.H'), findsWidgets);
         expect(find.text('Settings'), findsWidgets);
         expect(find.byKey(const Key('connectHubButton')), findsNothing);
-        expect(find.byKey(const Key('supportButton')), findsOneWidget);
         expect(find.byKey(const Key('railFollowButton')), findsOneWidget);
         final direction = Directionality.of(
           tester.element(find.byType(AppShell)),
@@ -297,8 +286,6 @@ void main() {
         );
         expect(direction, TextDirection.rtl);
         expect(find.text('تنظیمات'), findsWidgets);
-        expect(find.byKey(const Key('supportButton')), findsOneWidget);
-        expect(find.text('حمایت'), findsOneWidget);
         expect(find.byKey(const Key('connectHubButton')), findsNothing);
         expect(find.byKey(const Key('railFollowButton')), findsOneWidget);
         _expectNoEnglishLeaks(tester);

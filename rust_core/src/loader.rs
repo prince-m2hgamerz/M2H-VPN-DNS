@@ -56,10 +56,25 @@ pub fn signature_url(manifest_url: &str) -> Result<Url> {
 
 fn client_with_timeout(timeout: Duration) -> Result<reqwest::Client> {
     crate::crypto::ensure_provider();
+    let redirect = reqwest::redirect::Policy::custom(|attempt| {
+        if attempt.previous().len() >= 5 {
+            return attempt.error("too many directory redirects");
+        }
+        let url = attempt.url();
+        let allowed = url.scheme() == "https"
+            || (url.scheme() == "http"
+                && matches!(url.host_str(), Some("127.0.0.1" | "localhost")));
+        if allowed {
+            attempt.follow()
+        } else {
+            attempt.error("directory redirect must stay on HTTPS or loopback HTTP")
+        }
+    });
     Ok(reqwest::Client::builder()
-        .user_agent(concat!("VspCore/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("M2HCore/", env!("CARGO_PKG_VERSION")))
         .timeout(timeout)
         .no_proxy()
+        .redirect(redirect)
         .build()?)
 }
 
@@ -270,23 +285,22 @@ fn keep_newer_cached(
 }
 
 pub async fn load(url: &str) -> Result<DirectoryLoad> {
-    let store = runtime::store()?;
-    let mut chain: Vec<String> = Vec::new();
     let primary = url.trim();
-    if !primary.is_empty() {
-        chain.push(primary.to_string());
+    if primary.is_empty() {
+        bail!("no directory source configured");
     }
-    let default_url = crate::default_manifest_url();
+    let store = runtime::store()?;
+    let mut chain: Vec<String> = vec![primary.to_string()];
     let mirrors = crate::directory_mirrors();
-    if primary == default_url || primary.is_empty() || !is_custom_source(primary, &mirrors) {
-        for mirror in mirrors {
+    if !is_custom_source(primary, &mirrors) {
+        for mirror in mirrors.into_iter().filter(|mirror| !mirror.is_empty()) {
             if !chain.iter().any(|existing| existing == &mirror) {
                 chain.push(mirror);
             }
         }
     }
     if chain.len() <= 1 {
-        return load_with_store(url, store).await;
+        return load_with_store(primary, store).await;
     }
     load_chain_with_store(&chain, store).await
 }
@@ -298,10 +312,11 @@ fn is_custom_source(url: &str, mirrors: &[String]) -> bool {
         .nth(2)
         .unwrap_or_default()
         .to_string();
-    url != default_url
-        && mirrors.iter().all(|mirror| mirror != url)
-        && !url.contains(&default_host)
-        && !url.to_ascii_lowercase().contains("vesper")
+    (default_url.is_empty() || url != default_url)
+        && (default_host.is_empty() || !url.contains(&default_host))
+        && mirrors
+            .iter()
+            .all(|mirror| mirror.is_empty() || mirror != url)
 }
 
 async fn load_chain_with_store(chain: &[String], store: &Store) -> Result<DirectoryLoad> {
@@ -457,7 +472,7 @@ pub fn load_seed(body: Vec<u8>, signature_bytes: Vec<u8>) -> Result<DirectoryLoa
         store.cache_manifest(
             &body,
             signature.trim(),
-            "asset://vesper/directory/manifest.json",
+            "asset://m2h/directory/manifest.json",
             fetched_at,
             &manifest.key_id,
         )?;
@@ -474,7 +489,7 @@ pub fn load_seed(body: Vec<u8>, signature_bytes: Vec<u8>) -> Result<DirectoryLoa
     Ok(chosen.unwrap_or_else(|| {
         to_load(
             manifest,
-            "asset://vesper/directory/manifest.json".into(),
+            "asset://m2h/directory/manifest.json".into(),
             fetched_at,
             true,
             Some("Loaded from the signed directory bundled in the APK.".into()),
@@ -528,7 +543,7 @@ mod tests {
         let newer = manifest.generated_at;
         let cached = to_load(
             manifest,
-            "asset://vesper/directory/manifest.json".into(),
+            "asset://m2h/directory/manifest.json".into(),
             1,
             true,
             None,
@@ -710,12 +725,12 @@ mod tests {
                         &signature_clone,
                     )
                     .await;
-                } else if request_text.contains("if-none-match: \"vesper-test-v1\"") {
+                } else if request_text.contains("if-none-match: \"m2h-test-v1\"") {
                     manifest_counter.fetch_add(1, Ordering::SeqCst);
                     respond(
                         &mut stream,
                         "304 Not Modified",
-                        &[("ETag", "\"vesper-test-v1\"")],
+                        &[("ETag", "\"m2h-test-v1\"")],
                         b"",
                     )
                     .await;
@@ -726,7 +741,7 @@ mod tests {
                         "200 OK",
                         &[
                             ("Content-Type", "application/json"),
-                            ("ETag", "\"vesper-test-v1\""),
+                            ("ETag", "\"m2h-test-v1\""),
                         ],
                         &body_clone,
                     )
@@ -804,6 +819,37 @@ mod tests {
         assert_eq!(loaded.url, chain[3]);
         assert_eq!(loaded.http_status, Some(200));
         assert!(!loaded.from_cache);
+        server.abort();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn non_loopback_cleartext_redirect_is_rejected() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            if let Ok((mut stream, _)) = listener.accept().await {
+                let mut buffer = [0u8; 1024];
+                let _ = stream.read(&mut buffer).await;
+                respond(
+                    &mut stream,
+                    "302 Found",
+                    &[("Location", "http://example.invalid/manifest.json")],
+                    b"",
+                )
+                .await;
+            }
+        });
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(dir.path()).unwrap();
+        let url = format!("http://127.0.0.1:{}/manifest.json", address.port());
+        let error = match fetch_network_with_timeout(&url, &store, Duration::from_secs(2)).await {
+            Ok(_) => panic!("cleartext non-loopback redirect should have been rejected"),
+            Err(error) => error,
+        };
+        assert!(
+            format!("{error:#}").contains("redirect"),
+            "unexpected error: {error:#}"
+        );
         server.abort();
     }
 }

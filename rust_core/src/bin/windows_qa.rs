@@ -450,7 +450,7 @@ async fn diagnose(args: &[String]) -> Result<()> {
     };
     let report = vpn_core::diagnostics::run_full_host_diagnostic(
         nodes,
-        "Vesper 1.1.2+4 (Windows test)",
+        "M.2.H 1.1.2+4 (Windows test)",
         &os_label,
         &transport_label,
     )
@@ -547,10 +547,10 @@ async fn tunnel(args: &[String]) -> Result<()> {
     let qa_options = args.get(9).cloned().unwrap_or_default();
     api::init_core(Some(directory.display().to_string()))?;
     if qa_options.contains("ru") {
-        std::env::set_var("VESPER_COUNTRY_HINT", "ru-RU");
+        std::env::set_var("M2H_COUNTRY_HINT", "ru-RU");
     }
     if qa_options.contains("ir") {
-        std::env::set_var("VESPER_COUNTRY_HINT", "ir-IR");
+        std::env::set_var("M2H_COUNTRY_HINT", "ir-IR");
     }
     let original_preferences = if qa_options.contains("killswitch")
         || qa_options.contains("split")
@@ -1138,7 +1138,7 @@ async fn dns(args: &[String]) -> Result<()> {
         .cloned()
         .unwrap_or_else(|| "adguard-unfiltered".into());
     if port != 53 {
-        std::env::set_var("VESPER_DNS_TEST_PORT", port.to_string());
+        std::env::set_var("M2H_DNS_TEST_PORT", port.to_string());
     }
     api::init_core(Some(directory.display().to_string()))?;
     let started = Instant::now();
@@ -1155,7 +1155,7 @@ async fn dns(args: &[String]) -> Result<()> {
             "status": status,
         }))?
     );
-    let canary = resolve(port, "vsp-healthcheck.invalid").await?;
+    let canary = resolve(port, "m2h-healthcheck.invalid").await?;
     let first = resolve(port, "example.com").await?;
     tokio::time::sleep(Duration::from_millis(30)).await;
     let cache_started = Instant::now();

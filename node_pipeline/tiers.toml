@@ -1,4 +1,4 @@
-# Demand-ranked target buckets for the Vesper directory.
+# Demand-ranked target buckets for the M.2.H directory.
 # Tier 1-3 hubs are admitted up to 450 ms median tunnel latency; Tier 4
 # long-tail buckets may qualify up to 750 ms. Verified cities not listed here
 # are classified as Tier 4 at ranking time.

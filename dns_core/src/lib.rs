@@ -13,7 +13,7 @@ pub mod udp_win;
 pub mod upstream;
 pub mod wire;
 
-pub const HEALTHCHECK_DOMAIN: &str = "vsp-healthcheck.invalid";
+pub const HEALTHCHECK_DOMAIN: &str = "m2h-healthcheck.invalid";
 
 pub use engine::{DnsEngine, EngineConfig, FilterReload};
 pub use filter::{DomainFilter, FilterDecision};

@@ -437,15 +437,15 @@ pub fn passthrough_config(
     });
     if let Some(path) = adblock {
         dns_rules.push(serde_json::json!({
-            "rule_set": ["vsp-adblock"],
+            "rule_set": ["m2h-adblock"],
             "action": "reject"
         }));
         route_rules.push(serde_json::json!({
-            "rule_set": ["vsp-adblock"],
+            "rule_set": ["m2h-adblock"],
             "action": "reject"
         }));
         route["rule_set"] = serde_json::json!([{
-            "tag": "vsp-adblock",
+            "tag": "m2h-adblock",
             "type": "local",
             "format": "binary",
             "path": path
@@ -647,7 +647,7 @@ mod tests {
             "com.example.chat"
         );
         assert_eq!(config["dns"]["rules"][0]["action"], "reject");
-        let engine = std::env::var("VESPER_SING_BOX_BIN")
+        let engine = std::env::var("M2H_SING_BOX_BIN")
             .ok()
             .filter(|value| !value.trim().is_empty())
             .map(std::path::PathBuf::from)

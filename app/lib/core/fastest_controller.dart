@@ -106,7 +106,7 @@ class FastestController extends ChangeNotifier {
         _error = tunnel.snapshot.message ?? 'No protocol class could connect.';
       }
       debugPrint(
-        '[vesper-timing] adaptive fastest tap-to-connect '
+        '[m2h-timing] adaptive fastest tap-to-connect '
         '${DateTime.now().difference(tapAt).inMilliseconds}ms',
       );
       return tunnel.isConnected;

@@ -149,8 +149,8 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn powershell_round_trip_returns_stdout() {
-        let value = powershell("[Console]::Out.Write('vesper-ok')", Duration::from_secs(20))
+        let value = powershell("[Console]::Out.Write('m2h-ok')", Duration::from_secs(20))
             .expect("PowerShell should run");
-        assert_eq!(value, "vesper-ok");
+        assert_eq!(value, "m2h-ok");
     }
 }

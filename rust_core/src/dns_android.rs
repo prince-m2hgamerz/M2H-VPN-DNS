@@ -107,7 +107,7 @@ impl SocketProtector for JniProtector {
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeStart(
+pub extern "system" fn Java_com_m2hwebsolution_vpndns_DnsShieldNative_nativeStart(
     #[allow(unused_mut)] mut env: JNIEnv,
     _class: JClass,
     fd: jint,
@@ -175,7 +175,7 @@ fn start(
         std::sync::mpsc::channel::<Result<(Arc<DnsEngine>, tokio::runtime::Handle)>>();
     let (stop_tx, stop_rx) = watch::channel(false);
     let join = std::thread::Builder::new()
-        .name("vesper-dns".into())
+        .name("m2h-dns".into())
         .spawn(move || {
             #[cfg(target_os = "android")]
             unsafe {
@@ -242,7 +242,7 @@ fn start(
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeStop(
+pub extern "system" fn Java_com_m2hwebsolution_vpndns_DnsShieldNative_nativeStop(
     _env: JNIEnv,
     _class: JClass,
 ) {
@@ -252,15 +252,15 @@ pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeStop(
 fn stop_engine() {
     let handle = engine_slot().lock().ok().and_then(|mut slot| slot.take());
     if let Some(mut handle) = handle {
-        eprintln!("vesper-dns: stop requested");
+        eprintln!("m2h-dns: stop requested");
         let _ = handle.stop.send(true);
         let _ = handle.join.take();
-        eprintln!("vesper-dns: stop detached");
+        eprintln!("m2h-dns: stop detached");
     }
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeSnapshot(
+pub extern "system" fn Java_com_m2hwebsolution_vpndns_DnsShieldNative_nativeSnapshot(
     #[allow(unused_mut)] mut env: JNIEnv,
     _class: JClass,
     since_seq: jlong,
@@ -317,7 +317,7 @@ pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeSnapshot(
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeReloadFilter(
+pub extern "system" fn Java_com_m2hwebsolution_vpndns_DnsShieldNative_nativeReloadFilter(
     #[allow(unused_mut)] mut env: JNIEnv,
     _class: JClass,
 ) -> jstring {
@@ -353,7 +353,7 @@ pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeReloadFilter
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeClearOverrides(
+pub extern "system" fn Java_com_m2hwebsolution_vpndns_DnsShieldNative_nativeClearOverrides(
     #[allow(unused_mut)] mut env: JNIEnv,
     _class: JClass,
 ) -> jboolean {
@@ -374,7 +374,7 @@ pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeClearOverrid
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeApplyOverride(
+pub extern "system" fn Java_com_m2hwebsolution_vpndns_DnsShieldNative_nativeApplyOverride(
     #[allow(unused_mut)] mut env: JNIEnv,
     _class: JClass,
     domain: JString,
@@ -401,7 +401,7 @@ pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeApplyOverrid
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeRemoveOverride(
+pub extern "system" fn Java_com_m2hwebsolution_vpndns_DnsShieldNative_nativeRemoveOverride(
     #[allow(unused_mut)] mut env: JNIEnv,
     _class: JClass,
     domain: JString,
@@ -427,7 +427,7 @@ pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeRemoveOverri
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeTelemetry(
+pub extern "system" fn Java_com_m2hwebsolution_vpndns_DnsShieldNative_nativeTelemetry(
     #[allow(unused_mut)] mut env: JNIEnv,
     _class: JClass,
 ) -> jstring {
@@ -445,7 +445,7 @@ pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeTelemetry(
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeGamingEnable(
+pub extern "system" fn Java_com_m2hwebsolution_vpndns_DnsShieldNative_nativeGamingEnable(
     #[allow(unused_mut)] mut env: JNIEnv,
     _class: JClass,
     resolver_id: JString,
@@ -500,7 +500,7 @@ pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeGamingEnable
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeGamingDisable(
+pub extern "system" fn Java_com_m2hwebsolution_vpndns_DnsShieldNative_nativeGamingDisable(
     #[allow(unused_mut)] mut env: JNIEnv,
     _class: JClass,
 ) -> jstring {
@@ -524,7 +524,7 @@ pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeGamingDisabl
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_vesper_vesper_DnsShieldNative_nativeGamingScreen(
+pub extern "system" fn Java_com_m2hwebsolution_vpndns_DnsShieldNative_nativeGamingScreen(
     _env: JNIEnv,
     _class: JClass,
     screen_on: jboolean,

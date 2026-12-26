@@ -2,7 +2,7 @@
 
 ## Delivered path
 
-Vesper's Android runtime owns the VPN slot with one `VpnService` in the `:vpn`
+M.2.H VPN & DNS's Android runtime owns the VPN slot with one `VpnService` in the `:vpn`
 process and two mutually exclusive engines selected by the sealed plan:
 
 - **VPN**: libbox 1.14.4 with the system TUN stack.
@@ -26,7 +26,7 @@ process and two mutually exclusive engines selected by the sealed plan:
   the pinned tag, build the AAR and write size/hash/tag provenance to
   `app/android/app/libs/libbox.aar.sha256`.
 
-`VesperVpnService` runs with `foregroundServiceType="specialUse"` (subtype
+`M2hVpnService` runs with `foregroundServiceType="specialUse"` (subtype
 `vpn`) and owns:
 
 - a `VpnService.Builder` TUN with MTU 1400, IPv4/IPv6 routes, DNS servers,
@@ -79,8 +79,9 @@ before the next attempt.
   becomes a static `Paused · screen off` line; waking resumes only after the
   relevant Flutter surface is foregrounded and resumed.
 - When disconnected, no telemetry timer remains armed.
-- A debug exported broadcast (`com.vesper.vesper.vpn.DEBUG_REFRESH_NETWORK`)
-  forces a network re-resolve and logs active/underlying ids for handoff tests.
+- Internal broadcasts are protected by the signature-level
+  `com.m2hwebsolution.vpndns.permission.INTERNAL_BROADCAST` permission and
+  `RECEIVER_NOT_EXPORTED`; no debug broadcast receiver is exported.
 
 ## DNS Shield (Phase 5A)
 
@@ -112,7 +113,7 @@ DNS 10.0.0.2, fd00::2
 routes ONLY 10.0.0.2/32 and fd00::2/128
 ```
 
-Vesper's package and user-excluded apps are disallowed. The detached TUN fd and
+M.2.H VPN & DNS's package and user-excluded apps are disallowed. The detached TUN fd and
 a JNI socket protector are handed to `DnsShieldNative`; the protector calls
 `VpnService.protect` and `Network.bindSocket` for DoQ/DoT/UDP sockets. DoH uses
 reqwest's bootstrap-pinned HTTP/2 client, so its internal socket is not
@@ -137,7 +138,7 @@ screen is not foregrounded.
   the key lives in the OS secret store under `byos-vault-key-v1`.
 - The Private Vault tab supports clipboard, QR, manual and batch import, edit,
   delete, Use, Direct, WARP + server and live Rust probes.
-- `VesperQrScannerActivity` uses CameraX + ZXing with an obsidian/burgundy overlay
+- `M2hQrScannerActivity` uses CameraX + ZXing with an obsidian/burgundy overlay
   and runtime permission. The Activity and permission flow are device-tested; a
   physical QR decode was not available.
 
@@ -160,7 +161,7 @@ screen is not foregrounded.
   and DNS routes reject matched domains in VPN mode.
 - Split tunneling maps SQLite exclusions to
   `VpnService.Builder.addDisallowedApplication`; changes apply on the next
-  reconnect. Vesper remains inside the VPN TUN for live leak checks.
+  reconnect. M.2.H VPN & DNS remains inside the VPN TUN for live leak checks.
 - `InstalledAppCache` persists app metadata; 58 apps were returned from cache in
   391 ms on the test device.
 - The Shield verifier performs trace, IPv6 and DoH checks through the active
@@ -177,7 +178,7 @@ flutter test
 flutter build apk --release --target-platform android-arm64
 ```
 
-RSA-4096 PKCS12 key and passwords stay in gitignored `vesper-release.jks` /
+RSA-4096 PKCS12 key and passwords stay in gitignored `m2h-release.jks` /
 `key.properties`. R8 shrinks code/resources; ProGuard keeps Flutter, libbox,
 JNI, CameraX and ZXing.
 
@@ -194,7 +195,7 @@ Device: POCO `23049PCD8G`, Android 15, arm64-v8a, serial `1364c97e`.
 
 - **DNS split route**: VPN network LinkProperties showed only
   `10.0.0.2/32` and `fd00::2/128` (plus the TUN's own /32 and /128 addresses);
-  no `0.0.0.0/0` or `::/0`. DNS `10.0.0.2`/`fd00::2`, UIDs exclude Vesper.
+  no `0.0.0.0/0` or `::/0`. DNS `10.0.0.2`/`fd00::2`, UIDs exclude M.2.H VPN & DNS.
 - **Live DNS**: blocked `google-analytics.com` answers in `0.01 ms`; SWR cache
   hits in `0.02–0.04 ms`; a fresh subdomain changed from `BLOCKED` to
   `ALLOWED OVERRIDE` after one tap without reconnecting. Overrides survived
@@ -211,7 +212,7 @@ Device: POCO `23049PCD8G`, Android 15, arm64-v8a, serial `1364c97e`.
   `:vpn` with no UI process and logged `libbox loaded=false`.
 - **Memory**: fresh DNS 47,023 KB PSS, `.so mmap` 5,090 KB; WARP VPN 97,648 KB
   PSS, `.so mmap` 52,034 KB. RSS 150–204 MB.
-- **Screen-off**: DNS notification title stayed `Vesper · DNS Shield`, text
+- **Screen-off**: DNS notification title stayed `M.2.H VPN & DNS · DNS Shield`, text
   `Paused · screen off`, and its `when` timestamp was identical across 10
   seconds; waking logged telemetry resume.
 - **Private DNS**: UI detected the active setting and opened Network Settings;
@@ -219,7 +220,7 @@ Device: POCO `23049PCD8G`, Android 15, arm64-v8a, serial `1364c97e`.
 - **BYOS**: real Shadowsocks endpoint imported; Rust probe 159 ms; vault at-rest
   test confirms no plaintext URI in SQLite.
 - **Split VPN exclusion**: Chrome UID 10190 excluded; Chrome exited direct at
-  `80.242.211.178` while Vesper exited `79.127.184.104 · CH`.
+  `80.242.211.178` while M.2.H VPN & DNS exited `79.127.184.104 · CH`.
 - **Tests**: 123 total — 19 `dns_core` unit, 4 live upstream/racer, 46 pipeline,
   54 core; Flutter analyze clean, 5/5 Flutter tests pass.
 - **Pipeline**: 21 sources configured, 20 fetched; 1,470 parsed, 785 deduped,
@@ -298,7 +299,7 @@ Device: POCO `23049PCD8G`, Android 15, arm64-v8a, serial `1364c97e`.
   earlier native stop deadlock behind an in-flight query was fixed with
   cancellation-aware TUN handling and non-blocking teardown.
 - **RC regression**: WARP VPN still connects on the same APK
-  (`Vesper · WARP · 162.159.192.4:1701`, live rates), then DNS Shield restores.
+  (`M.2.H VPN & DNS · WARP · 162.159.192.4:1701`, live rates), then DNS Shield restores.
   Screen-off keeps the notification frozen for 10 s with no query-count changes.
   Final APK: **34,320,268 bytes**, SHA-256
   `a6c096d8448696b41a0ef62443d2b4fdef2dfaef3e59682ac9fb354b0ce50629`.
@@ -314,7 +315,7 @@ Device: POCO `23049PCD8G`, Android 15, arm64-v8a, serial `1364c97e`.
   by default and stored as `quic_compatibility`.
 - DNS uses Cloudflare and Google DoH fallback entries with `/dns-query`, 3 s
   connect timeouts, a direct bootstrap resolver and DNS-over-TUN hijacking.
-- `VesperVpnService` performs its readiness requests with
+- `M2hVpnService` performs its readiness requests with
   `Network.openConnection` on the live VPN network: a real HTTPS 204 plus a
   16,384-byte HTTPS payload. It never reports Connected before both pass.
 - On hardware: WARP, France Paris and United States New York each passed the
@@ -324,7 +325,7 @@ Device: POCO `23049PCD8G`, Android 15, arm64-v8a, serial `1364c97e`.
   8.333 ms refresh period, 8.35 ms median, 8.38 ms p95, 8.59 ms max and zero
   janky frames across 125 intervals.
 - Background proof: `uiSubscribers=0 ... render tickers suspended` in logcat,
-  `0.0%` CPU for both `com.vesper.vesper` and `:vpn`, and `0 mAh` estimated
+  `0.0%` CPU for both `com.m2hwebsolution.vpndns` and `:vpn`, and `0 mAh` estimated
   battery drain.
 - Final APK: **34,742,633 bytes**, SHA-256
   `d5def95885a40cdc45c5c2c90cae1d9a8ef3c26f78faf1ee162ecf3f44d54858`.

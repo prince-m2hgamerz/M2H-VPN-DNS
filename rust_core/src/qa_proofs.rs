@@ -191,8 +191,7 @@ pub async fn prove_stealth_transports(
                     continue;
                 }
             };
-            let (mut child, _, dir) = match spawn_engine(&built.json, "vesper-stealth-proof").await
-            {
+            let (mut child, _, dir) = match spawn_engine(&built.json, "m2h-stealth-proof").await {
                 Ok(v) => v,
                 Err(e) => {
                     attempts.push(json!({"node": node.host, "error": e.to_string()}));
@@ -364,7 +363,7 @@ pub async fn prove_simulated_stall_heal(nodes: Vec<EndpointNode>) -> Value {
         }
     }
 
-    let (mut child, _, dir) = match spawn_engine(&config_json, "vesper-heal-proof").await {
+    let (mut child, _, dir) = match spawn_engine(&config_json, "m2h-heal-proof").await {
         Ok(v) => v,
         Err(e) => {
             let _ = stop_tx.send(());

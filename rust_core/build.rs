@@ -6,18 +6,18 @@ use std::path::PathBuf;
 const MASK: [u8; 8] = [0x5c, 0x93, 0x21, 0xfe, 0x08, 0xb7, 0x6a, 0xd1];
 
 fn main() {
-    println!("cargo:rerun-if-env-changed=VESPER_ANDROID_CERT_SHA256");
-    println!("cargo:rerun-if-env-changed=VESPER_REQUIRE_CERT_PIN");
-    println!("cargo:rerun-if-env-changed=VESPER_DEV_UPDATE_ORIGIN");
+    println!("cargo:rerun-if-env-changed=M2H_ANDROID_CERT_SHA256");
+    println!("cargo:rerun-if-env-changed=M2H_REQUIRE_CERT_PIN");
+    println!("cargo:rerun-if-env-changed=M2H_DEV_UPDATE_ORIGIN");
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
-    let raw = env::var("VESPER_ANDROID_CERT_SHA256").unwrap_or_default();
+    let raw = env::var("M2H_ANDROID_CERT_SHA256").unwrap_or_default();
     let digest = raw.trim().to_ascii_lowercase();
     let valid = digest.len() == 64 && digest.bytes().all(|byte| byte.is_ascii_hexdigit());
-    let require_pin = env::var("VESPER_REQUIRE_CERT_PIN").as_deref() == Ok("1")
+    let require_pin = env::var("M2H_REQUIRE_CERT_PIN").as_deref() == Ok("1")
         || (env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("android")
             && env::var("PROFILE").as_deref() == Ok("release"));
     if require_pin && !valid {
-        panic!("VESPER_ANDROID_CERT_SHA256 must be set to a 64-hex SHA-256 digest for Android release builds");
+        panic!("M2H_ANDROID_CERT_SHA256 must be set to a 64-hex SHA-256 digest for Android release builds");
     }
     let mut code = String::new();
     if valid {
@@ -45,7 +45,7 @@ fn main() {
         code.push_str("pub const CERT_PIN_DATA: [u8; 0] = [];\n");
     }
     fs::write(out_dir.join("cert_pin.rs"), code).expect("writing cert pin");
-    let dev_origin = env::var("VESPER_DEV_UPDATE_ORIGIN").as_deref() == Ok("1");
+    let dev_origin = env::var("M2H_DEV_UPDATE_ORIGIN").as_deref() == Ok("1");
     let flags = format!("pub const DEV_ORIGIN_ALLOWED: bool = {dev_origin};\n");
     fs::write(out_dir.join("build_flags.rs"), flags).expect("writing build flags");
 }

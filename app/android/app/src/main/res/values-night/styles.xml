@@ -2,9 +2,9 @@
 <resources>
     <style name="LaunchTheme" parent="@style/LaunchThemeBase" />
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
-        <item name="android:windowBackground">@color/vesper_launch_bg</item>
-        <item name="android:statusBarColor">@color/vesper_launch_bg</item>
-        <item name="android:navigationBarColor">@color/vesper_launch_bg</item>
+        <item name="android:windowBackground">@color/m2h_launch_bg</item>
+        <item name="android:statusBarColor">@color/m2h_launch_bg</item>
+        <item name="android:navigationBarColor">@color/m2h_launch_bg</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

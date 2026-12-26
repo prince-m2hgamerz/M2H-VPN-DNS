@@ -1,6 +1,6 @@
 import 'package:url_launcher/url_launcher.dart';
 
-enum SocialPlatform { github, telegram, x, instagram, tiktok, facebook }
+enum SocialPlatform { github, telegram, instagram, email }
 
 class SocialLink {
   const SocialLink({
@@ -21,51 +21,56 @@ class SocialLink {
 typedef SocialLinkOpener = Future<bool> Function(String url);
 
 abstract final class SocialLinks {
-  static List<SocialLink> _all = const [];
-  static String _digest = '';
+  /// Official M.2.H VPN & DNS channels. Kept in-app and static so no remote
+  /// registry can alter where the app sends users.
+  static const List<SocialLink> all = <SocialLink>[
+    SocialLink(
+      platform: SocialPlatform.github,
+      name: 'GitHub',
+      handle: '@prince-m2hgamerz',
+      url: 'https://github.com/prince-m2hgamerz',
+    ),
+    SocialLink(
+      platform: SocialPlatform.telegram,
+      name: 'Telegram',
+      handle: '@m2hgamerz',
+      url: 'https://t.me/m2hgamerz',
+    ),
+    SocialLink(
+      platform: SocialPlatform.instagram,
+      name: 'Instagram',
+      handle: '@m2hgamerz',
+      url: 'https://instagram.com/m2hgamerz',
+    ),
+    SocialLink(
+      platform: SocialPlatform.email,
+      name: 'Email',
+      handle: 'help@m2hwebsolution.in',
+      url: 'mailto:help@m2hwebsolution.in',
+    ),
+  ];
+}
 
-  static List<SocialLink> get all => _all;
-
-  static String get digest => _digest;
-
-  static bool get hydrated => _all.isNotEmpty;
-
-  static SocialPlatform? platformFromId(String id) {
-    return switch (id) {
-      'github' => SocialPlatform.github,
-      'telegram' => SocialPlatform.telegram,
-      'x' => SocialPlatform.x,
-      'instagram' => SocialPlatform.instagram,
-      'tiktok' => SocialPlatform.tiktok,
-      'facebook' => SocialPlatform.facebook,
-      _ => null,
-    };
+bool isAllowedSocialUrl(String url) {
+  final uri = Uri.tryParse(url);
+  if (uri == null) {
+    return false;
   }
-
-  static void hydrate(Iterable<SocialLink> entries, String digest) {
-    final list = entries.toList(growable: false);
-    if (list.length != 6) {
-      throw StateError('The native socials registry returned ${list.length} entries.');
-    }
-    if (digest.length != 64) {
-      throw StateError('The native socials digest is malformed.');
-    }
-    for (final link in list) {
-      final uri = Uri.tryParse(link.url);
-      if (uri == null || uri.scheme != 'https' || !uri.hasAuthority) {
-        throw StateError('The native socials registry contains an invalid URL.');
-      }
-    }
-    _all = List<SocialLink>.unmodifiable(list);
-    _digest = digest;
+  if (uri.scheme == 'https') {
+    return uri.hasAuthority && uri.host.isNotEmpty;
   }
+  if (uri.scheme == 'mailto') {
+    final address = uri.path;
+    return address.contains('@') && !address.contains(' ');
+  }
+  return false;
 }
 
 Future<bool> openSocialUrl(String url) async {
-  final uri = Uri.tryParse(url);
-  if (uri == null || uri.scheme != 'https' || !uri.hasAuthority) {
+  if (!isAllowedSocialUrl(url)) {
     return false;
   }
+  final uri = Uri.parse(url);
   try {
     if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       return true;

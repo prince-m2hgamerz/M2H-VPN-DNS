@@ -2,11 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:vesper/core/app_lifecycle.dart';
-import 'package:vesper/l10n/app_locale.dart';
-import 'package:vesper/theme/app_colors.dart';
-import 'package:vesper/widgets/gaming_optical_field.dart';
-import 'package:vesper/widgets/monochrome_light_field.dart';
+import 'package:m2h_vpn_dns/core/app_lifecycle.dart';
+import 'package:m2h_vpn_dns/l10n/app_locale.dart';
+import 'package:m2h_vpn_dns/theme/app_colors.dart';
+import 'package:m2h_vpn_dns/widgets/gaming_optical_field.dart';
+import 'package:m2h_vpn_dns/widgets/monochrome_light_field.dart';
 
 Future<void> _pump(
   WidgetTester tester,

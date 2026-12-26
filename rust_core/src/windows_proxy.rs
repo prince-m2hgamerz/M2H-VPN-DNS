@@ -6,7 +6,7 @@ use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
 #[cfg_attr(not(windows), allow(dead_code))]
-pub fn vesper_loopback_port(server: &str) -> Option<u16> {
+pub fn m2h_loopback_port(server: &str) -> Option<u16> {
     let mut http_port: Option<u16> = None;
     let mut https_port: Option<u16> = None;
     let mut socks_port: Option<u16> = None;
@@ -40,8 +40,8 @@ pub fn vesper_loopback_port(server: &str) -> Option<u16> {
 }
 
 #[cfg_attr(not(windows), allow(dead_code))]
-pub fn is_vesper_loopback_proxy(server: &str) -> bool {
-    vesper_loopback_port(server).is_some()
+pub fn is_m2h_loopback_proxy(server: &str) -> bool {
+    m2h_loopback_port(server).is_some()
 }
 
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -49,7 +49,7 @@ pub fn sanitize_snapshot(snapshot: ProxySnapshot) -> ProxySnapshot {
     if snapshot
         .server
         .as_deref()
-        .is_some_and(is_vesper_loopback_proxy)
+        .is_some_and(is_m2h_loopback_proxy)
     {
         ProxySnapshot {
             enable: Some(0),
@@ -161,12 +161,12 @@ mod windows_impl {
         Ok(())
     }
 
-    pub fn clear_dead_vesper_proxy() -> Result<bool> {
+    pub fn clear_dead_m2h_proxy() -> Result<bool> {
         let raw = capture_raw()?;
         if raw.enable != Some(1) {
             return Ok(false);
         }
-        let Some(port) = raw.server.as_deref().and_then(vesper_loopback_port) else {
+        let Some(port) = raw.server.as_deref().and_then(m2h_loopback_port) else {
             return Ok(false);
         };
         let addr = std::net::SocketAddr::from(([127, 0, 0, 1], port));
@@ -219,7 +219,7 @@ mod windows_impl {
 
 #[cfg(windows)]
 pub use windows_impl::{
-    apply as apply_system_proxy, capture as capture_system_proxy, clear_dead_vesper_proxy,
+    apply as apply_system_proxy, capture as capture_system_proxy, clear_dead_m2h_proxy,
     restore as restore_system_proxy,
 };
 
@@ -240,7 +240,7 @@ pub fn restore_system_proxy(_snapshot: &ProxySnapshot) -> Result<()> {
 
 #[cfg(not(windows))]
 #[allow(dead_code)]
-pub fn clear_dead_vesper_proxy() -> Result<bool> {
+pub fn clear_dead_m2h_proxy() -> Result<bool> {
     Ok(false)
 }
 
@@ -261,27 +261,25 @@ mod tests {
     }
 
     #[test]
-    fn recognizes_only_exact_vesper_loopback_proxy_format() {
+    fn recognizes_only_exact_m2h_loopback_proxy_format() {
         assert_eq!(
-            vesper_loopback_port(
-                "http=127.0.0.1:17890;https=127.0.0.1:17890;socks=127.0.0.1:17890"
-            ),
+            m2h_loopback_port("http=127.0.0.1:17890;https=127.0.0.1:17890;socks=127.0.0.1:17890"),
             Some(17890)
         );
-        assert!(is_vesper_loopback_proxy(
+        assert!(is_m2h_loopback_proxy(
             " HTTP=127.0.0.1:8080 ; HTTPS=127.0.0.1:8080 ; SOCKS=127.0.0.1:8080 "
         ));
-        assert!(!is_vesper_loopback_proxy("http=127.0.0.1:7890"));
-        assert!(!is_vesper_loopback_proxy(
+        assert!(!is_m2h_loopback_proxy("http=127.0.0.1:7890"));
+        assert!(!is_m2h_loopback_proxy(
             "http=127.0.0.1:17890;https=127.0.0.1:17891;socks=127.0.0.1:17890"
         ));
-        assert!(!is_vesper_loopback_proxy(
+        assert!(!is_m2h_loopback_proxy(
             "http=10.0.0.2:8080;https=10.0.0.2:8080;socks=10.0.0.2:8080"
         ));
     }
 
     #[test]
-    fn sanitize_snapshot_clears_vesper_loopback_and_preserves_other_proxies() {
+    fn sanitize_snapshot_clears_m2h_loopback_and_preserves_other_proxies() {
         let poisoned = ProxySnapshot {
             enable: Some(1),
             server: Some("http=127.0.0.1:17890;https=127.0.0.1:17890;socks=127.0.0.1:17890".into()),

@@ -25,7 +25,7 @@ extern "C" {
 }
 
 fn log_reason(message: &str) {
-    let Ok(tag) = CString::new("VesperGate") else {
+    let Ok(tag) = CString::new("M2hGate") else {
         return;
     };
     let Ok(text) = CString::new(message) else {
@@ -150,7 +150,7 @@ fn check_with_env(env: &mut JNIEnv) -> Result<()> {
         .to_str()
         .map(|value| value.to_string())
         .unwrap_or_default();
-    if package_label != "com.vesper.vesper" {
+    if package_label != "com.m2hwebsolution.vpndns" {
         return Err(anyhow!("package_mismatch"));
     }
     let application_info = env
@@ -337,7 +337,7 @@ fn signature_from_array(env: &mut JNIEnv, signers: &JObject) -> Result<Vec<u8>> 
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_vesper_vesper_VesperGateNative_nativeGateCheck<'local>(
+pub extern "system" fn Java_com_m2hwebsolution_vpndns_M2hGateNative_nativeGateCheck<'local>(
     mut env: JNIEnv<'local>,
     _class: JClass<'local>,
     app_data_dir: JString<'local>,

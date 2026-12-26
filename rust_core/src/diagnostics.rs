@@ -8,16 +8,15 @@ use serde_json::{json, Value};
 use crate::manifest::{EndpointNode, ProtocolKind};
 use crate::{config_builder, crypto, diversity, manifest, version_feed, watchdog};
 
-const MIRROR_BASES: [(&str, &str); 4] = [
-    ("hasibm.com", "https://hasibm.com/vesper"),
-    ("hm-dev3.github.io", "https://hm-dev3.github.io/Vesper"),
+/// Official self-hosted directory/update origins probed by diagnostics.
+const MIRROR_BASES: [(&str, &str); 2] = [
     (
-        "raw.githubusercontent.com",
-        "https://raw.githubusercontent.com/HM-dev3/Vesper/gh-pages",
+        "m2hvpn.m2hwebsolution.in",
+        "https://m2hvpn.m2hwebsolution.in",
     ),
     (
-        "cdn.jsdelivr.net",
-        "https://cdn.jsdelivr.net/gh/HM-dev3/Vesper@gh-pages",
+        "m2hvpn.m2hwebsolution.in/data",
+        "https://m2hvpn.m2hwebsolution.in/data",
     ),
 ];
 
@@ -514,17 +513,6 @@ async fn probe_direct_ip() -> String {
                             );
                         }
                     }
-                }
-            }
-        }
-        if let Ok(resp) = client.get("https://api.ipify.org").send().await {
-            if let Ok(text) = resp.text().await {
-                let candidate = text.trim();
-                if candidate.parse::<std::net::IpAddr>().is_ok() {
-                    return format!(
-                        "{} (masked to /24 or /48; full IP withheld)",
-                        mask_ip(candidate)
-                    );
                 }
             }
         }
@@ -1043,6 +1031,8 @@ pub async fn diagnostic_prepare_json(
                 .clone()
                 .unwrap_or_else(|| "?".into()),
         )
+    } else if version_outcome.mirror_errors.is_empty() {
+        "no remote version mirrors configured; using bundled signed directory seed".into()
     } else {
         "version.json signature could not be verified on any mirror".into()
     };
@@ -1087,9 +1077,13 @@ pub async fn diagnostic_prepare_json(
         direct_ip_masked: direct_ip,
         mirrors,
         version_verified: version_outcome.verified,
-        version_source: version_outcome
-            .source_url
-            .unwrap_or_else(|| "none (all mirrors failed)".into()),
+        version_source: version_outcome.source_url.unwrap_or_else(|| {
+            if version_outcome.mirror_errors.is_empty() {
+                "none (no remote version mirrors configured)".into()
+            } else {
+                "none (all mirrors failed)".into()
+            }
+        }),
         version_summary,
         version_mirror_errors: version_outcome.mirror_errors,
         directory_source: loaded_source,
@@ -1124,7 +1118,7 @@ fn socks_probe_client(local_port: u16) -> reqwest::Result<reqwest::Client> {
         .connect_timeout(Duration::from_millis(1_500))
         .pool_max_idle_per_host(0)
         .redirect(reqwest::redirect::Policy::none())
-        .user_agent("VesperDiag/1.1")
+        .user_agent("M2HDiag/1.1")
         .build()
 }
 
@@ -1359,7 +1353,7 @@ async fn desktop_run_inner(
         Err(_) => return None,
     };
     let dir = std::env::temp_dir().join(format!(
-        "vesper-diag-{}-{}",
+        "m2h-diag-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -1679,7 +1673,7 @@ pub fn format_report_json(prep_json: &str, results_envelope_json: &str) -> Strin
     let clean = |s: &str| clean_for_report(s, &prep.sensitive);
 
     let mut report = String::new();
-    report.push_str("=== VESPER RUSSIA CONNECTION DIAGNOSTICS (privacy-safe) ===\n");
+    report.push_str("=== M.2.H CONNECTION DIAGNOSTICS (privacy-safe) ===\n");
     report.push_str(&format!(
         "Elapsed: {:.2} s (10 s live test budget) · Client IP masked to /24 · No keys/credentials\n\n",
         f64::from(envelope.elapsed_ms) / 1000.0
@@ -1750,6 +1744,11 @@ pub fn format_report_json(prep_json: &str, results_envelope_json: &str) -> Strin
             clean(&prep.version_source),
             clean(&prep.version_summary)
         ));
+    } else if prep.version_mirror_errors.is_empty() {
+        report.push_str(&format!(
+            "Update Gate: NOT CONFIGURED (no remote version mirrors configured; bundled signed directory seed is used). Status: {}\n",
+            clean(&prep.version_summary)
+        ));
     } else {
         report.push_str(&format!(
             "Update Gate: UNVERIFIED on mirrors in this test — graceful offline startup allowed. Status: {}\n",
@@ -1757,9 +1756,7 @@ pub fn format_report_json(prep_json: &str, results_envelope_json: &str) -> Strin
         ));
     }
     if prep.version_mirror_errors.is_empty() {
-        report.push_str(
-            "version.json mirror fallback log: primary mirror succeeded (0 fallback errors)\n",
-        );
+        report.push_str("version.json mirrors: none configured (0 remote endpoints)\n");
     } else {
         report.push_str(&format!(
             "version.json per-mirror errors ({}):\n",
@@ -1819,10 +1816,11 @@ pub fn format_report_json(prep_json: &str, results_envelope_json: &str) -> Strin
     }
 
     report.push_str(&format!(
-        "\nSUMMARY: protocol rows passing full check (non-WARP = 64 KiB OK, WARP = handshake) = {}/{} · mirrors manifest 200 = {}/4 · version.json Ed25519 verified = {}\n",
+        "\nSUMMARY: protocol rows passing full check (non-WARP = 64 KiB OK, WARP = handshake) = {}/{} · mirrors manifest 200 = {}/{} · version.json Ed25519 verified = {}\n",
         pass_count,
         prep.targets.len(),
         prep.mirrors.iter().filter(|m| m.manifest_cell.starts_with("200 OK")).count(),
+        MIRROR_BASES.len(),
         if prep.version_verified { "yes" } else { "no" }
     ));
     report.push_str("Privacy: client IP masked to /24; all private keys, tokens, passwords, UUIDs and credentials omitted/redacted.\n");
@@ -2017,7 +2015,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("diag.json");
         std::fs::write(&path, serde_json::to_vec_pretty(&plan.config).unwrap()).unwrap();
-        let sing_box = std::env::var("VESPER_SING_BOX_BIN")
+        let sing_box = std::env::var("M2H_SING_BOX_BIN")
             .map(std::path::PathBuf::from)
             .ok()
             .filter(|path| path.is_file())
@@ -2058,14 +2056,14 @@ mod tests {
         let nodes = rich_pool();
         let plan = build_plan(&nodes, None, "secret");
         let prep = DiagnosticPrep {
-            app_version: "Vesper 1.1.0".into(),
+            app_version: "M.2.H 1.1.0".into(),
             os_label: "Android 17".into(),
             transport_label: "Mobile Data (mobile)".into(),
             tls_backend: "aws-lc-rs".into(),
             engine_label: "sing-box 1.14.11".into(),
             direct_ip_masked: mask_ip("85.140.23.45"),
             mirrors: vec![MirrorRow {
-                host: "hasibm.com".into(),
+                host: "mirror.example".into(),
                 manifest_cell: "stalled_at_16kb".into(),
                 manifest_detail: "16384 B received".into(),
                 version_cell: "200 OK · 120 ms".into(),
@@ -2075,7 +2073,7 @@ mod tests {
             version_source: "none".into(),
             version_summary: "version.json signature could not be verified".into(),
             version_mirror_errors: vec![
-                "https://hasibm.com/vesper/version.json -> TLS reset at 85.140.23.45".into(),
+                "https://mirror.example/version.json -> TLS reset at 85.140.23.45".into(),
             ],
             directory_source: "asset://seed".into(),
             loaded_nodes: 6,
@@ -2120,6 +2118,7 @@ mod tests {
         let report = format_report_json(&serde_json::to_string(&prep).unwrap(), &envelope);
 
         for section in [
+            "=== M.2.H CONNECTION DIAGNOSTICS (privacy-safe) ===",
             "[1] APP / OS / ACTIVE TRANSPORT",
             "[2] MIRROR REACHABILITY TABLE",
             "[3] UPDATE GATE & DIRECTORY STATUS",
@@ -2130,10 +2129,7 @@ mod tests {
             LABEL_HYSTERIA2,
             LABEL_TLS_WS_FRAGMENT,
             LABEL_WARP,
-            "hasibm.com",
-            "hm-dev3.github.io",
-            "raw.githubusercontent.com",
-            "cdn.jsdelivr.net",
+            "mirror.example",
             "stalled_after_16kb",
             "stalled_at_16kb",
             "85.140.23.x/24",

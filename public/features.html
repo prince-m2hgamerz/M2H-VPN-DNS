@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Features — M.2.H VPN &amp; DNS</title>
+  <meta name="description" content="Explore M.2.H VPN &amp; DNS: Adaptive Hyper-Race tunnelling, Cloudflare WARP, Double-Hop, encrypted DNS Shield with DoQ/DoH/DoT, per-app split tunnelling and privacy-first engineering.">
+  <meta name="theme-color" content="#05070b">
+  <link rel="canonical" href="https://m2hvpn.m2hwebsolution.in/features">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="M.2.H VPN &amp; DNS">
+  <meta property="og:title" content="Features — M.2.H VPN &amp; DNS">
+  <meta property="og:description" content="Explore M.2.H VPN &amp; DNS: Adaptive Hyper-Race tunnelling, Cloudflare WARP, Double-Hop, encrypted DNS Shield with DoQ/DoH/DoT, per-app split tunnelling and privacy-first engineering.">
+  <meta property="og:url" content="https://m2hvpn.m2hwebsolution.in/features">
+  <meta property="og:image" content="https://m2hvpn.m2hwebsolution.in/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Features — M.2.H VPN &amp; DNS">
+  <meta name="twitter:description" content="Explore M.2.H VPN &amp; DNS: Adaptive Hyper-Race tunnelling, Cloudflare WARP, Double-Hop, encrypted DNS Shield with DoQ/DoH/DoT, per-app split tunnelling and privacy-first engineering.">
+  <meta name="twitter:image" content="https://m2hvpn.m2hwebsolution.in/assets/og-image.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/" aria-label="M.2.H VPN &amp; DNS home">
+        <img src="/assets/logo.png" width="36" height="36" alt="">
+        <span class="brand-text">M.2.H <span>VPN &amp; DNS</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="primary-nav" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="primary-nav" class="site-nav" aria-label="Primary">
+        <a href="/features">Features</a>
+        <a href="/directory">Directory</a>
+        <a href="/security">Security</a>
+        <a href="/releases">Releases</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/support">Support</a>
+      </nav>
+      <a class="btn btn-small btn-primary nav-cta" href="/releases">Get M.2.H</a>
+    </div>
+  </header>
+
+<main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Features</span></nav>
+        <span class="eyebrow">Features</span>
+        <h1>Everything you need to route and resolve privately.</h1>
+        <p class="lead">M.2.H VPN &amp; DNS combines multi-protocol tunnel racing, Double-Hop routing, BYOS profiles and a standalone encrypted DNS engine behind one clean interface.</p>
+        <div class="anchor-links">
+          <a href="#routing">Tunnel routing</a>
+          <a href="#dns">DNS Shield</a>
+          <a href="#privacy">Privacy architecture</a>
+          <a href="#platforms">Platform control</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="routing">
+      <div class="container">
+        <div class="split">
+          <div>
+            <span class="eyebrow">Tunnel routing</span>
+            <h2>Pick a location — or let the fastest verified path win.</h2>
+            <p>Locations come from the signed server directory, and every candidate is measured before it is used. When a tunnel stalls, M.2.H can heal by swapping paths without restarting the TUN interface.</p>
+            <ul class="check-list">
+              <li><strong>Adaptive Hyper-Race:</strong> candidates across protocols are raced over pinned loopback probes and the healthiest path is selected.</li>
+              <li><strong>Cloudflare WARP:</strong> connect through WARP relays with an anonymous device registration stored only in your encrypted local vault.</li>
+              <li><strong>Global Location &amp; Double-Hop:</strong> choose a verified server directly, or route through a second hop for extra separation.</li>
+              <li><strong>Bring Your Own Server:</strong> import your own configuration URIs or QR codes into an AES-256-GCM vault backed by Android Keystore or the Windows private vault.</li>
+              <li><strong>Auto-Heal:</strong> periodic in-tunnel checks detect stalls and rotate to a healthy candidate.</li>
+            </ul>
+          </div>
+          <div class="split-visual">
+            <div class="hero-panel">
+              <p class="panel-sub">PROTOCOL COVERAGE</p>
+              <div class="panel-rows mt-14">
+                <div class="panel-row"><span>WARP</span><strong>WireGuard · anonymous device</strong></div>
+                <div class="panel-row"><span>VLESS Reality</span><strong>TLS fingerprint &amp; flow control</strong></div>
+                <div class="panel-row"><span>Hysteria2 / TUIC</span><strong>QUIC-based transports</strong></div>
+                <div class="panel-row"><span>Shadowsocks / Trojan</span><strong>Directory-verified nodes</strong></div>
+                <div class="panel-row"><span>BYOS</span><strong>Encrypted local vault</strong></div>
+              </div>
+              <div class="panel-foot"><span>Verified candidates only</span><span class="dot">Directory signed with Ed25519</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="dns">
+      <div class="container">
+        <div class="split split-reverse">
+          <div class="split-visual">
+            <div class="hero-panel">
+              <p class="panel-sub">DNS SHIELD — LOCAL ENGINE</p>
+              <ul class="tag-list mt-14">
+                <li><span class="tag tag-ok">DoQ · RFC 9250</span></li>
+                <li><span class="tag tag-ok">DoH</span></li>
+                <li><span class="tag tag-ok">DoT</span></li>
+                <li><span class="tag">LRU cache</span></li>
+                <li><span class="tag">HaGeZi blocklists</span></li>
+                <li><span class="tag">Allow / Block overrides</span></li>
+                <li><span class="tag">Gaming mode</span></li>
+                <li><span class="tag">Live query feed</span></li>
+              </ul>
+              <div class="panel-rows">
+                <div class="panel-row"><span>DNS-only split route</span><strong>10.0.0.2/32 · fd00::2/128</strong></div>
+                <div class="panel-row"><span>Query history</span><strong>Up to 500 entries, on-device</strong></div>
+                <div class="panel-row"><span>Engine</span><strong>Pure Rust (dns_core)</strong></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="eyebrow">DNS Shield</span>
+            <h2>Encrypted DNS that runs beside your VPN.</h2>
+            <p>DNS Shield is a standalone Rust engine inside the app. It can resolve over DNS-over-QUIC, DNS-over-HTTPS or DNS-over-TLS and route only DNS traffic through a minimal split route — no default route required.</p>
+            <ul class="check-list">
+              <li><strong>Encrypted upstreams:</strong> pick from preset resolvers such as AdGuard, Control D, Cloudflare, Quad9, Google Public DNS or DNS4EU, or supply a custom DoH/DoQ/DoT endpoint.</li>
+              <li><strong>Filtering on device:</strong> HaGeZi blocklists plus per-domain allow and block overrides are applied locally and update live without reconnecting.</li>
+              <li><strong>Fast repeat lookups:</strong> an LRU cache keeps responses local, and the resolver racer measures upstreams to pick the quickest healthy one.</li>
+              <li><strong>Visible activity:</strong> a live query feed and local query ring let you inspect what your device is resolving.</li>
+            </ul>
+            <div class="btn-row">
+              <a class="btn btn-secondary" href="/security">How it is secured</a>
+              <a class="btn btn-ghost" href="/privacy">What leaves your device</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="privacy">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Privacy architecture</span>
+          <h2>No account. No profile. No advertising ID.</h2>
+          <p>Privacy is a product constraint, not a settings toggle. The app is built so there is nothing to monetise and little to leak.</p>
+        </div>
+        <div class="grid grid-3">
+          <article class="card">
+            <span class="card-kicker">01 · Identity</span>
+            <h3>Nothing to sign up for</h3>
+            <p>No email, phone number, account or subscription is required. The app does not create a device fingerprint or install an advertising ID.</p>
+          </article>
+          <article class="card">
+            <span class="card-kicker">02 · Telemetry</span>
+            <h3>No analytics SDKs</h3>
+            <p>No Google Play Services, Firebase, crash reporter, advertising SDK or hidden tracking endpoint is bundled. The dependency list is public.</p>
+          </article>
+          <article class="card">
+            <span class="card-kicker">03 · Storage</span>
+            <h3>Local by default</h3>
+            <p>Preferences, directory cache, DNS overrides and diagnostic reports stay on the device. BYOS profiles live in an encrypted vault.</p>
+          </article>
+          <article class="card">
+            <span class="card-kicker">04 · Diagnostics</span>
+            <h3>Privacy-safe reports</h3>
+            <p>Connection diagnostics mask client IPs to a /24, redact credentials and keys, and are only shared when you choose to export them.</p>
+          </article>
+          <article class="card">
+            <span class="card-kicker">05 · Network</span>
+            <h3>Minimal, documented endpoints</h3>
+            <p>Every network destination is listed in the privacy policy: chosen VPN servers, chosen DNS resolvers, connectivity probes, blocklist hosts and the official <code>m2hvpn.m2hwebsolution.in</code> metadata origin.</p>
+          </article>
+          <article class="card">
+            <span class="card-kicker">06 · Verification</span>
+            <h3>Signed metadata</h3>
+            <p>The directory is verified with Ed25519 before use, and release builds pin the Android signing certificate in the native gate.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="platforms">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Platform control</span>
+          <h2>Native enforcement where it matters.</h2>
+        </div>
+        <div class="grid grid-3">
+          <article class="card">
+            <span class="card-kicker">Android</span>
+            <h3>VpnService, done properly</h3>
+            <ul class="check-list">
+              <li>Dedicated <code>:vpn</code> service process</li>
+              <li>Per-app split tunnelling</li>
+              <li>Wi-Fi / Mobile Data firewall</li>
+              <li>Always-On and Quick Settings tile</li>
+              <li>Android Keystore AES-256-GCM vault</li>
+              <li>On-device QR import for BYOS</li>
+              <li>No <code>QUERY_ALL_PACKAGES</code> permission</li>
+            </ul>
+          </article>
+          <article class="card">
+            <span class="card-kicker">Windows</span>
+            <h3>Recoverable desktop routing</h3>
+            <ul class="check-list">
+              <li>Windows Filtering Platform kill switch</li>
+              <li>System proxy save and restore</li>
+              <li>Crash-safe recovery journal</li>
+              <li>UAC elevation handoff</li>
+              <li>DNS Shield and local diagnostics</li>
+              <li>Ed25519-signed release integrity seal</li>
+            </ul>
+          </article>
+          <article class="card">
+            <span class="card-kicker">macOS</span>
+            <h3>Prepared for later</h3>
+            <ul class="check-list">
+              <li>Network Extension host and tunnel identifiers</li>
+              <li>App Group container notes</li>
+              <li>Signing and notarisation checklist</li>
+            </ul>
+            <p class="small muted mt-14">No public macOS build is hosted on this site yet.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2>Inspect the directory. Verify the release.</h2>
+            <p>The live directory page shows the same signed manifest the app consumes, and the release page publishes checksums and signing identity.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="/directory">View signed directory</a>
+            <a class="btn btn-secondary" href="/releases">View releases</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <img src="/assets/logo.png" width="36" height="36" alt="">
+            <span class="brand-text">M.2.H <span>VPN &amp; DNS</span></span>
+          </a>
+          <p>A privacy-first VPN and encrypted DNS client from M.2.H Web Solution. Self-hosted signed metadata, no accounts, no trackers.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="/features">Features</a></li>
+            <li><a href="/directory">Signed directory</a></li>
+            <li><a href="/releases">Releases</a></li>
+            <li><a href="/support">Support &amp; FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Trust</h3>
+          <ul>
+            <li><a href="/security">Security</a></li>
+            <li><a href="/privacy">Privacy policy</a></li>
+            <li><a href="/terms">Terms of use</a></li>
+            <li><a href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS">Source code</a></li>
+            <li><a href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS/blob/main/docs/security_audit_report.md">Security audit</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Connect</h3>
+          <ul>
+            <li><a href="https://github.com/prince-m2hgamerz">GitHub</a></li>
+            <li><a href="https://t.me/m2hgamerz">Telegram</a></li>
+            <li><a href="https://instagram.com/m2hgamerz">Instagram</a></li>
+            <li><a href="mailto:help@m2hwebsolution.in">help@m2hwebsolution.in</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> M.2.H Web Solution. All rights reserved.</span>
+        <span>No cookies · No analytics · No trackers</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

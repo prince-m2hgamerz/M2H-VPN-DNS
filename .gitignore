@@ -38,5 +38,9 @@ Thumbs.db
 
 # Android release signing (local only)
 /app/android/key.properties
-/app/android/vesper-release.jks
+/app/android/*.jks
 /app/android/*.keystore
+
+# Local deployment metadata / tokens (never commit)
+.vercel/
+.env*

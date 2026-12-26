@@ -1,4 +1,4 @@
-pub const ENV_HINT: &str = "VESPER_COUNTRY_HINT";
+pub const ENV_HINT: &str = "M2H_COUNTRY_HINT";
 
 pub fn country_from_locale(locale: &str) -> Option<&'static str> {
     let normalized = locale.trim().to_ascii_lowercase().replace('_', "-");

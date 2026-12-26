@@ -256,7 +256,7 @@ impl DnsEngine {
         if parsed.qname.eq_ignore_ascii_case(crate::HEALTHCHECK_DOMAIN) {
             let response =
                 wire::canary_response(query, parsed.qtype).unwrap_or_else(|_| self.servfail(query));
-            self.record(&parsed, "canary", started, "loopback", "Vsp healthcheck");
+            self.record(&parsed, "canary", started, "loopback", "M2H healthcheck");
             return response;
         }
         let key = CacheKey::new(&parsed.qname, parsed.qtype, parsed.qclass);

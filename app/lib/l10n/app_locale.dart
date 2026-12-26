@@ -393,9 +393,8 @@ class AppLocale {
     'Settings': 'تنظیمات',
     'Off': 'خاموش',
     'Windows': 'ویندوز',
-    'Launch Vesper on Windows startup': 'اجرای Vesper هنگام شروع ویندوز',
-    'Starts Vesper when this user signs in':
-        'Vesper را هنگام ورود این کاربر اجرا می‌کند',
+    'Launch M.2.H VPN & DNS on Windows startup': 'اجرای M.2.H VPN & DNS هنگام شروع ویندوز',
+    'Starts M.2.H VPN & DNS when this user signs in': 'M.2.H VPN & DNS را هنگام ورود این کاربر اجرا می‌کند',
     'Minimize to System Tray on close': 'هنگام بستن به سینی سیستم کوچک شود',
     'Closing the window keeps the tunnel running':
         'بستن پنجره تونل را فعال نگه می‌دارد',
@@ -403,38 +402,29 @@ class AppLocale {
     'System Proxy': 'پراکسی سیستم',
     'Administrator session detected. TUN routes every app through the Wintun adapter.':
         'نشست مدیر تشخیص شد. TUN همهٔ برنامه‌ها را از آداپتر Wintun عبور می‌دهد.',
-    'TUN needs Administrator elevation. Without it Vesper falls back to System Proxy for browsers.':
-        'TUN به دسترسی مدیر نیاز دارد. بدون آن Vesper برای مرورگرها به پراکسی سیستم برمی‌گردد.',
-    'TUN needs Administrator elevation. Vesper prompts for elevation when you connect with TUN.':
-        'TUN به دسترسی مدیر نیاز دارد. Vesper هنگام اتصال با TUN درخواست دسترسی مدیر می‌دهد.',
+    'TUN needs Administrator elevation. M.2.H VPN & DNS prompts for elevation when you connect with TUN.': 'TUN به دسترسی مدیر نیاز دارد. M.2.H VPN & DNS هنگام اتصال با TUN درخواست دسترسی مدیر می‌دهد.',
     'Enable Full System TUN (Admin)': 'فعال‌سازی TUN سراسری (مدیر)',
-    'Kill switch armed for elevated TUN sessions (VesperKillSwitch).':
-        'کلید قطع برای نشست‌های TUN مدیر مسلح است (VesperKillSwitch).',
+    'Kill switch armed for elevated TUN sessions (M2HKillSwitch).': 'کلید قطع برای نشست‌های TUN مدیر مسلح است (M2HKillSwitch).',
     'Kill switch is off in Customize.': 'کلید قطع در سفارشی‌سازی خاموش است.',
-    'sing-box.exe or wintun.dll is missing beside vesper.exe. Reinstall Vesper.':
-        'sing-box.exe یا wintun.dll در کنار vesper.exe نیست. Vesper را دوباره نصب کنید.',
+    'sing-box.exe or wintun.dll is missing beside the app executable. Reinstall M.2.H VPN & DNS.': 'sing-box.exe یا wintun.dll در کنار فایل اجرایی برنامه نیست. M.2.H VPN & DNS را دوباره نصب کنید.',
     'Connect Fastest': 'اتصال به سریع‌ترین',
     'Switch to DNS Shield': 'تغییر به سپر DNS',
     'Switch to VPN': 'تغییر به VPN',
-    'Open Vesper': 'باز کردن Vesper',
-    'Update Required': 'به‌روزرسانی ضروری است',
+    'Open M.2.H VPN & DNS': 'باز کردن M.2.H VPN & DNS',
     'Ready': 'آماده',
     'Windows setup & permissions': 'آماده‌سازی و مجوزهای ویندوز',
-    'Vesper needs these to protect you from the first connect.':
-        'وسپر برای محافظت از شما از نخستین اتصال به این موارد نیاز دارد.',
+    'M.2.H VPN & DNS needs these to protect you from the first connect.': 'M.2.H VPN & DNS برای محافظت از شما از نخستین اتصال به این موارد نیاز دارد.',
     'Full-System Protection Service': 'سرویس محافظت سراسری سیستم',
     'Runs the encrypted tunnel and system DNS with zero prompts after install.':
         'پس از نصب، تونل رمزنگاری‌شده و DNS سیستم را بدون هیچ پرسشی اجرا می‌کند.',
     'Service Active': 'سرویس فعال',
     'Administrator': 'مدیر سیستم',
     'UAC on connect': 'تأیید UAC هنگام اتصال',
-    'Windows Firewall & Notifications': 'فایروال و اعلان‌های ویندوز',
-    'Firewall service, toast alerts and update notifications readiness.':
-        'آمادگی سرویس فایروال، هشدارهای اعلان و اعلان‌های به‌روزرسانی.',
+    'Windows Firewall & Alerts': 'فایروال و هشدارهای ویندوز',
+    'Firewall service and system notification readiness.': 'آمادگی سرویس فایروال و اعلان‌های سیستم.',
     'Check Windows Security': 'امنیت ویندوز را بررسی کنید',
-    'Launch Vesper at Windows Startup': 'اجرای وسپر هنگام شروع ویندوز',
-    'Optional. Starts Vesper minimized with Windows.':
-        'اختیاری. وسپر همراه ویندوز و کوچک‌شده آغاز می‌شود.',
+    'Launch M.2.H VPN & DNS at Windows Startup': 'اجرای M.2.H VPN & DNS هنگام شروع ویندوز',
+    'Optional. Starts M.2.H minimized with Windows.': 'اختیاری. M.2.H همراه ویندوز و کوچک‌شده آغاز می‌شود.',
     'Socials': 'شبکه‌های اجتماعی',
     'Follow': 'دنبال کنید',
     'ANTI-SPIKE': 'ضدجهش',
@@ -443,7 +433,7 @@ class AppLocale {
     'Idle': 'بی‌کار',
     'JITTER': 'لرزش',
     'WARMED': 'پیش‌گرم',
-    'Quit Vesper': 'خروج از Vesper',
+    'Quit M.2.H VPN & DNS': 'خروج از M.2.H VPN & DNS',
     'Connect & Follow': 'شبکه‌های اجتماعی',
     'Official channels, releases & support':
         'کانال‌های رسمی، نسخه‌های جدید و پشتیبانی',
@@ -463,7 +453,8 @@ class AppLocale {
     'GEO-OPTIMAL ECS ROUTING': 'مسیریابی جغرافیایی بهینه',
     'Prefers ECS resolvers within 8 ms so game CDNs resolve closest':
         'تحلیل‌گرهای جغرافیایی را تا ۸ میلی‌ثانیه ترجیح می‌دهد تا سرورهای بازی نزدیک‌تر باشند',
-    'Welcome to Vesper': 'به Vesper خوش آمدید',
+    'Welcome to M.2.H VPN & DNS': 'به M.2.H VPN & DNS خوش آمدید',
+    'Private DNS. Protected traffic. Yours.': 'DNS خصوصی. ترافیک محافظت‌شده. از آنِ شما.',
     'Private, fast, and effortless.': 'خصوصی، سریع و بی‌دردسر.',
     'Fastest Encrypted VPN': 'سریع‌ترین VPN رمزگذاری‌شده',
     'Connects automatically to the fastest verified server or Cloudflare WARP with zero-leak protection.': 'به‌طور خودکار به سریع‌ترین سرور تأییدشده یا Cloudflare WARP با حفاظت کامل در برابر نشت وصل می‌شود.',
@@ -473,15 +464,15 @@ class AppLocale {
     'Zero accounts, zero ads, zero tracking. Credentials stay sealed on your device.': 'بدون حساب، بدون تبلیغ، بدون ردیابی. اطلاعات محرمانه در دستگاه شما محفوظ می‌ماند.',
     'Continue': 'ادامه',
     'Privacy you can verify': 'حریم خصوصی قابل بررسی',
-    'Vesper has no user accounts and never logs your traffic. Routes use free public servers, Cloudflare WARP, or your own BYOS server.': 'Vesper هیچ حساب کاربری ندارد و هرگز ترافیک شما را ثبت نمی‌کند. مسیرها از سرورهای عمومی رایگان، Cloudflare WARP یا سرور شخصی BYOS شما استفاده می‌کنند.',
-    'DNS filtering runs entirely on your device, and the app verifies its version online through a signed update check.': 'فیلتر DNS کاملاً روی دستگاه شما اجرا می‌شود و برنامه نسخهٔ خود را به‌صورت آنلاین و با بررسی امضاشدهٔ به‌روزرسانی تأیید می‌کند.',
-    'I understand and agree to use Vesper': 'موافقم و ادامه می‌دهم',
+    'M.2.H VPN & DNS has no user accounts and never logs your traffic. Routes use free public servers, Cloudflare WARP, or your own BYOS server.': 'M.2.H VPN & DNS هیچ حساب کاربری ندارد و هرگز ترافیک شما را ثبت نمی‌کند. مسیرها از سرورهای عمومی رایگان، Cloudflare WARP یا سرور شخصی BYOS شما استفاده می‌کنند.',
+    'DNS filtering runs entirely on your device, and the bundled server directory is verified locally with a signed manifest.': 'فیلتر DNS کاملاً روی دستگاه شما اجرا می‌شود و فهرست سرورهای همراه برنامه به‌صورت محلی با یک مانیفست امضاشده تأیید می‌شود.',
+    'I understand and agree to use M.2.H VPN & DNS': 'متوجه هستم و با استفاده از M.2.H VPN & DNS موافقم',
     'Permissions setup': 'تنظیم دسترسی‌ها',
-    'Vesper needs these to protect you from the first tap.': 'Vesper برای محافظت از همان اولین لمس به این دسترسی‌ها نیاز دارد.',
+    'M.2.H VPN & DNS needs these to protect you from the first tap.': 'M.2.H VPN & DNS برای محافظت از همان اولین لمس به این دسترسی‌ها نیاز دارد.',
     'VPN Protection': 'حفاظت VPN',
-    'Required so Android lets Vesper establish the encrypted tunnel.': 'لازم است تا اندروید اجازهٔ ایجاد تونل رمزگذاری‌شده را به Vesper بدهد.',
+    'Required so Android lets M.2.H VPN & DNS establish the encrypted tunnel.': 'لازم است تا اندروید اجازهٔ ایجاد تونل رمزگذاری‌شده را به M.2.H VPN & DNS بدهد.',
     'Notifications': 'اعلان‌ها',
-    'Active shield status, quick disconnect, and update alerts. Android 13 and newer.': 'وضعیت سپر فعال، قطع سریع و هشدارهای به‌روزرسانی. اندروید ۱۳ و جدیدتر.',
+    'Active shield status and quick disconnect controls. Android 13 and newer.': 'وضعیت سپر فعال و کنترل‌های قطع سریع. اندروید ۱۳ و جدیدتر.',
     'Background stability': 'پایداری در پس‌زمینه',
     'Optional. Stops aggressive battery managers from killing active tunnels.': 'اختیاری. مانع بسته‌شدن تونل فعال توسط مدیریت تهاجمی باتری می‌شود.',
     'Granted': 'داده شد',
@@ -735,8 +726,7 @@ class AppLocale {
         'اول WARP، سپس کشور انتخاب‌شده',
     'Cloudflare WARP · automatic, no location pick':
         'Cloudflare WARP · خودکار، بدون انتخاب موقعیت',
-    'Tune how Vesper connects and protects.':
-        'تنظیم نحوه اتصال و محافظت Vesper.',
+    'Tune how M.2.H VPN & DNS connects and protects.': 'تنظیم نحوه اتصال و محافظت M.2.H VPN & DNS.',
     'Choose your encrypted DNS and filters.':
         'DNS رمزگذاری‌شده و فیلترهای خود را انتخاب کنید.',
     'Refresh live latency': 'تازه‌سازی تأخیر زنده',
@@ -760,8 +750,7 @@ class AppLocale {
         'فهرست تأییدشده را تازه کنید یا منبع سرور را در تنظیمات مشخص کنید.',
     'requires the tunnel engine': 'به موتور تونل نیاز دارد',
     'Could not switch location:': 'تغییر موقعیت ناموفق بود:',
-    'No saved tunnel plan. Open Vesper and connect again.':
-        'هیچ پلان تونل ذخیره‌شده نیست. Vesper را باز کنید و دوباره وصل شوید.',
+    'No saved tunnel plan. Open M.2.H VPN & DNS and connect again.': 'هیچ پلان تونل ذخیره‌شده‌ای نیست. M.2.H VPN & DNS را باز کنید و دوباره وصل شوید.',
     'The saved tunnel plan could not be opened securely.':
         'پلان ذخیره‌شده تونل به‌صورت امن باز نشد.',
     'The tunnel plan has no fallback candidates.':
@@ -793,8 +782,7 @@ class AppLocale {
     'Readiness probe failed': 'بررسی آماده‌بودن ناموفق بود',
     'The Android tunnel did not reach the verified exit within 150 seconds.':
         'تونل اندروید در ۱۵۰ ثانیه به خروج تأییدشده نرسید.',
-    'Android VPN consent was denied. Vesper cannot create the TUN device.':
-        'اجازه VPN اندروید رد شد. Vesper نمی‌تواند دستگاه TUN را بسازد.',
+    'Android VPN consent was denied. M.2.H VPN & DNS cannot create the TUN device.': 'اجازه VPN اندروید رد شد. M.2.H VPN & DNS نمی‌تواند دستگاه TUN را بسازد.',
     'Choose a verified location before connecting.':
         'قبل از اتصال یک موقعیت تأییدشده انتخاب کنید.',
     'Enrolling the free WARP device…': 'ثبت دستگاه رایگان WARP…',
@@ -807,6 +795,7 @@ class AppLocale {
     'No directory loaded': 'هیچ فهرستی بارگذاری نشده',
     'Server source': 'منبع سرور',
     'Custom signed source': 'منبع امضاشده سفارشی',
+    'Official signed directory': 'فهرست امضاشده رسمی',
     'Bundled verified directory': 'فهرست تأییدشده همراه برنامه',
     'Server directory': 'فهرست سرورها',
     'Syncing…': 'در حال همگام‌سازی…',
@@ -910,8 +899,7 @@ class AppLocale {
     'Add manually': 'اضافه کردن دستی',
     'Saved servers': 'سرورهای ذخیره‌شده',
     'No private servers yet': 'هنوز سرور شخصی نیست',
-    'Paste a server link, scan a QR code, or add one manually. Vesper validates it before saving.':
-        'لینک سرور را پیست کنید، کود QR را اسکن کنید یا دستی اضافه کنید. Vesper قبل از ذخیره آن را تأیید می‌کند.',
+    'Paste a server link, scan a QR code, or add one manually. M.2.H VPN & DNS validates it before saving.': 'لینک سرور را پیست کنید، کود QR را اسکن کنید یا دستی اضافه کنید. M.2.H VPN & DNS قبل از ذخیره آن را تأیید می‌کند.',
     'The clipboard does not contain import text.':
         'حافظه حاوی متن واردکردنی نیست.',
     'Clipboard': 'حافظه',
@@ -963,8 +951,6 @@ class AppLocale {
         'سرور مصروف است · سریع‌ترین را بزنید یا موقعیت دیگری را انتخاب کنید',
     'Unable to connect · Check your internet or try another server':
         'اتصال برقرار نشد · انترنت خود را بررسی کنید یا سرور دیگری را امتحان کنید',
-    'Support': 'حمایت',
-    'Support Vesper': 'حمایت از Vesper',
     'Auto': 'خودکار',
     'Stealth': 'مخفی',
     'Regional Bypass': 'عبور منطقه‌ای',

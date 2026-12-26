@@ -26,7 +26,7 @@ fn resolve_data_dir(requested: Option<&str>) -> Result<PathBuf> {
     let base = dirs::data_local_dir()
         .or_else(dirs::data_dir)
         .context("no platform application-data directory is available")?;
-    Ok(base.join("Vesper"))
+    Ok(base.join("M2H"))
 }
 
 pub fn store() -> Result<&'static Arc<Store>> {

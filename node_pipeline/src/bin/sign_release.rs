@@ -9,19 +9,19 @@ use sha2::{Digest, Sha256};
 use vpn_core::integrity_registry as registry;
 
 const INTEGRITY_FILES: [&str; 5] = [
-    "vesper.exe",
+    "m2h-vpndns.exe",
     "vpn_core.dll",
     "sing-box.exe",
     "wintun.dll",
     "data/app.so",
 ];
 
-const OPTIONAL_FILES: [&str; 1] = ["vesper-helper.exe"];
+const OPTIONAL_FILES: [&str; 1] = ["m2h-helper.exe"];
 
 #[derive(Parser)]
 #[command(
-    name = "vesper-sign-release",
-    about = "Vesper release manifest and binary seal signer"
+    name = "m2h-sign-release",
+    about = "M.2.H VPN & DNS release manifest and binary seal signer"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -55,7 +55,7 @@ enum Command {
 }
 
 fn load_signer(explicit: Option<&Path>) -> Result<SigningKey> {
-    if let Ok(raw) = std::env::var("VESPER_VERSION_SIGNING_KEY_HEX") {
+    if let Ok(raw) = std::env::var("M2H_VERSION_SIGNING_KEY_HEX") {
         if !raw.trim().is_empty() {
             return signer_from_hex(&raw);
         }
@@ -75,7 +75,7 @@ fn load_signer(explicit: Option<&Path>) -> Result<SigningKey> {
             return signer_from_hex(&raw);
         }
     }
-    bail!("no Vesper version signing key found; pass --key or set VESPER_VERSION_SIGNING_KEY_HEX");
+    bail!("no M.2.H version signing key found; pass --key or set M2H_VERSION_SIGNING_KEY_HEX");
 }
 
 fn signer_from_hex(raw: &str) -> Result<SigningKey> {
@@ -87,7 +87,7 @@ fn signer_from_hex(raw: &str) -> Result<SigningKey> {
     let public = hex::encode(key.verifying_key().to_bytes());
     if !public.eq_ignore_ascii_case(registry::version_public_key_hex().trim()) {
         bail!(
-            "signing key does not match the embedded Vesper version public key.\nexpected {}\nactual   {}\nRefusing to sign a manifest the app cannot verify.",
+            "signing key does not match the embedded M.2.H version public key.\nexpected {}\nactual   {}\nRefusing to sign a manifest the app cannot verify.",
             registry::version_public_key_hex(),
             public
         );
@@ -193,7 +193,7 @@ fn verify_manifest(manifest: &Path, signature: &Path) -> Result<()> {
     verifying
         .verify_strict(&bytes, &parsed)
         .map_err(|_| anyhow::anyhow!("signature does not verify against the embedded key"))?;
-    println!("signature verified against embedded Vesper version key");
+    println!("signature verified against embedded M.2.H version key");
     Ok(())
 }
 

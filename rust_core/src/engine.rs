@@ -51,7 +51,7 @@ impl EngineInfo {
 }
 
 pub fn engine_binary_path() -> Result<PathBuf> {
-    if let Ok(path) = std::env::var("VESPER_SING_BOX_BIN") {
+    if let Ok(path) = std::env::var("M2H_SING_BOX_BIN") {
         if !path.trim().is_empty() {
             return Ok(PathBuf::from(path));
         }

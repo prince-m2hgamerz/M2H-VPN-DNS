@@ -18,11 +18,10 @@ async fn main() -> Result<()> {
             other => bail!("unknown argument {other}"),
         }
     }
-    let data_dir =
-        std::env::var("VESPER_PROBE_DATA").unwrap_or_else(|_| "D:/tooling/vesper-e2e".into());
+    let data_dir = std::env::var("M2H_PROBE_DATA").unwrap_or_else(|_| "D:/tooling/m2h-e2e".into());
     std::fs::create_dir_all(&data_dir)?;
-    if std::env::var("VESPER_SING_BOX_BIN").is_err() {
-        std::env::set_var("VESPER_SING_BOX_BIN", "D:/tooling/bin/sing-box.exe");
+    if std::env::var("M2H_SING_BOX_BIN").is_err() {
+        std::env::set_var("M2H_SING_BOX_BIN", "D:/tooling/bin/sing-box.exe");
     }
 
     api::init_core(Some(data_dir.clone()))?;
@@ -35,8 +34,8 @@ async fn main() -> Result<()> {
         bail!("engine unavailable: {:?}", support.message);
     }
 
-    let manifest_path = std::env::var("VESPER_MANIFEST")
-        .unwrap_or_else(|_| "D:/aaaaaa/VPN/dist/manifest.json".into());
+    let manifest_path =
+        std::env::var("M2H_MANIFEST").unwrap_or_else(|_| "D:/aaaaaa/VPN/dist/manifest.json".into());
     let manifest: vpn_core::Manifest = serde_json::from_slice(
         &std::fs::read(&manifest_path).with_context(|| format!("reading {manifest_path}"))?,
     )?;

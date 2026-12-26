@@ -18,14 +18,11 @@ import 'core/preferences_controller.dart';
 import 'core/private_vault_controller.dart';
 import 'core/theme_controller.dart';
 import 'core/tunnel_controller.dart';
-import 'core/update/update_gate_controller.dart';
 import 'core/windows_controller.dart';
 import 'l10n/app_locale.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'features/onboarding/onboarding_gate.dart';
 import 'features/shell/app_shell.dart';
-import 'features/support/support_gate.dart';
-import 'features/update/update_gate.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_typography.dart';
 import 'theme/app_theme.dart';
@@ -36,68 +33,30 @@ import 'widgets/status_banner.dart';
 import 'package:flutter/services.dart';
 import 'l10n/v_text.dart';
 
-class VesperApp extends StatefulWidget {
-  const VesperApp({
+class M2hApp extends StatefulWidget {
+  const M2hApp({
     super.key,
     required this.services,
-    required this.updateGate,
     this.startupAction,
   });
 
   final AppServices services;
-  final UpdateGateController updateGate;
   final String? startupAction;
 
   @override
-  State<VesperApp> createState() => _VesperAppState();
+  State<M2hApp> createState() => _M2hAppState();
 }
 
-class _VesperAppState extends State<VesperApp> {
+class _M2hAppState extends State<M2hApp> {
   final AppLifecycleManager _lifecycle = AppLifecycleManager();
-  String _trayLockSignature = '';
 
   @override
   void initState() {
     super.initState();
     widget.services.theme.addListener(_syncNativeTheme);
-    widget.services.preferences.addListener(_syncTrayLockState);
-    widget.updateGate.addListener(_syncTrayLockState);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _syncNativeTheme();
-      _syncTrayLockState();
     });
-  }
-
-  void _syncTrayLockState() {
-    if (!DesktopBridge.isWindows) {
-      return;
-    }
-    final phase = widget.updateGate.phase;
-    if (phase != UpdateGatePhase.tamperDetected) {
-      _trayLockSignature = '';
-      return;
-    }
-    final language = widget.services.preferences.value.appLanguage;
-    final signature = '${phase.name}|$language';
-    if (signature == _trayLockSignature) {
-      return;
-    }
-    _trayLockSignature = signature;
-    final label = AppLocale.tr('Integrity check failed');
-    unawaited(
-      DesktopBridge.instance.updateTray(
-        status: label,
-        connected: false,
-        dnsActive: false,
-        connect: AppLocale.tr('Connect Fastest'),
-        disconnect: AppLocale.tr('Disconnect'),
-        switchMode: AppLocale.tr('Switch to DNS Shield'),
-        open: AppLocale.tr('Open Vesper'),
-        quit: AppLocale.tr('Quit Vesper'),
-        locked: true,
-        lockStatus: label,
-      ),
-    );
   }
 
   void _syncNativeTheme() {
@@ -112,8 +71,6 @@ class _VesperAppState extends State<VesperApp> {
   @override
   void dispose() {
     widget.services.theme.removeListener(_syncNativeTheme);
-    widget.services.preferences.removeListener(_syncTrayLockState);
-    widget.updateGate.removeListener(_syncTrayLockState);
     _lifecycle.dispose();
     super.dispose();
   }
@@ -146,15 +103,11 @@ class _VesperAppState extends State<VesperApp> {
         ChangeNotifierProvider<FirewallController>.value(
           value: services.firewall,
         ),
-        ChangeNotifierProvider<UpdateGateController>.value(
-          value: widget.updateGate,
-        ),
       ],
       child: Consumer<PreferencesController>(
         builder: (context, preferences, _) {
           const language = 'en';
           AppLocale.set(language);
-          widget.updateGate.setLanguage(language);
           const locale = Locale('en');
           return Consumer<ThemeController>(
             builder: (context, theme, _) {
@@ -176,7 +129,7 @@ class _VesperAppState extends State<VesperApp> {
                 ),
                 child: MaterialApp(
                   key: ValueKey<String>(language),
-                  title: 'Vesper',
+                  title: 'M.2.H VPN & DNS',
                   debugShowCheckedModeBanner: false,
                   theme: buildAppTheme(),
                   themeAnimationDuration: const Duration(milliseconds: 220),
@@ -191,14 +144,9 @@ class _VesperAppState extends State<VesperApp> {
                   home: Consumer<AppLifecycleManager>(
                     builder: (context, lifecycle, _) => TickerMode(
                       enabled: lifecycle.foreground,
-                      child: UpdateGate(
-                        controller: widget.updateGate,
-                        child: OnboardingGate(
-                          child: SupportGate(
-                            child: _HomeGate(
-                              startupAction: widget.startupAction,
-                            ),
-                          ),
+                      child: OnboardingGate(
+                        child: _HomeGate(
+                          startupAction: widget.startupAction,
                         ),
                       ),
                     ),
@@ -237,7 +185,7 @@ class StartupFailureApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = buildAppTheme();
     return MaterialApp(
-      title: 'Vesper',
+      title: 'M.2.H VPN & DNS',
       debugShowCheckedModeBanner: false,
       theme: theme,
       home: Scaffold(
@@ -253,7 +201,7 @@ class StartupFailureApp extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       VText(
-                        'VESPER',
+                        'M.2.H',
                         style: AppTypography.ui(
                           16,
                           FontWeight.w600,

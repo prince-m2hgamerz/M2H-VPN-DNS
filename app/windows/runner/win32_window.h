@@ -71,7 +71,7 @@ class Win32Window {
   // Called when Destroy is called.
   virtual void OnDestroy();
 
-  // Applies the Vesper monochrome frame theme (Obsidian Black or Studio White).
+  // Applies the M.2.H monochrome frame theme (Obsidian Black or Studio White).
   static void ApplyTheme(HWND const window, bool dark);
 
  private:

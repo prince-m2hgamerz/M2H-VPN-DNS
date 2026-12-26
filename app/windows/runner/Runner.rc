@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.vesper" "\0"
-            VALUE "FileDescription", "Vesper" "\0"
+            VALUE "CompanyName", "M.2.H Web Solution" "\0"
+            VALUE "FileDescription", "M.2.H VPN & DNS" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "vesper" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.vesper. All rights reserved." "\0"
-            VALUE "OriginalFilename", "vesper.exe" "\0"
-            VALUE "ProductName", "Vesper" "\0"
+            VALUE "InternalName", "m2h-vpndns" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 M.2.H Web Solution. All rights reserved." "\0"
+            VALUE "OriginalFilename", "m2h-vpndns.exe" "\0"
+            VALUE "ProductName", "M.2.H VPN & DNS" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

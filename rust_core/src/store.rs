@@ -38,7 +38,7 @@ impl Store {
     pub fn open(dir: &Path) -> Result<Self> {
         std::fs::create_dir_all(dir)
             .with_context(|| format!("creating app data dir {}", dir.display()))?;
-        let db_path = dir.join("vesper-core.sqlite3");
+        let db_path = dir.join("m2h-core.sqlite3");
         let conn =
             Connection::open(&db_path).with_context(|| format!("opening {}", db_path.display()))?;
         conn.busy_timeout(Duration::from_secs(5))?;

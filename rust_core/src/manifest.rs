@@ -10,7 +10,7 @@ use thiserror::Error;
 pub const MANIFEST_SCHEMA_VERSION: u16 = 1;
 
 pub const SIGNING_PUBLIC_KEY_HEX: &str =
-    "71026b68235bc49fc4791c82aef4b6b3ca120d8dc3c4b2c86addc90aa5216e86";
+    "bf159a0366a4f38ce0cc1a8d02a1030956b324f2551e085074f73a19b355f204";
 
 pub const MAX_NODES_PER_LOCATION: usize = 5;
 

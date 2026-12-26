@@ -16,7 +16,7 @@ use crate::store::Store;
 use crate::uri::{credential_hash, parse_import_text, ParsedNode};
 
 const VAULT_KEY_SECRET: &str = "byos-vault-key-v1";
-const VAULT_AAD: &[u8] = b"vesper-private-vault-v1";
+const VAULT_AAD: &[u8] = b"m2h-private-vault-v1";
 const MAX_SERVERS: usize = 200;
 const MAX_IMPORT: usize = 100;
 const MAX_RAW_BYTES: usize = 64 * 1024;

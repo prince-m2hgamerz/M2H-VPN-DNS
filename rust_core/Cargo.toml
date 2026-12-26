@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Vesper VPN control/probing/crypto core, exposed to Flutter via flutter_rust_bridge"
+description = "M.2.H VPN & DNS control/probing/crypto core, exposed to Flutter via flutter_rust_bridge"
 
 [lib]
 crate-type = ["cdylib", "staticlib", "rlib"]

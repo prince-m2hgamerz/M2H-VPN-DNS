@@ -5,7 +5,7 @@ use sha2::{Digest, Sha256};
 
 use crate::models::{AppFirewallRule, WindowsFirewallStatus};
 
-pub const RULE_PREFIX: &str = "VesperAppFirewall";
+pub const RULE_PREFIX: &str = "M2HAppFirewall";
 
 static BLOCKED_CACHE: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
@@ -378,9 +378,9 @@ pub fn status() -> WindowsFirewallStatus {
         rule_count: logged.len() as u32,
         blocked,
         message: if logged.is_empty() {
-            "No VesperAppFirewall rules are installed".into()
+            "No M2HAppFirewall rules are installed".into()
         } else {
-            format!("{} VesperAppFirewall rule(s) installed", logged.len())
+            format!("{} M2HAppFirewall rule(s) installed", logged.len())
         },
     }
 }

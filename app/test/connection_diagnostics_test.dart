@@ -4,19 +4,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:vesper/core/connection_diagnostics_service.dart';
-import 'package:vesper/core/directory_controller.dart';
-import 'package:vesper/core/firewall_controller.dart';
-import 'package:vesper/core/preferences_controller.dart';
-import 'package:vesper/core/tunnel_controller.dart';
-import 'package:vesper/features/config/diagnostics_screen.dart';
-import 'package:vesper/l10n/app_locale.dart';
-import 'package:vesper/src/rust/manifest.dart';
-import 'package:vesper/src/rust/models.dart';
-import 'package:vesper/src/rust/warp.dart';
-import 'package:vesper/theme/app_theme.dart';
+import 'package:m2h_vpn_dns/core/connection_diagnostics_service.dart';
+import 'package:m2h_vpn_dns/core/directory_controller.dart';
+import 'package:m2h_vpn_dns/core/firewall_controller.dart';
+import 'package:m2h_vpn_dns/core/preferences_controller.dart';
+import 'package:m2h_vpn_dns/core/tunnel_controller.dart';
+import 'package:m2h_vpn_dns/features/config/diagnostics_screen.dart';
+import 'package:m2h_vpn_dns/l10n/app_locale.dart';
+import 'package:m2h_vpn_dns/src/rust/manifest.dart';
+import 'package:m2h_vpn_dns/src/rust/models.dart';
+import 'package:m2h_vpn_dns/src/rust/warp.dart';
+import 'package:m2h_vpn_dns/theme/app_theme.dart';
 
-const String kReportText = '=== VESPER REPORT ===\nVLESS Reality: 64 KiB OK\n';
+const String kReportText = '=== M.2.H REPORT ===\nVLESS Reality: 64 KiB OK\n';
 
 List<EndpointNode> _sampleNodes() {
   return [
@@ -142,7 +142,7 @@ Map<String, dynamic> _prepJson() {
 }
 
 void main() {
-  const channel = MethodChannel('com.vesper.vesper/vpn');
+  const channel = MethodChannel('com.m2hwebsolution.vpndns/vpn');
 
   Map<String, dynamic>? mockClipboard;
   setUp(() {
@@ -404,7 +404,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(fake.calls, 1);
-    expect(find.textContaining('VESPER REPORT'), findsOneWidget);
+    expect(find.textContaining('M.2.H REPORT'), findsOneWidget);
     expect(find.text('Copied'), findsOneWidget);
 
     final initialClip = await Clipboard.getData('text/plain');

@@ -7,11 +7,11 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: vesper-directory
+  group: m2h-directory
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-directory:
@@ -22,13 +22,13 @@ jobs:
       SING_BOX_SHA256: "4ee312005becc6cdb9315508f42238d2908eac62cde895d2000aa278ec7feeec"
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
       - name: Cache Rust build
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: "."
 
@@ -50,7 +50,7 @@ jobs:
 
       - name: Cache DB-IP City database
         id: geoip-cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ runner.temp }}/dbip-city.mmdb
           key: dbip-city-${{ runner.os }}-${{ steps.geoip.outputs.month }}
@@ -69,7 +69,7 @@ jobs:
           test -s "$RUNNER_TEMP/dbip-city.mmdb"
 
       - name: Restore rolling uptime state
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: node_pipeline/state
           key: directory-uptime-${{ github.run_id }}
@@ -128,10 +128,10 @@ jobs:
           echo "verified=$verified" >> "$GITHUB_OUTPUT"
           echo "publish=$([ "$verified" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           {
-            echo "### Vesper directory"
+            echo "### M.2.H directory"
             echo "- Tunnel-verified nodes: **$verified**"
             echo "- Emitted nodes: **$emitted** across **$cities** cities"
-            echo "- Stealth-capable nodes: **$stealth** · insecure nodes: **$insecure**"
+            echo "- Stealth-capable nodes: **$stealth** / insecure nodes: **$insecure**"
             echo "- Manifest gzip: **$gzip_bytes bytes**"
             echo "- Signing key id: \`$key_id\`"
             echo "- Rejections: $(jq -c '.rejections' dist/health_report.json)"
@@ -145,49 +145,43 @@ jobs:
 
       - name: Upload audited artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: vesper-directory-${{ github.run_id }}
+          name: m2h-directory-${{ github.run_id }}
           path: dist/
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Deploy signed dist/ to gh-pages
+      - name: Stage signed directory with the public site
         if: >-
           steps.validate.outputs.publish == 'true' &&
           github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: ./dist
-          force_orphan: true
-          user_name: vesper-directory
-          user_email: vesper-directory@users.noreply.github.com
-          commit_message: "chore(directory): verified manifest ${{ github.run_number }}"
+        run: |
+          set -euo pipefail
+          rm -rf site
+          cp -R public site
+          cp dist/manifest.json dist/manifest.sig dist/manifest.json.gz site/
+          mkdir -p site/data
+          cp dist/manifest.json dist/manifest.sig dist/manifest.json.gz site/data/
+          cmp site/manifest.json site/data/manifest.json
+          cmp site/manifest.sig site/data/manifest.sig
+          cmp site/manifest.json.gz site/data/manifest.json.gz
+          test -s site/version.json
+          test -s site/version.sig
+          sha256sum site/manifest.json site/manifest.json.gz
 
-      - name: Publish signed manifest to the hasib mirror
+      - name: Deploy signed site to Vercel
         if: >-
           steps.validate.outputs.publish == 'true' &&
           github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
-          HASIB_TOKEN: ${{ secrets.HASIB_DEPLOY_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           set -euo pipefail
-          if [ -z "$HASIB_TOKEN" ]; then
-            echo "::warning::HASIB_DEPLOY_TOKEN is not configured; the hasibm.com mirror was not refreshed."
-            exit 0
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::error::VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID repository secrets are required to publish the signed directory to Vercel."
+            exit 1
           fi
-          git clone --depth 1 "https://x-access-token:${HASIB_TOKEN}@github.com/HM-dev3/hasib.git" "$RUNNER_TEMP/hasib"
-          mkdir -p "$RUNNER_TEMP/hasib/vesper"
-          cp dist/manifest.json dist/manifest.sig dist/manifest.json.gz "$RUNNER_TEMP/hasib/vesper/"
-          cd "$RUNNER_TEMP/hasib"
-          git config user.name "vesper-directory"
-          git config user.email "vesper-directory@users.noreply.github.com"
-          git add vesper/manifest.json vesper/manifest.sig vesper/manifest.json.gz
-          if git diff --cached --quiet; then
-            echo "hasib mirror already up to date"
-          else
-            git commit -m "chore(vesper): verified directory manifest ${{ github.run_number }}"
-            git push
-          fi
+          npx --yes vercel@latest deploy ./site --prod --yes --token="$VERCEL_TOKEN"

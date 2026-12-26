@@ -93,15 +93,15 @@ pub fn quarantine_nodes_for(node_ids: Vec<String>, seconds: u32) -> Result<u32> 
     Ok(stored as u32)
 }
 
-const VESPER_PACKAGE_ID: &str = "com.vesper.vesper";
+const M2H_PACKAGE_ID: &str = "com.m2hwebsolution.vpndns";
 
 fn is_protected_firewall_id(id: &str) -> bool {
     let trimmed = id.trim();
-    if trimmed.eq_ignore_ascii_case(VESPER_PACKAGE_ID) {
+    if trimmed.eq_ignore_ascii_case(M2H_PACKAGE_ID) {
         return true;
     }
     let lower = trimmed.replace('/', "\\").to_ascii_lowercase();
-    if lower.ends_with("\\vesper.exe") || lower == "vesper.exe" {
+    if lower.ends_with("\\m2h-vpndns.exe") || lower == "m2h-vpndns.exe" {
         return true;
     }
     if let Ok(exe) = std::env::current_exe() {
@@ -128,7 +128,7 @@ pub fn firewall_save_rule(
     allow_mobile: bool,
 ) -> Result<Vec<AppFirewallRule>> {
     if is_protected_firewall_id(&id) {
-        bail!("Vesper protects itself from being firewalled");
+        bail!("M.2.H protects itself from being firewalled");
     }
     let store = runtime::store()?;
     store.save_firewall_rule(&AppFirewallRule {

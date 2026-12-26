@@ -12,11 +12,7 @@ pub const PROBE_204_URLS: [&str; 2] = [
     "https://connectivitycheck.gstatic.com/generate_204",
 ];
 pub const PROBE_204_URL: &str = PROBE_204_URLS[0];
-pub const PROBE_CHUNK_URLS: [&str; 3] = [
-    "https://raw.githubusercontent.com/HM-dev3/Vesper/main/Cargo.lock",
-    "https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js",
-    "https://speed.cloudflare.com/__down?bytes=65536",
-];
+pub const PROBE_CHUNK_URLS: [&str; 1] = ["https://speed.cloudflare.com/__down?bytes=65536"];
 pub const PROBE_CHUNK_URL: &str = PROBE_CHUNK_URLS[0];
 pub const PROBE_MIN_BYTES: usize = 65_536;
 pub const PROBE_BUDGET: Duration = Duration::from_millis(3_500);
@@ -28,8 +24,6 @@ pub const QUARANTINE_SECS: u64 = 30 * 60;
 pub const STALL_UPLOAD_FLOOR: u64 = 4 * 1024;
 pub const SINGLE_SHOT_CONNECT_BUDGET: Duration = Duration::from_millis(1_800);
 pub const SINGLE_SHOT_TOTAL_BUDGET: Duration = Duration::from_millis(2_500);
-pub const SINGLE_SHOT_NON_CF_URL: &str =
-    "https://raw.githubusercontent.com/HM-dev3/Vesper/main/Cargo.lock";
 pub const SINGLE_SHOT_CF_URL: &str = "https://speed.cloudflare.com/__down?bytes=65536";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -266,40 +260,16 @@ pub async fn probe_single_shot(
         .connect_timeout(connect_budget)
         .pool_max_idle_per_host(0)
         .redirect(reqwest::redirect::Policy::none())
-        .user_agent(concat!("VspWatchdog/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("M2HWatchdog/", env!("CARGO_PKG_VERSION")))
         .build()?;
     let overall = async {
-        let non_cf = single_shot_one(client.clone(), SINGLE_SHOT_NON_CF_URL, "non-cloudflare");
-        let cloudflare = single_shot_one(client.clone(), SINGLE_SHOT_CF_URL, "cloudflare");
-        tokio::pin!(non_cf);
-        tokio::pin!(cloudflare);
-        let mut non_cf_done = false;
-        let mut cf_done = false;
-        let mut last_error: Option<StreamFailure> = None;
-        while !(non_cf_done && cf_done) {
-            tokio::select! {
-                result = &mut non_cf, if !non_cf_done => {
-                    non_cf_done = true;
-                    match result {
-                        Ok(hit) => return Ok(hit),
-                        Err(error) => last_error = Some(error),
-                    }
-                }
-                result = &mut cloudflare, if !cf_done => {
-                    cf_done = true;
-                    match result {
-                        Ok(hit) => return Ok(hit),
-                        Err(error) => last_error = Some(error),
-                    }
-                }
-            }
+        match single_shot_one(client, SINGLE_SHOT_CF_URL, "cloudflare").await {
+            Ok(hit) => Ok(hit),
+            Err(error) => Err(anyhow::anyhow!(
+                "single-shot probes failed: {}",
+                error.label()
+            )),
         }
-        Err(anyhow::anyhow!(
-            "single-shot probes failed: {}",
-            last_error
-                .map(|error| error.label())
-                .unwrap_or_else(|| "network error".into())
-        ))
     };
     let result = tokio::time::timeout(total_budget, overall)
         .await

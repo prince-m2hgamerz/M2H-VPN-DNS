@@ -1,10 +1,8 @@
 import 'dart:io';
 
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/app_config.dart';
 import '../../core/windows_controller.dart';
 import '../../l10n/app_locale.dart';
 import '../../l10n/v_text.dart';
@@ -19,12 +17,10 @@ class WindowsSetupPanel extends StatefulWidget {
     super.key,
     this.serviceProbe,
     this.firewallProbe,
-    this.notificationsProbe,
   });
 
   final WindowsSetupProbe? serviceProbe;
   final WindowsSetupProbe? firewallProbe;
-  final WindowsSetupProbe? notificationsProbe;
 
   @override
   State<WindowsSetupPanel> createState() => _WindowsSetupPanelState();
@@ -33,7 +29,6 @@ class WindowsSetupPanel extends StatefulWidget {
 class _WindowsSetupPanelState extends State<WindowsSetupPanel> {
   bool _serviceActive = false;
   bool _firewallReady = false;
-  bool _notificationsReady = false;
   bool _elevated = false;
   bool _launchAtStartup = false;
   bool _busyStartup = false;
@@ -52,14 +47,12 @@ class _WindowsSetupPanelState extends State<WindowsSetupPanel> {
     } catch (_) {}
     final service = await _probeService();
     final firewall = await _probeFirewall();
-    final notifications = await _probeNotifications();
     if (!mounted) {
       return;
     }
     setState(() {
       _serviceActive = service;
       _firewallReady = firewall;
-      _notificationsReady = notifications;
       _elevated = controller.elevated;
       _launchAtStartup = controller.status?.launchAtStartup ?? false;
       _probed = true;
@@ -72,7 +65,7 @@ class _WindowsSetupPanelState extends State<WindowsSetupPanel> {
       return probe();
     }
     try {
-      final result = await Process.run('sc', ['query', 'VesperCoreService']);
+      final result = await Process.run('sc', ['query', 'M2HCoreService']);
       return result.exitCode == 0 &&
           '${result.stdout}'.toUpperCase().contains('RUNNING');
     } catch (_) {
@@ -89,28 +82,6 @@ class _WindowsSetupPanelState extends State<WindowsSetupPanel> {
       final result = await Process.run('sc', ['query', 'MpsSvc']);
       return result.exitCode == 0 &&
           '${result.stdout}'.toUpperCase().contains('RUNNING');
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<bool> _probeNotifications() async {
-    final probe = widget.notificationsProbe;
-    if (probe != null) {
-      return probe();
-    }
-    try {
-      final plugin = FlutterLocalNotificationsPlugin();
-      return await plugin.initialize(
-            settings: const InitializationSettings(
-              windows: WindowsInitializationSettings(
-                appName: 'Vesper',
-                appUserModelId: kWindowsAppUserModelId,
-                guid: kWindowsToastActivatorGuid,
-              ),
-            ),
-          ) ??
-          false;
     } catch (_) {
       return false;
     }
@@ -147,7 +118,7 @@ class _WindowsSetupPanelState extends State<WindowsSetupPanel> {
   }
 
   String get _readinessLabel {
-    if (_firewallReady && _notificationsReady) {
+    if (_firewallReady) {
       return AppLocale.tr('Ready');
     }
     return AppLocale.tr('Check Windows Security');
@@ -164,7 +135,7 @@ class _WindowsSetupPanelState extends State<WindowsSetupPanel> {
         ),
         const SizedBox(height: 6),
         VText(
-          'Vesper needs these to protect you from the first connect.',
+          'M.2.H VPN & DNS needs these to protect you from the first connect.',
           style: AppTypography.ui(
             12,
             FontWeight.w400,
@@ -188,20 +159,18 @@ class _WindowsSetupPanelState extends State<WindowsSetupPanel> {
         _SetupRow(
           key: const Key('onboardingReadinessRow'),
           icon: Icons.notifications_none_rounded,
-          title: 'Windows Firewall & Notifications',
-          body:
-              'Firewall service, toast alerts and update notifications '
-              'readiness.',
+          title: 'Windows Firewall & Alerts',
+          body: 'Firewall service and system notification readiness.',
           status: _readinessLabel,
-          ready: _firewallReady && _notificationsReady,
+          ready: _firewallReady,
           busy: !_probed,
         ),
         const SizedBox(height: 10),
         _SetupRow(
           key: const Key('onboardingStartupRow'),
           icon: Icons.power_settings_new_rounded,
-          title: 'Launch Vesper at Windows Startup',
-          body: 'Optional. Starts Vesper minimized with Windows.',
+          title: 'Launch M.2.H VPN & DNS at Windows Startup',
+          body: 'Optional. Starts M.2.H minimized with Windows.',
           status: _launchAtStartup
               ? AppLocale.tr('On')
               : AppLocale.tr('Off'),

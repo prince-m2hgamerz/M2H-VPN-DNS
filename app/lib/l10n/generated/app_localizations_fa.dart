@@ -10,7 +10,7 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
-  String get appTitle => 'Vesper';
+  String get appTitle => 'M.2.H VPN & DNS';
 
   @override
   String get language => 'زبان';
@@ -37,7 +37,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get windowsSection => 'ویندوز';
 
   @override
-  String get launchAtStartup => 'اجرای Vesper هنگام شروع ویندوز';
+  String get launchAtStartup => 'اجرای M.2.H VPN & DNS هنگام شروع ویندوز';
 
   @override
   String get minimizeToTray => 'هنگام بستن به سینی سیستم کوچک شود';
@@ -73,98 +73,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get switchToVpn => 'تغییر به VPN';
 
   @override
-  String get openVesper => 'باز کردن Vesper';
+  String get openApp => 'باز کردن M.2.H VPN & DNS';
 
   @override
-  String get quitVesper => 'خروج از Vesper';
-
-  @override
-  String get updateVerifying => 'در حال تأیید Vesper…';
-
-  @override
-  String get updateVerificationTitle => 'تأیید لازم است';
-
-  @override
-  String get updateVerificationBody =>
-      'برای تأیید Vesper، به اینترنت وصل شوید.';
-
-  @override
-  String get updateRetry => 'تلاش دوباره';
-
-  @override
-  String get updateRetrying => 'در حال تلاش…';
-
-  @override
-  String get updateStillOffline =>
-      'هنوز آفلاین هستید. اتصال خود را بررسی کنید و دوباره تلاش کنید.';
-
-  @override
-  String updateAvailableTitle(String version) {
-    return 'نسخه جدید $version آماده است';
-  }
-
-  @override
-  String get updateAction => 'به‌روزرسانی';
-
-  @override
-  String get updateLockTitle => 'به‌روزرسانی ضروری است';
-
-  @override
-  String get updateLockBody =>
-      'این نسخهٔ Vesper منقضی شده است. برای ادامه، آخرین نسخه را دانلود کنید.';
-
-  @override
-  String get updateNow => 'به‌روزرسانی اکنون';
-
-  @override
-  String get updateLinkError => 'باز کردن پیوند به‌روزرسانی ممکن نشد.';
-
-  @override
-  String updateRemainingDaysHours(int days, int hours) {
-    return '$days روز و $hours ساعت';
-  }
-
-  @override
-  String updateRemainingHoursMinutes(int hours, int minutes) {
-    return '$hours ساعت و $minutes دقیقه';
-  }
-
-  @override
-  String updateRemainingMinutes(int minutes) {
-    return '$minutes دقیقه';
-  }
-
-  @override
-  String get updateRemainingLessThanMinute => 'کمتر از یک دقیقه';
-
-  @override
-  String get updateRemainingSuffix => 'باقی‌مانده';
-
-  @override
-  String get updateNotificationTitle => 'نسخه جدید Vesper آماده است';
-
-  @override
-  String updateNotificationBody(String version, String time) {
-    return 'نسخه $version آماده است. $time تا پایان اعتبار این نسخه باقی مانده است.';
-  }
-
-  @override
-  String updateNotificationBodyNoDeadline(String version) {
-    return 'نسخه $version آماده است. برای دریافت آن به‌روزرسانی کنید.';
-  }
-
-  @override
-  String get updateNotificationLockTitle => 'به‌روزرسانی Vesper ضروری است';
-
-  @override
-  String get updateNotificationLockBody =>
-      'این نسخه منقضی شده است. برای به‌روزرسانی، Vesper را باز کنید.';
-
-  @override
-  String get updateChannelName => 'به‌روزرسانی‌های Vesper';
-
-  @override
-  String get updateChannelDescription => 'بررسی نسخه‌های جدید در پس‌زمینه';
+  String get quitApp => 'خروج از M.2.H VPN & DNS';
 
   @override
   String get socials => 'شبکه‌های اجتماعی';
@@ -182,12 +94,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get socialsDockLabel => 'کانال‌های رسمی و پشتیبانی';
 
   @override
-  String updateBannerTitle(String version) {
-    return 'نسخه جدید $version';
-  }
-
-  @override
-  String get onboardingWelcomeTitle => 'به Vesper خوش آمدید';
+  String get onboardingWelcomeTitle => 'به M.2.H VPN & DNS خوش آمدید';
 
   @override
   String get onboardingWelcomeSubtitle => 'خصوصی، سریع و بی‌دردسر.';
@@ -221,11 +128,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get onboardingPrivacyBody1 =>
-      'Vesper هیچ حساب کاربری ندارد و هرگز ترافیک شما را ثبت نمی‌کند. مسیرها از سرورهای عمومی رایگان، Cloudflare WARP یا سرور شخصی BYOS شما استفاده می‌کنند.';
+      'M.2.H VPN & DNS هیچ حساب کاربری ندارد و هرگز ترافیک شما را ثبت نمی‌کند. مسیرها از سرورهای عمومی رایگان، Cloudflare WARP یا سرور شخصی BYOS شما استفاده می‌کنند.';
 
   @override
   String get onboardingPrivacyBody2 =>
-      'فیلتر DNS کاملاً روی دستگاه شما اجرا می‌شود و برنامه نسخهٔ خود را به‌صورت آنلاین و با بررسی امضاشدهٔ به‌روزرسانی تأیید می‌کند.';
+      '????? DNS ?????? ??? ?????? ??? ???? ?????? ? ????? ??????? ????? ?????? ??????? ???? ?? ?? ??????? ??????? ????? ??????.';
 
   @override
   String get onboardingAgreement => 'موافقم و ادامه می‌دهم';
@@ -235,21 +142,21 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get onboardingPermissionsSubtitle =>
-      'Vesper برای محافظت از همان اولین لمس به این دسترسی‌ها نیاز دارد.';
+      'M.2.H VPN & DNS برای محافظت از همان اولین لمس به این دسترسی‌ها نیاز دارد.';
 
   @override
   String get onboardingVpnTitle => 'حفاظت VPN';
 
   @override
   String get onboardingVpnBody =>
-      'لازم است تا اندروید اجازهٔ ایجاد تونل رمزگذاری‌شده را به Vesper بدهد.';
+      'لازم است تا اندروید اجازهٔ ایجاد تونل رمزگذاری‌شده را به M.2.H VPN & DNS بدهد.';
 
   @override
   String get onboardingNotificationsTitle => 'اعلان‌ها';
 
   @override
   String get onboardingNotificationsBody =>
-      'وضعیت سپر فعال، قطع سریع و هشدارهای به‌روزرسانی. اندروید ۱۳ و جدیدتر.';
+      '????? ??? ???? ? ????????? ??? ????. ??????? ?? ? ??????.';
 
   @override
   String get onboardingBatteryTitle => 'پایداری در پس‌زمینه';
@@ -429,7 +336,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   AppLocalizationsFaAf() : super('fa_AF');
 
   @override
-  String get appTitle => 'Vesper';
+  String get appTitle => 'M.2.H VPN & DNS';
 
   @override
   String get language => 'زبان';
@@ -456,7 +363,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get windowsSection => 'ویندوز';
 
   @override
-  String get launchAtStartup => 'اجرای Vesper هنگام شروع ویندوز';
+  String get launchAtStartup => 'اجرای M.2.H VPN & DNS هنگام شروع ویندوز';
 
   @override
   String get minimizeToTray => 'هنگام بستن به سینی سیستم کوچک شود';
@@ -492,98 +399,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get switchToVpn => 'تغییر به VPN';
 
   @override
-  String get openVesper => 'باز کردن Vesper';
+  String get openApp => 'باز کردن M.2.H VPN & DNS';
 
   @override
-  String get quitVesper => 'خروج از Vesper';
-
-  @override
-  String get updateVerifying => 'در حال تأیید Vesper…';
-
-  @override
-  String get updateVerificationTitle => 'تأیید لازم است';
-
-  @override
-  String get updateVerificationBody =>
-      'برای تأیید Vesper، به اینترنت وصل شوید.';
-
-  @override
-  String get updateRetry => 'تلاش دوباره';
-
-  @override
-  String get updateRetrying => 'در حال تلاش…';
-
-  @override
-  String get updateStillOffline =>
-      'هنوز آفلاین هستید. اتصال خود را بررسی کنید و دوباره تلاش کنید.';
-
-  @override
-  String updateAvailableTitle(String version) {
-    return 'نسخه جدید $version آماده است';
-  }
-
-  @override
-  String get updateAction => 'به‌روزرسانی';
-
-  @override
-  String get updateLockTitle => 'به‌روزرسانی ضروری است';
-
-  @override
-  String get updateLockBody =>
-      'این نسخهٔ Vesper منقضی شده است. برای ادامه، آخرین نسخه را دانلود کنید.';
-
-  @override
-  String get updateNow => 'به‌روزرسانی اکنون';
-
-  @override
-  String get updateLinkError => 'باز کردن پیوند به‌روزرسانی ممکن نشد.';
-
-  @override
-  String updateRemainingDaysHours(int days, int hours) {
-    return '$days روز و $hours ساعت';
-  }
-
-  @override
-  String updateRemainingHoursMinutes(int hours, int minutes) {
-    return '$hours ساعت و $minutes دقیقه';
-  }
-
-  @override
-  String updateRemainingMinutes(int minutes) {
-    return '$minutes دقیقه';
-  }
-
-  @override
-  String get updateRemainingLessThanMinute => 'کمتر از یک دقیقه';
-
-  @override
-  String get updateRemainingSuffix => 'باقی‌مانده';
-
-  @override
-  String get updateNotificationTitle => 'نسخه جدید Vesper آماده است';
-
-  @override
-  String updateNotificationBody(String version, String time) {
-    return 'نسخه $version آماده است. $time تا پایان اعتبار این نسخه باقی مانده است.';
-  }
-
-  @override
-  String updateNotificationBodyNoDeadline(String version) {
-    return 'نسخه $version آماده است. برای دریافت آن به‌روزرسانی کنید.';
-  }
-
-  @override
-  String get updateNotificationLockTitle => 'به‌روزرسانی Vesper ضروری است';
-
-  @override
-  String get updateNotificationLockBody =>
-      'این نسخه منقضی شده است. برای به‌روزرسانی، Vesper را باز کنید.';
-
-  @override
-  String get updateChannelName => 'به‌روزرسانی‌های Vesper';
-
-  @override
-  String get updateChannelDescription => 'بررسی نسخه‌های جدید در پس‌زمینه';
+  String get quitApp => 'خروج از M.2.H VPN & DNS';
 
   @override
   String get socials => 'شبکه‌های اجتماعی';
@@ -601,12 +420,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get socialsDockLabel => 'کانال‌های رسمی و پشتیبانی';
 
   @override
-  String updateBannerTitle(String version) {
-    return 'نسخه جدید $version';
-  }
-
-  @override
-  String get onboardingWelcomeTitle => 'به Vesper خوش آمدید';
+  String get onboardingWelcomeTitle => 'به M.2.H VPN & DNS خوش آمدید';
 
   @override
   String get onboardingWelcomeSubtitle => 'خصوصی، سریع و بی‌دردسر.';
@@ -640,7 +454,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get onboardingPrivacyBody1 =>
-      'Vesper هیچ حساب کاربری ندارد و هرگز ترافیک شما را ثبت نمی‌کند. مسیرها از سرورهای عمومی رایگان، Cloudflare WARP یا سرور شخصی BYOS شما استفاده می‌کنند.';
+      'M.2.H VPN & DNS هیچ حساب کاربری ندارد و هرگز ترافیک شما را ثبت نمی‌کند. مسیرها از سرورهای عمومی رایگان، Cloudflare WARP یا سرور شخصی BYOS شما استفاده می‌کنند.';
 
   @override
   String get onboardingPrivacyBody2 =>
@@ -654,14 +468,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get onboardingPermissionsSubtitle =>
-      'Vesper برای محافظت از همان اولین لمس به این دسترسی‌ها نیاز دارد.';
+      'M.2.H VPN & DNS برای محافظت از همان اولین لمس به این دسترسی‌ها نیاز دارد.';
 
   @override
   String get onboardingVpnTitle => 'حفاظت VPN';
 
   @override
   String get onboardingVpnBody =>
-      'لازم است تا اندروید اجازهٔ ایجاد تونل رمزگذاری‌شده را به Vesper بدهد.';
+      'لازم است تا اندروید اجازهٔ ایجاد تونل رمزگذاری‌شده را به M.2.H VPN & DNS بدهد.';
 
   @override
   String get onboardingNotificationsTitle => 'اعلان‌ها';

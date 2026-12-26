@@ -1,68 +1,89 @@
 <p align="center">
-  <img src="./logo.png" alt="Vesper Logo" width="160" />
+  <img src="./logo.png" alt="M.2.H VPN &amp; DNS logo" width="160" />
 </p>
 
-<h1 align="center">Vesper — Privacy-First VPN &amp; Encrypted DNS</h1>
+<h1 align="center">M.2.H VPN &amp; DNS</h1>
 
 <p align="center">
-  <strong>Zero-cost, cryptographically verified VPN tunneling and standalone Rust DNS Shield for Android &amp; Windows.</strong>
+  <strong>Private DNS. Protected traffic. Yours.</strong><br/>
+  Cryptographically verified VPN tunneling and a standalone Rust DNS Shield for Android &amp; Windows.
 </p>
 
 ---
 
-<p align="center">
-  <a href="https://buymeacoffee.com/Lite.Wallpaper">
-    <img src=".github/support-banner.svg" alt="Buy me a coffee - support this project" width="900" />
-  </a>
-  <br />
-  
-</p>
+## What is M.2.H VPN &amp; DNS?
 
----
+**M.2.H VPN &amp; DNS** combines verified VPN locations with a local encrypted DNS shield. The client verifies an Ed25519-signed server directory before use and pairs it with **Cloudflare WARP**, **Double-Hop** routing, **Bring-Your-Own-Server (BYOS)** support and a pure-Rust **DNS Shield**.
 
-## What is Vesper?
+Official website and signed metadata: **<https://m2hvpn.m2hwebsolution.in>**  
+Source and releases: **<https://github.com/prince-m2hgamerz/M2H-VPN-DNS>**
 
-**Vesper** eliminates paid server infrastructure and opaque proxy lists. It pairs an automated, Ed25519-signed node verification pipeline with **Cloudflare WARP**, **Double-Hop** routing, **Bring-Your-Own-Server (BYOS)** support, and a standalone pure-Rust **DNS Shield**—all wrapped in a monochrome Obsidian & Studio White Liquid-Glass interface.
+This edition is a security-hardened rebrand:
 
----
+- No analytics, crash reporters, trackers or advertising SDKs.
+- Self-hosted signed directory and release feed on `https://m2hvpn.m2hwebsolution.in`, with a bundled verified directory fallback. There is no Flutter background auto-updater.
+- Social links are limited to the official M.2.H channels below.
 
 ## Key Capabilities
 
-- **Verified, Zero-MITM Node Directory**
-  - Automated pipeline ingests public feeds, runs real `sing-box` verification with a 2 MiB single-stream throughput gate, rolling uptime history, exit-IP checks, two-node per-city diversity, GeoIP bucketing and **Ed25519** signatures. Stale mirrors can never downgrade a newer signed directory.
-- **Adaptive Hyper-Race Tunneling (`sing-box` / `libbox`)**
-  - **Zero-config race:** one sing-box instance races Cloudflare WARP, Hysteria2/TUIC, non-raw VLESS Reality and record-fragmented TLS over pinned loopback probes, with a 200 ms tie-break and per-network sticky winner memory — connects in about a second.
-  - **Manual locations:** up to 4 protocol-diverse nodes per country, ordered by learned class, plus single-shot 64 KiB readiness and local DNS pre-resolution.
-  - **Cloudflare WARP:** Automatic X25519 WireGuard + ECDSA P-256 enrollment with endpoint failover.
-  - **Double-Hop:** Chain WARP as a detour with any exit node for extra privacy.
-  - **BYOS Private Vault:** Import `VLESS/Reality`, `Hysteria2`, `TUIC`, `Shadowsocks`, `Trojan`, `WireGuard`, and `MASQUE` via URI, clipboard, or QR code—stored in an encrypted SQLite vault.
-- **3-Second Auto-Heal** — in-tunnel stall detection and parallel hot-swap to a diverse node without restarting the TUN.
-- **Diagnostics & Control** — one-tap protocol diagnostics (VLESS Reality gRPC/WS, Vision + Fragment, Hysteria2, Trojan/VLESS TLS+WS, WARP), Gaming mode with low-latency Wi-Fi lock, and a 2-toggle per-app Wi-Fi / Mobile Data firewall.
-- **Signed Update Gate** — Ed25519-signed 7-day update manifest, in-app update banner and local notification on Android and Windows.
-- **Standalone Rust DNS Shield (`dns_core`)**
-  - Encrypted **DoQ (RFC 9250)**, **DoH**, and **DoT** with 16-shard SWR LRU caching, HaGeZi blocklist filtering, custom Allow/Block overrides, **Gaming Mode**, and a 500-event live query feed.
+- **Verified, Zero-MITM Node Directory** — Ed25519-signed directory served from the self-hosted official origin, verified against the public key embedded in the Rust core; stale mirror data can never silently downgrade a newer signed directory.
+- **Adaptive Hyper-Race Tunneling (`sing-box` / `libbox`)** — Cloudflare WARP, Hysteria2/TUIC, VLESS Reality and record-fragmented TLS racing over pinned loopback probes, plus manual locations, Double-Hop and a BYOS encrypted vault.
+- **Auto-Heal** — in-tunnel stall detection and parallel hot-swap without restarting the TUN interface.
+- **Diagnostics & Control** — privacy-safe connection diagnostics (including signed release-feed verification), Gaming mode and a per-app Wi-Fi / Mobile Data firewall.
+- **Standalone Rust DNS Shield (`dns_core`)** — encrypted **DoQ (RFC 9250)**, **DoH** and **DoT** with LRU caching, HaGeZi blocklist filtering, custom Allow/Block overrides, Gaming mode and a live query feed.
 - **Platform-Native Security**
-  - **Android:** Dedicated `:vpn` `VpnService`, Android Keystore AES-256-GCM sealing, per-app split tunneling, Always-On support, and Quick Settings tile.
-  - **Windows:** Windows Filtering Platform (WFP) kill switch, crash-safe proxy recovery journal, UAC elevation handoff, and system tray integration.
+  - **Android:** dedicated `:vpn` `VpnService`, Android Keystore AES-256-GCM sealing, per-app split tunneling, Always-On support and Quick Settings tile.
+  - **Windows:** Windows Filtering Platform kill switch, crash-safe proxy recovery journal, UAC elevation handoff and system tray integration.
 
----
+## Self-hosted metadata and website
+
+The static website and signed metadata live in [`public/`](public/) and are deployed to **Vercel** at `https://m2hvpn.m2hwebsolution.in`:
+
+| Asset | Primary URL | Same-origin mirrors |
+| --- | --- | --- |
+| Signed server directory | `/manifest.json` + `/manifest.sig` | `/manifest.json.gz`, `/data/manifest.json`, `/data/manifest.json.gz` (each with sibling `.sig`) |
+| Signed release feed | `/version.json` + `/version.sig` | `/m2h/version.json`, `/data/version.json`, `/updates/version.json` (each with sibling `.sig`) |
+| Website pages | `/`, `/features`, `/directory`, `/security`, `/releases`, `/privacy`, `/terms`, `/support` | — |
+
+The manifest public key is embedded in `rust_core/src/manifest.rs`; the version public key is embedded in `rust_core/src/integrity_registry.rs`. Private signing seeds live only in the gitignored `dist/keys/` directory and are never committed.
+
+The Android app refreshes its verified directory from `https://m2hvpn.m2hwebsolution.in/manifest.json` when the cached copy is missing, expired or older than 15 minutes, falling back to the verified cache and then the bundled signed seed. The release feed is verified during connection diagnostics and by the Windows QA gate tool; it is not polled by a background updater.
 
 ## Architecture
 
-- **UI:** Flutter (Monochrome Liquid-Glass, English)
+- **UI:** Flutter
 - **Core & DNS Engine:** Rust (`vpn_core`, `dns_core`, `flutter_rust_bridge`, `quinn`, `rustls`, `ed25519-dalek`, `rusqlite`)
 - **Tunnel Runtime:** `sing-box` / `libbox`
+- **Website & signed metadata hosting:** Vercel static deployment from `public/`
+
+## Build, Privacy and Security
+
+- Security audit, privacy policy and Play Store compliance notes: [`docs/security_audit_report.md`](docs/security_audit_report.md), [`docs/privacy_policy.md`](docs/privacy_policy.md), [`docs/play_store_compliance.md`](docs/play_store_compliance.md)
+- Technical architecture: [`docs/architecture.md`](docs/architecture.md)
+- Android engine notes: [`docs/android_engine.md`](docs/android_engine.md)
+- Release publishing: [`docs/release_publishing.md`](docs/release_publishing.md)
+- Public privacy policy: <https://m2hvpn.m2hwebsolution.in/privacy>
+
+Build the signed Android release App Bundle:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File app/tool/build_android_release.ps1
+```
+
+Release builds require `app/android/key.properties` (see `app/tool/create_release_keystore.ps1`) and inject the release certificate pin into the Rust core automatically.
 
 ---
 
-## Support the Project
+## Official Channels
 
-This project is free and open source, built and maintained independently. If it saves you time or you simply enjoy it, you can support its development with a coffee. Every contribution, big or small, directly funds new features, testing and maintenance.
+- Website: <https://m2hvpn.m2hwebsolution.in>
+- GitHub: [@prince-m2hgamerz](https://github.com/prince-m2hgamerz)
+- Instagram: <https://instagram.com/m2hgamerz>
+- Telegram: <https://t.me/m2hgamerz>
+- Email: <help@m2hwebsolution.in>
 
-<p align="center">
-  <a href="https://buymeacoffee.com/Lite.Wallpaper">
-    <img src=".github/support-banner.svg" alt="Buy me a coffee - support this project" width="900" />
-  </a>
-</p>
+---
 
-**Thank you very much to everyone who supports this work, shares it, reports issues or leaves a star. You make it possible.**
+## License
+
+MIT — see [`LICENSE`](LICENSE).

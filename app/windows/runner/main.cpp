@@ -14,11 +14,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   HANDLE instance_mutex = nullptr;
   if (!elevated_instance) {
     instance_mutex =
-        ::CreateMutexW(nullptr, TRUE, L"Local\\Vesper.SingleInstance");
+        ::CreateMutexW(nullptr, TRUE, L"Local\\M2H.VPNDNS.SingleInstance");
     if (instance_mutex != nullptr &&
         ::GetLastError() == ERROR_ALREADY_EXISTS) {
       HWND existing =
-          ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"Vesper");
+          ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"M.2.H VPN & DNS");
       if (existing != nullptr) {
         ::ShowWindow(existing, ::IsIconic(existing) ? SW_RESTORE : SW_SHOW);
         ::SetForegroundWindow(existing);
@@ -32,7 +32,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   }
 
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
-  ::SetCurrentProcessExplicitAppUserModelID(L"HMdev.Vesper.VPN");
+  ::SetCurrentProcessExplicitAppUserModelID(L"M2H.VPNDNS");
 
   flutter::DartProject project(L"data");
 
@@ -44,7 +44,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1020, 700);
-  if (!window.Create(L"Vesper", origin, size)) {
+  if (!window.Create(L"M.2.H VPN & DNS", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

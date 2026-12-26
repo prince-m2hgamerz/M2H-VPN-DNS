@@ -1,14 +1,14 @@
-#ifndef VESPER_ATL_COMPAT_H_
-#define VESPER_ATL_COMPAT_H_
+#ifndef M2H_ATL_COMPAT_H_
+#define M2H_ATL_COMPAT_H_
 
 #include <windows.h>
 
 #include <string>
 #include <utility>
 
-class VesperAnsiToWide {
+class M2HAnsiToWide {
  public:
-  explicit VesperAnsiToWide(const char* text, UINT codepage = CP_ACP) {
+  explicit M2HAnsiToWide(const char* text, UINT codepage = CP_ACP) {
     if (text == nullptr) {
       return;
     }
@@ -31,9 +31,9 @@ class VesperAnsiToWide {
   std::wstring value_;
 };
 
-class VesperWideToAnsi {
+class M2HWideToAnsi {
  public:
-  explicit VesperWideToAnsi(const wchar_t* text, UINT codepage = CP_ACP) {
+  explicit M2HWideToAnsi(const wchar_t* text, UINT codepage = CP_ACP) {
     if (text == nullptr) {
       return;
     }
@@ -58,7 +58,7 @@ class VesperWideToAnsi {
   std::string value_;
 };
 
-#define CA2W VesperAnsiToWide
-#define CW2A VesperWideToAnsi
+#define CA2W M2HAnsiToWide
+#define CW2A M2HWideToAnsi
 
 #endif

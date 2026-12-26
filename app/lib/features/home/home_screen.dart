@@ -22,7 +22,6 @@ import '../../widgets/gaming_optical_field.dart';
 import '../../widgets/glass_button.dart';
 import '../../widgets/monochrome_light_field.dart';
 import '../../widgets/power_orb.dart';
-import '../../widgets/support_button.dart';
 import '../connect/dns_query_feed_screen.dart';
 import '../connect/dns_racer_sheet.dart';
 import '../firewall/app_firewall_screen.dart';
@@ -424,7 +423,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     Row(
                       children: [
                         Image.asset(
-                          'assets/branding/vesper_shield.png',
+                          'assets/branding/m2h_shield.png',
                           width: 22,
                           height: 28,
                           fit: BoxFit.contain,
@@ -432,7 +431,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         const SizedBox(width: 9),
                         VText(
-                          'VESPER',
+                          'M.2.H',
                           style: AppTypography.ui(
                             15,
                             FontWeight.w600,
@@ -449,8 +448,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const SupportButton(),
-                                  const SizedBox(width: 8),
                                   if (widget.showSocialsButton) ...[
                                     const ConnectHubButton(),
                                     const SizedBox(width: 8),

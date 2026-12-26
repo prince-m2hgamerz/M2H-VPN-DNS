@@ -288,7 +288,7 @@ fn gate_mac_key() -> [u8; 32] {
     let mut hasher = Sha256::new();
     hasher.update(registry::version_public_key_hex().as_bytes());
     hasher.update(registry::compiled_socials_seal().as_bytes());
-    hasher.update(b"vesper-gate-hmac-v1");
+    hasher.update(b"m2h-gate-hmac-v1");
     hasher.finalize().into()
 }
 
@@ -921,9 +921,9 @@ mod tests {
             "latest_version": "1.1.0",
             "latest_build": 2,
             "release_utc": release_utc,
-            "release_page_url": "https://github.com/HM-dev3/Vesper/releases/latest",
-            "android_download_url": "https://github.com/HM-dev3/Vesper/releases/download/v1.1.0/vesper.apk",
-            "windows_download_url": "https://github.com/HM-dev3/Vesper/releases/download/v1.1.0/Vesper-Setup.exe",
+            "release_page_url": "https://example.com/releases/latest",
+            "android_download_url": "https://example.com/releases/download/v1.1.0/app.apk",
+            "windows_download_url": "https://example.com/releases/download/v1.1.0/Setup.exe",
             "notes_en": "notes",
             "notes_fa_af": "یادداشت"
         });
@@ -952,7 +952,7 @@ mod tests {
             latest_build: 2,
             release_utc_ms: trusted,
             deadline_utc_ms: deadline,
-            release_page_url: "https://github.com/HM-dev3/Vesper/releases/latest".into(),
+            release_page_url: "https://example.com/releases/latest".into(),
             android_download_url: String::new(),
             windows_download_url: String::new(),
             notes_en: String::new(),

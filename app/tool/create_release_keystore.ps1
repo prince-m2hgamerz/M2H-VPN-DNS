@@ -1,12 +1,12 @@
 param(
-    [string]$Alias = "vesper-release",
+    [string]$Alias = "m2h-release",
     [string]$StorePassword,
     [string]$KeyPassword
 )
 
 $ErrorActionPreference = "Stop"
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..\android")).Path
-$KeyStore = Join-Path $Root "vesper-release.jks"
+$KeyStore = Join-Path $Root "m2h-release.jks"
 $Properties = Join-Path $Root "key.properties"
 
 function New-Password {
@@ -38,10 +38,10 @@ if (Test-Path $KeyStore) {
     -validity 10000 `
     -storepass $StorePassword `
     -keypass $KeyPassword `
-    -dname "CN=Vesper Android, OU=Vesper, O=Vesper, L=Private, ST=Private, C=US" | Out-Null
+    -dname "CN=M.2.H VPN and DNS, OU=M.2.H, O=M.2.H Web Solution, L=Private, ST=Private, C=IN" | Out-Null
 
 $Lines = @(
-    "storeFile=vesper-release.jks",
+    "storeFile=m2h-release.jks",
     "storePassword=$StorePassword",
     "keyAlias=$Alias",
     "keyPassword=$KeyPassword"

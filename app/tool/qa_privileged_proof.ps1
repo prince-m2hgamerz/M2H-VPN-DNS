@@ -3,7 +3,7 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
-$Host.UI.RawUI.WindowTitle = 'Vesper privileged QA proof'
+$Host.UI.RawUI.WindowTitle = 'M.2.H privileged QA proof'
 
 function Assert-Admin {
   $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -24,7 +24,7 @@ $signature = Join-Path $RepoRoot 'app/assets/directory/manifest.sig'
 $logDir = Join-Path $RepoRoot 'dist/releases/1.0.0/windows'
 $log = Join-Path $logDir 'qa_privileged_proof.log'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
-$dataDir = Join-Path $env:TEMP 'vesper-qa-elevated'
+$dataDir = Join-Path $env:TEMP 'm2h-qa-elevated'
 Remove-Item $dataDir -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
 
@@ -54,14 +54,16 @@ function Exit-Ip([string]$label, [string]$proxy) {
   if ($proxy) {
     $curlArgs += @('--proxy', $proxy)
   }
-  $curlArgs += 'https://api.ipify.org'
-  $ip = (& curl.exe @curlArgs) | Out-String
-  Tee-Log ("EXITIP {0} {1}" -f $label, $ip.Trim())
+  $curlArgs += 'https://1.1.1.1/cdn-cgi/trace'
+  $trace = (& curl.exe @curlArgs) | Out-String
+  $ip = ($trace -split "`n" | Where-Object { $_ -match '^ip=' } | Select-Object -First 1) -replace '^ip=', ''
+  $loc = ($trace -split "`n" | Where-Object { $_ -match '^loc=' } | Select-Object -First 1) -replace '^loc=', ''
+  Tee-Log ("EXITIP {0} {1} {2}" -f $label, $ip.Trim(), $loc.Trim())
 }
 
 function Run-Hold([string]$label, [string]$mode, [string]$pick, [string]$extra, [string]$country) {
   Tee-Log "===== $label ====="
-  $runLog = Join-Path $env:TEMP ("vesper-qa-" + [guid]::NewGuid() + '.log')
+  $runLog = Join-Path $env:TEMP ("m2h-qa-" + [guid]::NewGuid() + '.log')
   $qaArgs = @('tunnel', $dataDir, 'tun', 'hold', $manifest, $signature, $pick, $mode)
   if ($extra) { $qaArgs += $extra }
   $process = Start-Process -FilePath $qa -ArgumentList $qaArgs -RedirectStandardOutput $runLog -PassThru -WindowStyle Hidden
@@ -87,8 +89,9 @@ function Run-Hold([string]$label, [string]$mode, [string]$pick, [string]$extra, 
   Exit-Ip "$label direct" $null
   Exit-Ip "$label proxied" $proxy
   if ($country) {
-    $geo = (& curl.exe -s --max-time 20 --proxy $proxy "https://ipinfo.io/$((& curl.exe -s --max-time 20 --proxy $proxy https://api.ipify.org))/json") | Out-String
-    Tee-Log ("GEO $label {0}" -f ($geo -replace "`n", ' ').Trim())
+    $trace = (& curl.exe -s --max-time 20 --proxy $proxy 'https://1.1.1.1/cdn-cgi/trace') | Out-String
+    $loc = ($trace -split "`n" | Where-Object { $_ -match '^loc=' } | Select-Object -First 1) -replace '^loc=', ''
+    Tee-Log ("GEO $label {0}" -f $loc.Trim())
   }
   if (-not $process.HasExited) {
     Stop-Process -Id $process.Id -Force
@@ -97,7 +100,7 @@ function Run-Hold([string]$label, [string]$mode, [string]$pick, [string]$extra, 
   Tee-Log "$label stopped"
 }
 
-Tee-Log "Vesper privileged proof $(Get-Date -Format o)"
+Tee-Log "M.2.H privileged proof $(Get-Date -Format o)"
 Tee-Log "-----------------------------------------------"
 Tee-Log '=== Platform status ==='
 (& $qa platform $dataDir) 2>&1 | Tee-Object -Variable platformOut | Out-Null
@@ -122,7 +125,7 @@ Tee-Log '=== Split tunneling: curl.exe excluded -> direct ISP IP ==='
 Run-Hold 'TUN split tunneling' 'global' '' 'split' $false
 
 Tee-Log '=== WLAN low-latency opcode proof (media_streaming / background_scan) ==='
-$wlanLog = Join-Path $env:TEMP 'vesper-wlan-proof.log'
+$wlanLog = Join-Path $env:TEMP 'm2h-wlan-proof.log'
 $wlan = Start-Process -FilePath $qa -ArgumentList @('wlan', 'hold', '30') -RedirectStandardOutput $wlanLog -PassThru -WindowStyle Hidden
 Start-Sleep -Seconds 4
 Tee-Log '--- 30-packet ping while opcodes are engaged ---'
@@ -138,8 +141,8 @@ Tee-Log '--- ipconfig adapter DNS ---'
 (ipconfig /all) 2>&1 | Select-String -Pattern 'DNS Servers|127\.0\.0\.1|127\.0\.0\.2|::1' | ForEach-Object { Tee-Log $_.Line }
 
 Tee-Log '--- Windows resolver canary / block / gaming proofs ---'
-$canary = Measure-Command { Resolve-DnsName vesper-healthcheck.invalid -ErrorAction SilentlyContinue } | Select-Object -ExpandProperty TotalMilliseconds
-Tee-Log ("Resolve-DnsName vesper-healthcheck.invalid {0} ms" -f [math]::Round($canary, 2))
+$canary = Measure-Command { Resolve-DnsName m2h-healthcheck.invalid -ErrorAction SilentlyContinue } | Select-Object -ExpandProperty TotalMilliseconds
+Tee-Log ("Resolve-DnsName m2h-healthcheck.invalid {0} ms" -f [math]::Round($canary, 2))
 $blockedMs = (Measure-Command {
   $answer = Resolve-DnsName ad.doubleclick.net -ErrorAction SilentlyContinue
 }).TotalMilliseconds

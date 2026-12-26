@@ -107,7 +107,7 @@ pub async fn prepare(options: TunnelConnectOptions) -> Result<AndroidTunnelBundl
     let fingerprint = {
         let trimmed = options.network_fingerprint.trim().to_string();
         if trimmed.is_empty() {
-            std::env::var("VESPER_NETWORK_FINGERPRINT").unwrap_or_default()
+            std::env::var("M2H_NETWORK_FINGERPRINT").unwrap_or_default()
         } else {
             trimmed
         }
@@ -378,7 +378,7 @@ fn push_plan(
         Some(value) => format!("{} · {}", value.display_name, protocol),
         None => match warp {
             Some((_, endpoint)) => format!("WARP · {}:{}", endpoint.host, endpoint.port),
-            None => "Vesper tunnel".into(),
+            None => "M.2.H tunnel".into(),
         },
     });
     plans.push(PlanWire {

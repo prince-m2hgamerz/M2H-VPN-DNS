@@ -10,34 +10,31 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:vesper/core/app_lifecycle.dart';
-import 'package:vesper/core/directory_controller.dart';
-import 'package:vesper/core/dns_shield_controller.dart';
-import 'package:vesper/core/fastest_controller.dart';
-import 'package:vesper/core/firewall_controller.dart';
-import 'package:vesper/core/preferences_controller.dart';
-import 'package:vesper/core/private_vault_controller.dart';
-import 'package:vesper/core/theme_controller.dart';
-import 'package:vesper/core/tunnel_controller.dart';
-import 'package:vesper/core/windows_controller.dart';
-import 'package:vesper/core/update/update_client.dart';
-import 'package:vesper/core/update/update_gate_controller.dart';
-import 'package:vesper/core/update/update_store.dart';
-import 'package:vesper/features/shell/app_shell.dart';
-import 'package:vesper/features/config/customize_screen.dart';
-import 'package:vesper/features/config/settings_screen.dart';
-import 'package:vesper/features/connect/dns_query_feed_screen.dart';
-import 'package:vesper/features/home/home_screen.dart';
-import 'package:vesper/features/locations/private_vault_view.dart';
-import 'package:vesper/features/locations/location_search.dart';
-import 'package:vesper/features/locations/locations_screen.dart';
-import 'package:vesper/l10n/app_locale.dart';
-import 'package:vesper/src/rust/manifest.dart';
-import 'package:vesper/src/rust/models.dart';
-import 'package:vesper/src/rust/warp.dart';
-import 'package:vesper/theme/app_colors.dart';
-import 'package:vesper/theme/app_theme.dart';
-import 'package:vesper/widgets/country_flag_badge.dart';
+import 'package:m2h_vpn_dns/core/app_lifecycle.dart';
+import 'package:m2h_vpn_dns/core/directory_controller.dart';
+import 'package:m2h_vpn_dns/core/dns_shield_controller.dart';
+import 'package:m2h_vpn_dns/core/fastest_controller.dart';
+import 'package:m2h_vpn_dns/core/firewall_controller.dart';
+import 'package:m2h_vpn_dns/core/preferences_controller.dart';
+import 'package:m2h_vpn_dns/core/private_vault_controller.dart';
+import 'package:m2h_vpn_dns/core/theme_controller.dart';
+import 'package:m2h_vpn_dns/core/tunnel_controller.dart';
+import 'package:m2h_vpn_dns/core/windows_controller.dart';
+import 'package:m2h_vpn_dns/features/shell/app_shell.dart';
+import 'package:m2h_vpn_dns/features/config/customize_screen.dart';
+import 'package:m2h_vpn_dns/features/config/settings_screen.dart';
+import 'package:m2h_vpn_dns/features/connect/dns_query_feed_screen.dart';
+import 'package:m2h_vpn_dns/features/home/home_screen.dart';
+import 'package:m2h_vpn_dns/features/locations/private_vault_view.dart';
+import 'package:m2h_vpn_dns/features/locations/location_search.dart';
+import 'package:m2h_vpn_dns/features/locations/locations_screen.dart';
+import 'package:m2h_vpn_dns/l10n/app_locale.dart';
+import 'package:m2h_vpn_dns/src/rust/manifest.dart';
+import 'package:m2h_vpn_dns/src/rust/models.dart';
+import 'package:m2h_vpn_dns/src/rust/warp.dart';
+import 'package:m2h_vpn_dns/theme/app_colors.dart';
+import 'package:m2h_vpn_dns/theme/app_theme.dart';
+import 'package:m2h_vpn_dns/widgets/country_flag_badge.dart';
 
 class FakeTunnel extends TunnelController {
   @override
@@ -217,10 +214,9 @@ void main() {
             light: light,
           );
           expect(tester.takeException(), isNull);
-          expect(find.text('VESPER'), findsOneWidget);
+          expect(find.text('M.2.H'), findsOneWidget);
           expect(find.text('Off'), findsWidgets);
           expect(find.text('IDLE'), findsNothing);
-          expect(find.byKey(const Key('supportButton')), findsOneWidget);
           expect(find.byKey(const Key('connectHubButton')), findsOneWidget);
         },
       );
@@ -691,9 +687,10 @@ void main() {
   });
 
   const englishAllowlist = <String>{
-    'vesper',
+    'm2h',
     'vpn',
     'dns',
+    'dns.',
     'warp',
     'ip',
     'mtu',
@@ -782,11 +779,9 @@ void main() {
         dari: true,
       );
       expect(tester.takeException(), isNull);
-      expect(find.text('VESPER'), findsOneWidget);
+      expect(find.text('M.2.H'), findsOneWidget);
       expect(find.text('خاموش'), findsWidgets);
       expect(find.text('Off'), findsNothing);
-      expect(find.byKey(const Key('supportButton')), findsOneWidget);
-      expect(find.text('حمایت'), findsOneWidget);
       expect(find.byKey(const Key('connectHubButton')), findsOneWidget);
       expectNoEnglishLeaks(tester);
     });
@@ -1009,12 +1004,6 @@ void main() {
       tunnel: tunnel,
       dns: dns,
     );
-    final gate = UpdateGateController(
-      store: SecureUpdateStore(),
-      client: IoUpdateHttpClient(),
-      enabled: false,
-    );
-    addTearDown(gate.dispose);
     await tester.pumpWidget(
       MultiProvider(
         providers: [
@@ -1036,7 +1025,6 @@ void main() {
           ChangeNotifierProvider<FirewallController>.value(
             value: FirewallController(),
           ),
-          ChangeNotifierProvider<UpdateGateController>.value(value: gate),
         ],
         child: MaterialApp(
           theme: buildAppTheme(),

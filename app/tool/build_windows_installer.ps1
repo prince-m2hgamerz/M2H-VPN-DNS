@@ -8,8 +8,8 @@ $RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $ReleaseDir = Join-Path $RepoRoot 'app/build/windows/x64/runner/Release'
 $SymbolsDir = Join-Path $RepoRoot "dist/symbols/$Version/windows"
 $DistDir = Join-Path $RepoRoot "dist/releases/v$Version/windows"
-$IssPath = Join-Path $RepoRoot 'installer/windows/vesper.iss'
-$PortableZip = Join-Path $DistDir "Vesper-$Version-windows-x64-portable.zip"
+$IssPath = Join-Path $RepoRoot 'installer/windows/m2h.iss'
+$PortableZip = Join-Path $DistDir "M2H-VPN-DNS-$Version-windows-x64-portable.zip"
 
 function Find-Iscc {
   $candidates = @(
@@ -33,8 +33,8 @@ function Install-InnoViaWinget {
   return (Find-Iscc) -ne $null
 }
 
-if ($Rebuild -or -not (Test-Path (Join-Path $ReleaseDir 'vesper.exe'))) {
-  Get-Process vesper -ErrorAction SilentlyContinue | Stop-Process -Force
+if ($Rebuild -or -not (Test-Path (Join-Path $ReleaseDir 'm2h-vpndns.exe'))) {
+  Get-Process m2h-vpndns -ErrorAction SilentlyContinue | Stop-Process -Force
   Start-Sleep -Seconds 1
   $flutterCommand = Get-Command flutter -ErrorAction SilentlyContinue
   if ($flutterCommand) {
@@ -54,7 +54,7 @@ if ($Rebuild -or -not (Test-Path (Join-Path $ReleaseDir 'vesper.exe'))) {
   }
 }
 
-foreach ($required in @('vesper.exe', 'vpn_core.dll', 'sing-box.exe', 'wintun.dll', 'adblock.srs', 'direct-ru.srs', 'direct-ir.srs', 'data/flutter_assets', 'data/app.so')) {
+foreach ($required in @('m2h-vpndns.exe', 'vpn_core.dll', 'sing-box.exe', 'wintun.dll', 'adblock.srs', 'direct-ru.srs', 'direct-ir.srs', 'data/flutter_assets', 'data/app.so')) {
   if (-not (Test-Path (Join-Path $ReleaseDir $required))) {
     throw "the release bundle is incomplete: $required is missing"
   }
@@ -72,8 +72,8 @@ if ($wintunHash -ne 'e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220
 Write-Host 'Sealing release binaries with the Ed25519 version key...'
 Push-Location $RepoRoot
 try {
-  & cargo run -q -p node_aggregator --bin vesper-sign-release -- integrity $ReleaseDir
-  if ($LASTEXITCODE -ne 0) { throw "vesper-sign-release integrity failed with exit code $LASTEXITCODE" }
+  & cargo run -q -p node_aggregator --bin m2h-sign-release -- integrity $ReleaseDir
+  if ($LASTEXITCODE -ne 0) { throw "m2h-sign-release integrity failed with exit code $LASTEXITCODE" }
 } finally {
   Pop-Location
 }
@@ -92,18 +92,18 @@ if (-not $iscc) {
 }
 
 New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
-Get-ChildItem -Path $DistDir -Filter "Vesper-Setup-$Version-x64.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
-Get-ChildItem -Path $DistDir -Filter "Vesper-$Version-windows-x64-portable.zip" -ErrorAction SilentlyContinue | Remove-Item -Force
+Get-ChildItem -Path $DistDir -Filter "M2H-VPN-DNS-Setup-$Version-x64.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
+Get-ChildItem -Path $DistDir -Filter "M2H-VPN-DNS-$Version-windows-x64-portable.zip" -ErrorAction SilentlyContinue | Remove-Item -Force
 
-Write-Host "Compiling the Vesper installer with $iscc ..."
+Write-Host "Compiling the M.2.H installer with $iscc ..."
 & $iscc "/DAppVersion=$Version" $IssPath | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
 
-$setup = Join-Path $DistDir "Vesper-Setup-$Version-x64.exe"
+$setup = Join-Path $DistDir "M2H-VPN-DNS-Setup-$Version-x64.exe"
 if (-not (Test-Path $setup)) { throw "the installer was not produced at $setup" }
 
 Write-Host 'Packaging the portable archive...'
-$stage = Join-Path ([System.IO.Path]::GetTempPath()) ("vesper-portable-" + [guid]::NewGuid())
+$stage = Join-Path ([System.IO.Path]::GetTempPath()) ("m2h-portable-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 try {
   Copy-Item -Path (Join-Path $ReleaseDir '*') -Destination $stage -Recurse -Force

@@ -59,8 +59,8 @@ class FlutterWindow : public Win32Window {
   std::wstring connect_label_ = L"Connect Fastest";
   std::wstring disconnect_label_ = L"Disconnect";
   std::wstring switch_label_ = L"Switch to DNS Shield";
-  std::wstring open_label_ = L"Open Vesper";
-  std::wstring quit_label_ = L"Quit Vesper";
+  std::wstring open_label_ = L"Open M.2.H VPN & DNS";
+  std::wstring quit_label_ = L"Quit M.2.H VPN & DNS";
 };
 
 #endif

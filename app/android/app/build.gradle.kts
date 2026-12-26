@@ -14,7 +14,7 @@ val signingProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.vesper.vesper"
+    namespace = "com.m2hwebsolution.vpndns"
     compileSdk = 37
     ndkVersion = "28.2.13676358"
 
@@ -25,11 +25,14 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.vesper.vesper"
+        applicationId = "com.m2hwebsolution.vpndns"
         minSdk = 24
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
     }
 
     signingConfigs {
@@ -71,8 +74,8 @@ android {
 
     packaging {
         jniLibs {
-            useLegacyPackaging = true
-            excludes += setOf("lib/x86/**")
+            useLegacyPackaging = false
+            excludes += setOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**")
         }
     }
 }
@@ -142,7 +145,7 @@ val verifyLibbox = tasks.register("verifyLibbox") {
 
 val buildRustCore = tasks.register<Exec>("buildRustCore") {
     group = "build"
-    description = "Cross-compiles vpn_core for Android arm64, armv7 and x86_64 with cargo-ndk"
+    description = "Cross-compiles vpn_core for Android arm64-v8a with cargo-ndk"
     workingDir = rustCoreDir
     doFirst {
         val probe = ProcessBuilder("cargo", "ndk", "--version")
@@ -151,7 +154,7 @@ val buildRustCore = tasks.register<Exec>("buildRustCore") {
             .start()
         if (probe.waitFor() != 0) {
             throw GradleException(
-                "cargo-ndk is required for the Vesper Rust core. Install it with `cargo install cargo-ndk`."
+                "cargo-ndk is required for the M.2.H VPN & DNS Rust core. Install it with `cargo install cargo-ndk`."
             )
         }
         listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64").forEach { abi ->
@@ -161,53 +164,72 @@ val buildRustCore = tasks.register<Exec>("buildRustCore") {
         val releaseRequested = gradle.startParameter.taskNames.any {
             it.contains("release", ignoreCase = true)
         }
-        val devUpdateOrigin = System.getenv("VESPER_DEV_UPDATE_ORIGIN")?.trim().orEmpty()
+        val devUpdateOrigin = System.getenv("M2H_DEV_UPDATE_ORIGIN")?.trim().orEmpty()
         if (devUpdateOrigin.isNotEmpty()) {
-            environment("VESPER_DEV_UPDATE_ORIGIN", devUpdateOrigin)
+            environment("M2H_DEV_UPDATE_ORIGIN", devUpdateOrigin)
         }
         if (releaseRequested) {
             if (!signingPropertiesFile.isFile) {
                 throw GradleException("Release build requires app/android/key.properties")
             }
-            val storeFile = rootProject.file(signingProperties.getProperty("storeFile"))
-            val keytool = sequenceOf(
-                File(System.getProperty("java.home"), "bin/keytool.exe"),
-                File(System.getProperty("java.home"), "bin/keytool"),
-            ).firstOrNull { it.isFile }?.absolutePath ?: "keytool"
-            val process = ProcessBuilder(
-                keytool, "-list", "-v",
-                "-keystore", storeFile.absolutePath,
-                "-storepass", signingProperties.getProperty("storePassword"),
-                "-alias", signingProperties.getProperty("keyAlias"),
-            ).redirectErrorStream(true).start()
-            val output = process.inputStream.bufferedReader().use { it.readText() }
-            process.waitFor()
-            val digest = Regex("SHA256:\\s*([0-9A-Fa-f:]{95})")
-                .find(output)
-                ?.groupValues
-                ?.get(1)
-                ?.replace(":", "")
-                ?.lowercase()
-            if (digest == null || digest.length != 64) {
+            // Play App Signing can sign uploads with a Google-held app signing
+            // certificate. In that case pass the Play app signing SHA-256 here
+            // so the Rust runtime pin matches the installed APK. Without an
+            // override, pin the upload keystore's own certificate.
+            val explicitPin = System.getenv("M2H_ANDROID_CERT_SHA256")?.trim().orEmpty()
+            val normalizedPin = explicitPin.replace(":", "").lowercase()
+            if (explicitPin.isNotEmpty() && !normalizedPin.matches(Regex("[0-9a-f]{64}"))) {
                 throw GradleException(
-                    "Unable to read the release certificate SHA-256 from ${storeFile.path}; refusing to build an unpinned release."
+                    "M2H_ANDROID_CERT_SHA256 must be a 64-character hexadecimal SHA-256 certificate fingerprint."
                 )
             }
-            environment("VESPER_REQUIRE_CERT_PIN", "1")
-            environment("VESPER_ANDROID_CERT_SHA256", digest)
+            val digest = if (normalizedPin.isNotEmpty()) {
+                normalizedPin
+            } else {
+                val storeFile = rootProject.file(signingProperties.getProperty("storeFile"))
+                val keytool = sequenceOf(
+                    File(System.getProperty("java.home"), "bin/keytool.exe"),
+                    File(System.getProperty("java.home"), "bin/keytool"),
+                ).firstOrNull { it.isFile }?.absolutePath ?: "keytool"
+                val process = ProcessBuilder(
+                    keytool, "-list", "-v",
+                    "-keystore", storeFile.absolutePath,
+                    "-storepass", signingProperties.getProperty("storePassword"),
+                    "-alias", signingProperties.getProperty("keyAlias"),
+                ).redirectErrorStream(true).start()
+                val output = process.inputStream.bufferedReader().use { it.readText() }
+                process.waitFor()
+                val derived = Regex("SHA256:\\s*([0-9A-Fa-f:]{95})")
+                    .find(output)
+                    ?.groupValues
+                    ?.get(1)
+                    ?.replace(":", "")
+                    ?.lowercase()
+                if (derived == null || derived.length != 64) {
+                    throw GradleException(
+                        "Unable to read the release certificate SHA-256 from ${storeFile.path}; refusing to build an unpinned release."
+                    )
+                }
+                derived
+            }
+            environment("M2H_REQUIRE_CERT_PIN", "1")
+            environment("M2H_ANDROID_CERT_SHA256", digest)
         }
     }
     val sdkHome = System.getenv("ANDROID_HOME")?.takeIf { it.isNotBlank() }
         ?: File(System.getProperty("user.home"), "AppData/Local/Android/Sdk").absolutePath
     val cmakeHome = File(sdkHome, "cmake/3.22.1")
-    if (cmakeHome.isDirectory) {
-        environment("CMAKE", File(cmakeHome, "bin/cmake.exe").absolutePath)
+    val cmakeBinary = listOf("cmake.exe", "cmake")
+        .map { File(cmakeHome, "bin/$it") }
+        .firstOrNull { it.isFile }
+    if (cmakeBinary != null) {
+        environment("CMAKE", cmakeBinary.absolutePath)
         environment(
             "PATH",
-            File(cmakeHome, "bin").absolutePath + File.pathSeparator + (System.getenv("PATH") ?: ""),
+            cmakeBinary.parentFile.absolutePath + File.pathSeparator + (System.getenv("PATH") ?: ""),
         )
     }
-    val ndkHome = File(sdkHome, "ndk/27.0.12077973")
+    val ndkHome = File(sdkHome, "ndk/28.2.13676358")
     if (ndkHome.isDirectory) {
         environment("ANDROID_NDK_HOME", ndkHome.absolutePath)
         environment("ANDROID_NDK_ROOT", ndkHome.absolutePath)
@@ -217,8 +239,6 @@ val buildRustCore = tasks.register<Exec>("buildRustCore") {
     commandLine(
         "cargo", "ndk",
         "-t", "arm64-v8a",
-        "-t", "armeabi-v7a",
-        "-t", "x86_64",
         "-o", rustJniLibs.absolutePath,
         "build", "--release", "--features", "ffi", "--lib",
     )

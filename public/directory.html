@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signed server directory — M.2.H VPN &amp; DNS</title>
+  <meta name="description" content="Inspect the live Ed25519-signed M.2.H server directory: locations, protocol coverage, key ID, manifest hashes and verified mirror endpoints.">
+  <meta name="theme-color" content="#05070b">
+  <link rel="canonical" href="https://m2hvpn.m2hwebsolution.in/directory">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="M.2.H VPN &amp; DNS">
+  <meta property="og:title" content="Signed server directory — M.2.H VPN &amp; DNS">
+  <meta property="og:description" content="Inspect the live Ed25519-signed M.2.H server directory: locations, protocol coverage, key ID, manifest hashes and verified mirror endpoints.">
+  <meta property="og:url" content="https://m2hvpn.m2hwebsolution.in/directory">
+  <meta property="og:image" content="https://m2hvpn.m2hwebsolution.in/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Signed server directory — M.2.H VPN &amp; DNS">
+  <meta name="twitter:description" content="Inspect the live Ed25519-signed M.2.H server directory: locations, protocol coverage, key ID, manifest hashes and verified mirror endpoints.">
+  <meta name="twitter:image" content="https://m2hvpn.m2hwebsolution.in/assets/og-image.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/" aria-label="M.2.H VPN &amp; DNS home">
+        <img src="/assets/logo.png" width="36" height="36" alt="">
+        <span class="brand-text">M.2.H <span>VPN &amp; DNS</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="primary-nav" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="primary-nav" class="site-nav" aria-label="Primary">
+        <a href="/features">Features</a>
+        <a href="/directory">Directory</a>
+        <a href="/security">Security</a>
+        <a href="/releases">Releases</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/support">Support</a>
+      </nav>
+      <a class="btn btn-small btn-primary nav-cta" href="/releases">Get M.2.H</a>
+    </div>
+  </header>
+
+<main id="main" data-manifest-page>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Directory</span></nav>
+        <span class="eyebrow">Signed directory</span>
+        <h1>The server directory, in the open.</h1>
+        <p class="lead">This page displays the same Ed25519-signed manifest that M.2.H VPN &amp; DNS downloads from <code>m2hvpn.m2hwebsolution.in</code>. Signature verification happens on-device against the embedded M.2.H public key.</p>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="stat-grid">
+          <div class="stat">
+            <span class="stat-label">Locations</span>
+            <span class="stat-value" data-manifest-stat="locations">21</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Signed entries</span>
+            <span class="stat-value" data-manifest-stat="nodes">76</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Manifest key ID</span>
+            <span class="stat-value small-value" data-manifest-stat="key-id">659b74f4033d1642</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Expires (UTC)</span>
+            <span class="stat-value small-value" data-manifest-stat="expires">Dec 23, 2036</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="callout">
+          <p><strong>Transparency, not a replacement for verification.</strong> The app verifies <code>manifest.sig</code> over the exact bytes of <code>manifest.json</code> using the manifest public key embedded in its Rust core. This page reads the public manifest so you can inspect locations and protocol coverage before connecting.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Location</th>
+                <th scope="col">Tier</th>
+                <th scope="col">Nodes</th>
+                <th scope="col">Protocols</th>
+              </tr>
+            </thead>
+            <tbody id="location-rows">
+              <tr class="loading-row"><td colspan="4">Loading signed directory…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted mt-14" data-directory-status>Loading signed manifest from this origin…</p>
+        <p class="error-box mt-14" data-directory-error hidden></p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="split">
+          <div>
+            <span class="eyebrow">Verification details</span>
+            <h2>One signature root, four same-origin mirrors.</h2>
+            <p>The client tries the primary manifest first and falls back across same-origin aliases when a request fails. The gzip file is transport compression only: after decompression, the exact bytes of <code>manifest.json</code> must verify against the detached signature.</p>
+            <ul class="check-list">
+              <li>Primary manifest: <code>/manifest.json</code> with sibling <code>/manifest.sig</code>.</li>
+              <li>Aliases: <code>/manifest.json.gz</code>, <code>/data/manifest.json</code> and <code>/data/manifest.json.gz</code>.</li>
+              <li>Maximum size accepted by the client: 4 MiB manifest, 4 KiB signature.</li>
+              <li>Fetch redirects are capped at five and must stay on HTTPS (loopback HTTP is accepted only for local testing).</li>
+              <li>A cached directory is kept if a mirror is unreachable; an older signed directory can never replace a newer verified one.</li>
+            </ul>
+          </div>
+          <div>
+            <div class="hero-panel">
+              <p class="panel-sub">SIGNED ARTIFACTS</p>
+              <div class="endpoint-list mt-14">
+                <div class="endpoint">
+                  <span class="method">GET</span>
+                  <code>/manifest.json</code>
+                  <button class="copy-btn" type="button" data-copy="https://m2hvpn.m2hwebsolution.in/manifest.json">Copy URL</button>
+                </div>
+                <div class="endpoint">
+                  <span class="method">GET</span>
+                  <code>/manifest.sig</code>
+                </div>
+                <div class="endpoint">
+                  <span class="method">GET</span>
+                  <code>/manifest.json.gz</code>
+                </div>
+              </div>
+              <div class="panel-rows">
+                <div class="panel-row">
+                  <span>Key ID</span>
+                  <strong data-manifest-stat="key-id">659b74f4033d1642</strong>
+                </div>
+                <div class="panel-row">
+                  <span>Generated (UTC)</span>
+                  <strong data-manifest-stat="generated">Dec 26, 2026</strong>
+                </div>
+                <div class="panel-row">
+                  <span>Expires (UTC)</span>
+                  <strong data-manifest-stat="expires">Dec 23, 2036</strong>
+                </div>
+                <div class="panel-row">
+                  <span>Signature scheme</span>
+                  <strong>Ed25519 detached (base64)</strong>
+                </div>
+              </div>
+              <p class="panel-sub mt-24">MANIFEST SHA-256</p>
+              <p class="small"><code data-manifest-sha>11a64ee6a60e9cd3fd2e7acacd367173480b223e613268c1bab3225528b029d5</code></p>
+              <div class="btn-row">
+                <a class="btn btn-small btn-secondary" href="/manifest.json">Raw manifest.json</a>
+                <a class="btn btn-small btn-secondary" href="/manifest.sig">manifest.sig</a>
+                <a class="btn btn-small btn-secondary" href="/manifest.json.gz">manifest.json.gz</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Refresh behaviour</span>
+          <h2>Fresh when needed, usable offline.</h2>
+        </div>
+        <div class="grid grid-3">
+          <article class="card">
+            <h3>Startup</h3>
+            <p>The app loads the verified on-device cache first, compares it with the signed directory bundled inside the app, and keeps the newer verified copy.</p>
+          </article>
+          <article class="card">
+            <h3>Background refresh</h3>
+            <p>If the verified copy is missing, expired or older than 15 minutes, the app refreshes from the official origin using conditional ETag / Last-Modified headers. A 304 response reuses the verified cache.</p>
+          </article>
+          <article class="card">
+            <h3>Offline fallback</h3>
+            <p>If every mirror is unreachable, a previously verified cache is reused with an explicit warning. If no cache exists, the signed bundled seed is used.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <img src="/assets/logo.png" width="36" height="36" alt="">
+            <span class="brand-text">M.2.H <span>VPN &amp; DNS</span></span>
+          </a>
+          <p>A privacy-first VPN and encrypted DNS client from M.2.H Web Solution. Self-hosted signed metadata, no accounts, no trackers.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="/features">Features</a></li>
+            <li><a href="/directory">Signed directory</a></li>
+            <li><a href="/releases">Releases</a></li>
+            <li><a href="/support">Support &amp; FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Trust</h3>
+          <ul>
+            <li><a href="/security">Security</a></li>
+            <li><a href="/privacy">Privacy policy</a></li>
+            <li><a href="/terms">Terms of use</a></li>
+            <li><a href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS">Source code</a></li>
+            <li><a href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS/blob/main/docs/security_audit_report.md">Security audit</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Connect</h3>
+          <ul>
+            <li><a href="https://github.com/prince-m2hgamerz">GitHub</a></li>
+            <li><a href="https://t.me/m2hgamerz">Telegram</a></li>
+            <li><a href="https://instagram.com/m2hgamerz">Instagram</a></li>
+            <li><a href="mailto:help@m2hwebsolution.in">help@m2hwebsolution.in</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> M.2.H Web Solution. All rights reserved.</span>
+        <span>No cookies · No analytics · No trackers</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

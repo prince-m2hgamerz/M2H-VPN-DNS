@@ -46,7 +46,7 @@ class DnsShieldController extends ChangeNotifier {
 
   final AndroidVpnBridge _bridge;
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
-  static const String _ecsRoutingKey = 'vesper.dns.ecs_gaming';
+  static const String _ecsRoutingKey = 'm2h.dns.ecs_gaming';
   StreamSubscription<Map<String, dynamic>>? _subscription;
   final Set<Object> _telemetryOwners = <Object>{};
 

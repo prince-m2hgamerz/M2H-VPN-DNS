@@ -1,14 +1,14 @@
 param(
   [Parameter(Mandatory = $true)][string]$Version,
   [string]$LatestBuild = '',
-  [string]$ReleaseUrl = 'https://github.com/HM-dev3/Vesper/releases/latest',
+  [string]$ReleaseUrl = 'https://m2hvpn.m2hwebsolution.in/releases',
   [string]$AndroidUrl = '',
   [string]$WindowsUrl = '',
   [string]$NotesEn = '',
   [string]$NotesFaAf = '',
   [string]$DeadlineUtc = '',
-  [string]$OutDir = 'public/vesper',
-  [string]$Key = 'keys/version_signing_key.hex',
+  [string]$OutDir = 'public',
+  [string]$Key = 'dist/keys/version_signing_key.hex',
   [switch]$AlsoStageRoot
 )
 
@@ -23,21 +23,20 @@ try {
   } else {
     $deadlineUtc = ([DateTime]::Parse($DeadlineUtc, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AdjustToUniversal)).ToString('yyyy-MM-ddTHH:mm:ssZ')
   }
+  if ([string]::IsNullOrWhiteSpace($AndroidUrl)) {
+    $AndroidUrl = "https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/download/v$Version/m2h-vpndns-v$Version-arm64-v8a.aab"
+  }
 
   $manifest = [ordered]@{
     latest_version       = $Version
     release_utc          = $releaseUtc
     deadline_utc         = $deadlineUtc
     release_page_url     = $ReleaseUrl
+    android_download_url = $AndroidUrl
+    windows_download_url = $WindowsUrl
   }
   if (-not [string]::IsNullOrWhiteSpace($LatestBuild)) {
     $manifest['latest_build'] = [int]$LatestBuild
-  }
-  if (-not [string]::IsNullOrWhiteSpace($AndroidUrl)) {
-    $manifest['android_download_url'] = $AndroidUrl
-  }
-  if (-not [string]::IsNullOrWhiteSpace($WindowsUrl)) {
-    $manifest['windows_download_url'] = $WindowsUrl
   }
   if (-not [string]::IsNullOrWhiteSpace($NotesEn)) {
     $manifest['notes_en'] = $NotesEn
@@ -52,21 +51,35 @@ try {
   $manifestPath = Join-Path $OutDir 'version.json'
   [System.IO.File]::WriteAllText((Join-Path $RepoRoot $manifestPath), $json + "`n", $utf8)
 
-  & cargo run -q -p node_aggregator --bin vesper-sign-release -- sign $manifestPath --key $Key
-  if ($LASTEXITCODE -ne 0) { throw "vesper-sign-release failed with exit code $LASTEXITCODE" }
+  & cargo run -q -p node_aggregator --bin m2h-sign-release -- sign $manifestPath --key $Key
+  if ($LASTEXITCODE -ne 0) { throw "m2h-sign-release failed with exit code $LASTEXITCODE" }
 
-  & cargo run -q -p node_aggregator --bin vesper-sign-release -- verify $manifestPath (Join-Path $OutDir 'version.sig')
+  $sigPath = Join-Path $OutDir 'version.sig'
+  & cargo run -q -p node_aggregator --bin m2h-sign-release -- verify $manifestPath $sigPath
   if ($LASTEXITCODE -ne 0) { throw 'signed manifest did not verify against the embedded key' }
 
-  if ($AlsoStageRoot) {
-    [System.IO.File]::WriteAllText((Join-Path $RepoRoot 'version.json'), $json + "`n", $utf8)
-    Copy-Item (Join-Path $OutDir 'version.sig') (Join-Path $RepoRoot 'version.sig') -Force
+  # Keep the canonical published pair, the repository root copy and every
+  # self-hosted mirror alias byte-identical.
+  $targets = @($OutDir)
+  if ($OutDir -eq 'public') {
+    $targets += 'public/m2h'
+    $targets += 'public/data'
+    $targets += 'public/updates'
+  }
+  if ($AlsoStageRoot -or $OutDir -eq 'public') {
+    $targets += '.'
+  }
+  foreach ($target in $targets) {
+    if ($target -eq $OutDir) { continue }
+    New-Item -ItemType Directory -Force -Path $target | Out-Null
+    Copy-Item (Join-Path $OutDir 'version.json') (Join-Path $target 'version.json') -Force
+    Copy-Item (Join-Path $OutDir 'version.sig') (Join-Path $target 'version.sig') -Force
   }
 
-  Get-Item $manifestPath, (Join-Path $OutDir 'version.sig') | Format-Table FullName, Length
+  Get-Item $manifestPath, $sigPath | Format-Table FullName, Length
   Write-Host "release_utc  $releaseUtc"
   Write-Host "deadline_utc $deadlineUtc"
-  Write-Host 'Upload version.json and version.sig together to https://hasibm.com/vesper/'
+  Write-Host "Signed version feed staged for https://m2hvpn.m2hwebsolution.in/version.json"
 } finally {
   Pop-Location
 }

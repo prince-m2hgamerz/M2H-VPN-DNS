@@ -139,26 +139,6 @@ class SocialGlyphPainter extends CustomPainter {
     ..cubicTo(24, 5.67, 18.627, 0.297, 12, 0.297)
     ..close();
 
-  static final Path _x = Path()
-    ..moveTo(18.901, 1.153)
-    ..lineTo(22.581, 1.153)
-    ..lineTo(14.541, 10.343)
-    ..lineTo(24, 22.846)
-    ..lineTo(16.594, 22.846)
-    ..lineTo(10.794, 15.262)
-    ..lineTo(4.156, 22.846)
-    ..lineTo(0.474, 22.846)
-    ..lineTo(9.074, 13.016)
-    ..lineTo(0, 1.154)
-    ..lineTo(7.594, 1.154)
-    ..lineTo(12.837, 8.086)
-    ..close()
-    ..moveTo(17.61, 20.644)
-    ..lineTo(19.649, 20.644)
-    ..lineTo(6.486, 3.24)
-    ..lineTo(4.298, 3.24)
-    ..close();
-
   @override
   void paint(Canvas canvas, Size size) {
     final scale = size.shortestSide / 24;
@@ -176,16 +156,12 @@ class SocialGlyphPainter extends CustomPainter {
     switch (platform) {
       case SocialPlatform.github:
         canvas.drawPath(_github, fill);
-      case SocialPlatform.x:
-        canvas.drawPath(_x, fill);
       case SocialPlatform.telegram:
         _paintTelegram(canvas, stroke);
       case SocialPlatform.instagram:
         _paintInstagram(canvas, stroke, fill);
-      case SocialPlatform.tiktok:
-        _paintTikTok(canvas, stroke);
-      case SocialPlatform.facebook:
-        _paintFacebook(canvas, fill);
+      case SocialPlatform.email:
+        _paintEmail(canvas, stroke);
     }
     canvas.restore();
   }
@@ -216,41 +192,17 @@ class SocialGlyphPainter extends CustomPainter {
     canvas.drawCircle(const Offset(17.1, 6.9), 1.25, fill);
   }
 
-  void _paintTikTok(Canvas canvas, Paint stroke) {
-    final note = Path()
-      ..moveTo(14.2, 3.2)
-      ..lineTo(14.2, 14.6)
-      ..cubicTo(14.2, 17, 12.4, 18.4, 10.4, 18.4)
-      ..cubicTo(8.4, 18.4, 6.9, 17, 6.9, 15.2)
-      ..cubicTo(6.9, 13.3, 8.4, 11.9, 10.4, 11.9)
-      ..cubicTo(10.9, 11.9, 11.4, 12, 11.8, 12.1);
-    canvas.drawPath(note, stroke);
-    final hook = Path()
-      ..moveTo(14.2, 3.2)
-      ..cubicTo(14.4, 6.2, 16.4, 8.2, 19.4, 8.5);
-    canvas.drawPath(hook, stroke);
-  }
-
-  void _paintFacebook(Canvas canvas, Paint fill) {
-    final f = Path()
-      ..moveTo(13.6, 21)
-      ..lineTo(13.6, 13.5)
-      ..lineTo(16.3, 13.5)
-      ..lineTo(16.9, 10.4)
-      ..lineTo(13.6, 10.4)
-      ..lineTo(13.6, 8.6)
-      ..cubicTo(13.6, 7.6, 14, 6.8, 15.5, 6.8)
-      ..lineTo(17.1, 6.8)
-      ..lineTo(17.1, 4.1)
-      ..cubicTo(16.8, 4.05, 15.8, 4, 14.6, 4)
-      ..cubicTo(12, 4, 10.3, 5.6, 10.3, 8.3)
-      ..lineTo(10.3, 10.4)
-      ..lineTo(7.5, 10.4)
-      ..lineTo(7.5, 13.5)
-      ..lineTo(10.3, 13.5)
-      ..lineTo(10.3, 21)
-      ..close();
-    canvas.drawPath(f, fill);
+  void _paintEmail(Canvas canvas, Paint stroke) {
+    final rect = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(3, 5.5, 18, 13),
+      const Radius.circular(2.4),
+    );
+    canvas.drawRRect(rect, stroke);
+    final flap = Path()
+      ..moveTo(3.8, 7)
+      ..lineTo(12, 13.2)
+      ..lineTo(20.2, 7);
+    canvas.drawPath(flap, stroke);
   }
 
   @override

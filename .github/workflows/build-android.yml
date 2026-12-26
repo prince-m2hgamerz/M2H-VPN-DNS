@@ -1,4 +1,4 @@
-name: Build Android arm64
+name: Build Android arm64 release AAB
 
 on:
   workflow_dispatch:
@@ -12,35 +12,37 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       ANDROID_HOME: ${{ github.workspace }}/.android-sdk
       ANDROID_SDK_ROOT: ${{ github.workspace }}/.android-sdk
       ANDROID_NDK_HOME: ${{ github.workspace }}/.android-sdk/ndk/28.2.13676358
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           targets: aarch64-linux-android
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
-          flutter-version: "3.50.1"
+          flutter-version: "3.50.3"
           channel: stable
           cache: true
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: rust_core -> target
+          workspaces: |
+            . -> target
+            rust_core -> target
 
-      - name: Install Android SDK and NDK
+      - name: Install Android SDK, NDK and CMake
         run: |
           mkdir -p "$ANDROID_HOME/cmdline-tools"
           curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip
@@ -48,10 +50,10 @@ jobs:
           mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-            "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+            "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
 
       - name: Install cargo-ndk
-        run: cargo install cargo-ndk --locked
+        run: cargo install cargo-ndk --version 4.1.2 --locked
 
       - name: Build pinned libbox.aar
         run: bash app/tool/build_libbox_android.sh
@@ -61,8 +63,21 @@ jobs:
           unzip -l app/android/app/libs/libbox.aar
           sha256sum -c <(head -1 app/android/app/libs/libbox.aar.sha256)
 
+      - name: Install pinned sing-box for Rust tests
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/sing-box.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box-1.14.11-linux-amd64.tar.gz"
+          echo "4ee312005becc6cdb9315508f42238d2908eac62cde895d2000aa278ec7feeec  ${archive}" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/sing-box"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/sing-box" --strip-components=1
+          sudo install -m 0755 "$RUNNER_TEMP/sing-box/sing-box" /usr/local/bin/sing-box
+          sing-box version
+
       - name: Rust workspace tests
-        working-directory: rust_core
+        env:
+          M2H_SING_BOX_BIN: /usr/local/bin/sing-box
         run: cargo test --workspace
 
       - name: Flutter analyze and tests
@@ -72,23 +87,54 @@ jobs:
           flutter analyze
           flutter test
 
-      - name: Build arm64 release APK
+      - name: Provision Android release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.M2H_ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.M2H_ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.M2H_ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.M2H_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_STORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::M2H_ANDROID_KEYSTORE_BASE64, M2H_ANDROID_STORE_PASSWORD, M2H_ANDROID_KEY_ALIAS and M2H_ANDROID_KEY_PASSWORD repository secrets are required for signed release builds."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > app/android/m2h-release.jks
+          cat > app/android/key.properties <<EOF
+          storeFile=m2h-release.jks
+          storePassword=${ANDROID_STORE_PASSWORD}
+          keyAlias=${ANDROID_KEY_ALIAS}
+          keyPassword=${ANDROID_KEY_PASSWORD}
+          EOF
+
+      - name: Build arm64 release AAB
         working-directory: app
         env:
-          VESPER_SING_BOX_BIN: ""
-        run: flutter build apk --release --target-platform android-arm64
+          M2H_SING_BOX_BIN: ""
+          M2H_DEV_UPDATE_ORIGIN: ""
+          M2H_ANDROID_CERT_SHA256: ${{ secrets.M2H_ANDROID_CERT_SHA256 }}
+        run: flutter build appbundle --release --target-platform android-arm64
 
-      - name: Verify APK ABI payload
+      - name: Verify AAB signature and payload
         run: |
-          APK=app/build/app/outputs/flutter-apk/app-release.apk
-          unzip -l "$APK" | awk '{print $4}' | grep '^lib/' | sort
-          test "$(unzip -l "$APK" | awk '{print $4}' | grep '^lib/' | grep -vc '^lib/arm64-v8a/')" = "0"
-          sha256sum "$APK"
+          set -euo pipefail
+          AAB=app/build/app/outputs/bundle/release/app-release.aab
+          test -s "$AAB"
+          jarsigner -verify "$AAB"
+          keytool -printcert -jarfile "$AAB" | tee /tmp/aab-cert.txt
+          tmp=$(mktemp -d)
+          unzip -q "$AAB" 'base/lib/*' -d "$tmp"
+          find "$tmp/base/lib" -type f | sort
+          test "$(find "$tmp/base/lib" -type f ! -path '*/arm64-v8a/*' | wc -l)" = "0"
+          sha256sum "$AAB" | tee AAB-SHA256SUMS.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: vesper-android-arm64
+          name: m2h-android-arm64-aab
           path: |
-            app/build/app/outputs/flutter-apk/app-release.apk
+            app/build/app/outputs/bundle/release/app-release.aab
+            AAB-SHA256SUMS.txt
             app/android/app/libs/libbox.aar.sha256
           if-no-files-found: error
+          retention-days: 14

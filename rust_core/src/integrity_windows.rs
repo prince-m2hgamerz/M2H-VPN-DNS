@@ -5,7 +5,7 @@ use anyhow::{anyhow, Result};
 use crate::integrity::PlatformCheck;
 
 const REQUIRED_FILES: [&str; 5] = [
-    "vesper.exe",
+    "m2h-vpndns.exe",
     "vpn_core.dll",
     "sing-box.exe",
     "wintun.dll",

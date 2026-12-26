@@ -9,9 +9,9 @@
 - macOS + Xcode 16+, Apple Developer Program membership.
 - A built `Libbox.xcframework` from sing-box v1.14.4 source (gomobile).
 - Two bundle identifiers, for example:
-  - Host: `com.vesper.vpn`
-  - Extension: `com.vesper.vpn.tunnel`
-- One App Group: `group.com.vesper.vpn.shared`.
+  - Host: `com.m2hwebsolution.vpndns`
+  - Extension: `com.m2hwebsolution.vpndns.tunnel`
+- One App Group: `group.com.m2hwebsolution.vpndns.shared`.
 
 ## Capabilities and entitlements
 
@@ -20,16 +20,16 @@ Host app (`Runner.entitlements`):
 ```xml
 <key>com.apple.security.app-sandbox</key><true/>
 <key>com.apple.security.application-groups</key>
-<array><string>group.com.vesper.vpn.shared</string></array>
+<array><string>group.com.m2hwebsolution.vpndns.shared</string></array>
 <key>com.apple.security.network.client</key><true/>
 ```
 
-Tunnel extension (`VesperTunnel.entitlements`):
+Tunnel extension (`M2hTunnel.entitlements`):
 
 ```xml
 <key>com.apple.security.app-sandbox</key><true/>
 <key>com.apple.security.application-groups</key>
-<array><string>group.com.vesper.vpn.shared</string></array>
+<array><string>group.com.m2hwebsolution.vpndns.shared</string></array>
 <key>com.apple.developer.networking.networkextension</key>
 <array><string>packet-tunnel-provider</string></array>
 <key>com.apple.security.network.client</key><true/>
@@ -51,7 +51,7 @@ Tunnel extension (`VesperTunnel.entitlements`):
   <key>NSExtensionPointIdentifier</key>
   <string>com.apple.networkextension.packet-tunnel</string>
   <key>NSExtensionPrincipalClass</key>
-  <string>$(PRODUCT_MODULE_NAME).VesperTunnelProvider</string>
+  <string>$(PRODUCT_MODULE_NAME).M2hTunnelProvider</string>
 </dict>
 ```
 
@@ -59,7 +59,7 @@ Tunnel extension (`VesperTunnel.entitlements`):
 
 - The host uses `NETunnelProviderManager` to save/load the configuration and
   calls `startVPNTunnel()`.
-- `VesperTunnelProvider` calls into Libbox with the utun file descriptor
+- `M2hTunnelProvider` calls into Libbox with the utun file descriptor
   (`NEPacketTunnelFlow`/`NEPacketTunnelProvider.packetFlow`) and the signed
   sing-box JSON produced by `vpn_core`'s config compiler.
 - Host and extension exchange commands and telemetry via App Group files or a
@@ -73,11 +73,11 @@ Tunnel extension (`VesperTunnel.entitlements`):
 ```bash
 codesign --force --options runtime --timestamp \
   --sign "Developer ID Application: <Team Name> (<TEAMID>)" \
-  "Vesper.app/Contents/PlugIns/VesperTunnel.appex"
+  "M2H VPN & DNS.app/Contents/PlugIns/M2hTunnel.appex"
 codesign --force --options runtime --timestamp \
-  --sign "Developer ID Application: <Team Name> (<TEAMID>)" "Vesper.app"
-xcrun notarytool submit Vesper.zip --keychain-profile vesper-notary --wait
-xcrun stapler staple "Vesper.app"
+  --sign "Developer ID Application: <Team Name> (<TEAMID>)" "M2H VPN & DNS.app"
+xcrun notarytool submit M2H VPN & DNS.zip --keychain-profile m2h-notary --wait
+xcrun stapler staple "M2H VPN & DNS.app"
 ```
 
 The host and extension must share the same team, and the embedded extension must

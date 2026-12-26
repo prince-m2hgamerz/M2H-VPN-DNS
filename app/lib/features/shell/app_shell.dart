@@ -16,7 +16,6 @@ import '../../core/preferences_controller.dart';
 import '../../core/private_vault_controller.dart';
 import '../../core/theme_controller.dart';
 import '../../core/tunnel_controller.dart';
-import '../../core/update/update_gate_controller.dart';
 import '../../l10n/app_locale.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
@@ -27,7 +26,6 @@ import '../config/settings_screen.dart';
 import '../home/home_screen.dart';
 import '../../widgets/socials_sheet.dart';
 import '../locations/locations_screen.dart';
-import '../../widgets/update_warning_banner.dart';
 import '../../l10n/v_text.dart';
 
 class AppShell extends StatefulWidget {
@@ -186,8 +184,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         switchMode: dns.isConnected
             ? AppLocale.tr('Switch to VPN')
             : AppLocale.tr('Switch to DNS Shield'),
-        open: AppLocale.tr('Open Vesper'),
-        quit: AppLocale.tr('Quit Vesper'),
+        open: AppLocale.tr('Open M.2.H VPN & DNS'),
+        quit: AppLocale.tr('Quit M.2.H VPN & DNS'),
       ),
     );
     unawaited(
@@ -205,7 +203,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         final lifecycle = context.read<AppLifecycleManager>();
         lifecycle.setWindowVisible(visible);
         if (visible) {
-          context.read<UpdateGateController>().onWindowRestored();
           await _resumeForeground();
         } else {
           await _suspendBackground();
@@ -478,10 +475,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final updateVisible = context.select<UpdateGateController, bool>(
-      (gate) => gate.phase == UpdateGatePhase.updateAvailable,
-    );
-
     return Scaffold(
       body: ObsidianBackdrop(
         child: LayoutBuilder(
@@ -516,20 +509,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   children: [
                     _SideRail(index: _index, onSelected: _select),
                     Expanded(
-                      child: Column(
-                        children: [
-                          if (updateVisible)
-                            const Padding(
-                              padding: EdgeInsets.fromLTRB(20, 14, 20, 0),
-                              child: UpdateWarningBannerHost(),
-                            ),
-                          Expanded(
-                            child: IndexedStack(
-                              index: _index,
-                              children: screens,
-                            ),
-                          ),
-                        ],
+                      child: IndexedStack(
+                        index: _index,
+                        children: screens,
                       ),
                     ),
                   ],
@@ -541,11 +523,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               bottom: false,
               child: Column(
                 children: [
-                  if (updateVisible)
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: UpdateWarningBannerHost(),
-                    ),
                   Expanded(
                     child: IndexedStack(index: _index, children: screens),
                   ),
@@ -695,7 +672,7 @@ class _SideRail extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             VText(
-              'VESPER',
+              'M.2.H',
               style: AppTypography.ui(15, FontWeight.w600, letterSpacing: 3.6),
             ),
             const SizedBox(height: 26),
