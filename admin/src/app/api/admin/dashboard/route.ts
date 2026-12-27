@@ -54,7 +54,19 @@ export async function GET(req: Request) {
   const servers = serversSnap.docs.map((d) => d.data() as VpnServerRecord);
   const releases = releasesSnap.docs.map((d) => d.data() as ReleaseRecord);
   const devices = devicesSnap.docs.map((d) => d.data() as DeviceRecord);
-  const activeSessions = sessionsSnap.docs.map((d) => d.data() as VpnSessionRecord);
+  const nowMs = Date.now();
+  const staleCutoffMs = 3 * 60 * 1000;
+  const activeSessions = sessionsSnap.docs
+    .map((d) => d.data() as VpnSessionRecord & { last_seen_at?: string })
+    .filter((s) => {
+      const refTime = Date.parse(s.last_seen_at || s.started_at);
+      return !Number.isFinite(refTime) || nowMs - refTime <= staleCutoffMs;
+    });
+  const liveConnectedDevices = devices.filter((d) => {
+    if (d.vpn_status !== "connected") return false;
+    const refTime = Date.parse(d.last_seen_at);
+    return !Number.isFinite(refTime) || nowMs - refTime <= staleCutoffMs;
+  });
   const recentAudit = auditSnap.docs.map((d) => d.data() as AuditLogEntry);
   const securityEvents = secSnap.docs.map((d) => d.data() as SecurityEventEntry);
   const dnsDaily = dnsDailySnap.docs.map(
@@ -113,7 +125,7 @@ export async function GET(req: Request) {
       offlineServers: offline,
       activeVpnConnections:
         devices.length > 0 || activeSessions.length > 0
-          ? activeSessions.length
+          ? Math.max(activeSessions.length, liveConnectedDevices.length)
           : null,
       registeredDevices: devices.length > 0 ? devices.length : null,
       dnsShieldRequests:

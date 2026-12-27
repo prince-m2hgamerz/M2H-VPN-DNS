@@ -8,6 +8,7 @@ import {
   MetricCard,
   PageHeader,
   StatusBadge,
+  useRealtimePoll,
   useToast,
   type ColumnDef,
 } from "@/components/ui";
@@ -55,27 +56,34 @@ export function SecurityModule({
   const [revokeSessionId, setRevokeSessionId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/security", { cache: "no-store" });
-      const json = (await res.json()) as SecurityResponse & { error?: string };
-      if (!res.ok) throw new Error(json.error || "Failed to load security data");
-      setData(json);
-    } catch (err) {
-      pushToast(
-        "error",
-        "Security center load failed",
-        err instanceof Error ? err.message : undefined,
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [pushToast]);
+  const load = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const res = await fetch("/api/admin/security", { cache: "no-store" });
+        const json = (await res.json()) as SecurityResponse & { error?: string };
+        if (!res.ok) throw new Error(json.error || "Failed to load security data");
+        setData(json);
+      } catch (err) {
+        if (!silent) {
+          pushToast(
+            "error",
+            "Security center load failed",
+            err instanceof Error ? err.message : undefined,
+          );
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [pushToast],
+  );
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimePoll(() => load(true), 12000, !revokeSessionId);
 
   const runLiveIntegrityCheck = async () => {
     setProbing(true);

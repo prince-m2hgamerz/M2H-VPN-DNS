@@ -14,11 +14,21 @@ abstract final class AppConfig {
 
   static const String productName = 'M.2.H VPN & DNS';
   static const String shortName = 'M.2.H';
-  static const String version = '1.1.6';
-  static const String buildNumber = '8';
+  static const String version = '1.1.7';
+  static const String buildNumber = '9';
   static const String androidPackage = 'com.m2hwebsolution.vpndns';
   static const String supportEmail = 'help@m2hwebsolution.in';
   static const String tagline = 'Private DNS. Protected traffic. Yours.';
+  static const String privacyPolicyVersion = '2026-12-27';
+
+  static const String adminTelemetryUrl = String.fromEnvironment(
+    'TELEMETRY_INGEST_URL',
+    defaultValue: 'https://admin.m2hvpn.m2hwebsolution.in/api/telemetry/ingest',
+  );
+
+  static const String telemetryIngestKey = String.fromEnvironment(
+    'TELEMETRY_INGEST_KEY',
+  );
 
   static const Duration directoryFreshness = Duration(minutes: 15);
 }

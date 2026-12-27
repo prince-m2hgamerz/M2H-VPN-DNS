@@ -12,6 +12,7 @@ import '../../core/desktop_bridge.dart';
 import '../../core/directory_controller.dart';
 import '../../core/format.dart';
 import '../../core/preferences_controller.dart';
+import '../../core/telemetry_controller.dart';
 import '../../core/theme_controller.dart';
 import '../../core/tunnel_controller.dart';
 import '../../core/windows_controller.dart';
@@ -64,6 +65,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final tunnel = context.watch<TunnelController>();
     final theme = context.watch<ThemeController>();
     final windows = context.watch<WindowsController>();
+    TelemetryController? telemetry;
+    try {
+      telemetry = Provider.of<TelemetryController>(context);
+    } on ProviderNotFoundException {
+      telemetry = null;
+    }
     final load = directory.load;
 
     return SafeArea(
@@ -416,6 +423,99 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         error: true,
                       ),
                     ],
+                  ],
+                ),
+              ),
+            if (telemetry != null)
+              MonoSection(
+                title: 'Privacy & diagnostics',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: VText(
+                        'Off by default. VPN and DNS Shield work fully without opting in. '
+                        'No browsing URLs or device-linked DNS histories are collected.',
+                        style: AppTypography.ui(
+                          10.5,
+                          FontWeight.w400,
+                          color: AppColors.textMuted,
+                          height: 1.45,
+                        ),
+                      ),
+                    ),
+                    MonoSwitchRow(
+                      title: 'Share connection diagnostics',
+                      subtitle:
+                          'Opt-in session status, protocol & TX/RX metrics',
+                      value: telemetry.consentTelemetry,
+                      onChanged: telemetry.busy
+                          ? null
+                          : (value) async {
+                              await telemetry!.setTelemetryConsent(value);
+                              if (mounted) {
+                                setState(() {
+                                  _notice = value
+                                      ? 'Operational telemetry enabled (policy v${telemetry!.policyVersion}).'
+                                      : 'Operational telemetry paused.';
+                                });
+                              }
+                            },
+                    ),
+                    MonoSwitchRow(
+                      title: 'Share aggregate DNS Shield stats',
+                      subtitle:
+                          'Hostname counts & cache rate only (unlinked from Device ID)',
+                      value: telemetry.consentDnsAnalytics,
+                      onChanged: telemetry.busy
+                          ? null
+                          : (value) async {
+                              await telemetry!.setDnsAnalyticsConsent(value);
+                              if (mounted) {
+                                setState(() {
+                                  _notice = value
+                                      ? 'Aggregate DNS analytics enabled.'
+                                      : 'Aggregate DNS analytics disabled.';
+                                });
+                              }
+                            },
+                    ),
+                    if (telemetry.deviceId.isNotEmpty) ...[
+                      _InfoRow(
+                        label: 'Random Device ID',
+                        value: telemetry.deviceId,
+                        mono: true,
+                      ),
+                      _InfoRow(
+                        label: 'Sync status',
+                        value: telemetry.lastSyncError ??
+                            (telemetry.lastSyncedAt != null
+                                ? 'Synced just now'
+                                : (telemetry.consentTelemetry
+                                    ? 'Waiting for tunnel activity'
+                                    : 'Off')),
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    GlassButton(
+                      label: 'Delete server telemetry data',
+                      icon: Icons.delete_outline_rounded,
+                      busy: telemetry.busy,
+                      onPressed: telemetry.busy
+                          ? null
+                          : () async {
+                              final sent = await telemetry!
+                                  .withdrawAndDeleteServerData();
+                              if (mounted) {
+                                setState(() {
+                                  _notice = sent
+                                      ? 'Deletion request sent & local consent reset.'
+                                      : 'Local consent reset and Device ID rotated.';
+                                });
+                              }
+                            },
+                    ),
                   ],
                 ),
               ),

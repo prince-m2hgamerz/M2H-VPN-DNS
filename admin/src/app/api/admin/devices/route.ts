@@ -44,18 +44,80 @@ export async function GET(req: Request) {
       db.collection("system_config").doc("privacy_policy").get(),
     ]);
 
-  const devices = devicesSnap.docs.map((d) => d.data());
-  const sessions = sessionsSnap.docs.map((d) => d.data());
+  const nowMs = Date.now();
+  const staleCutoffMs = 3 * 60 * 1000;
+
+  const rawDevices = devicesSnap.docs.map((d) => d.data() as Record<string, unknown>);
+  const rawSessions = sessionsSnap.docs.map((d) => d.data() as Record<string, unknown>);
+
+  // Reconcile stale active connections (>3 min without heartbeat) cleanly
+  const devices = rawDevices.map((d) => {
+    const lastSeen = Date.parse(String(d.last_seen_at ?? ""));
+    const isStale = Number.isFinite(lastSeen) && nowMs - lastSeen > staleCutoffMs;
+    if (d.vpn_status === "connected" && isStale) {
+      return { ...d, vpn_status: "disconnected" };
+    }
+    return d;
+  });
+
+  const sessions = rawSessions.map((s) => {
+    const refTime = Date.parse(String(s.last_seen_at ?? s.started_at ?? ""));
+    const isStale = Number.isFinite(refTime) && nowMs - refTime > staleCutoffMs;
+    if (s.status === "active" && isStale) {
+      return {
+        ...s,
+        status: "closed",
+        disconnect_reason: s.disconnect_reason || "Heartbeat timed out",
+        ended_at: s.ended_at || new Date(refTime + staleCutoffMs).toISOString(),
+      };
+    }
+    return s;
+  });
+
+  const byPlatform: Record<string, number> = {};
+  const byAppVersion: Record<string, number> = {};
+  const byProtocol: Record<string, number> = {};
+  let totalTxBytes = 0;
+  let totalRxBytes = 0;
+
+  for (const dev of devices) {
+    const p = String(dev.platform || "unknown");
+    byPlatform[p] = (byPlatform[p] ?? 0) + 1;
+    const v = String(dev.app_version || "unknown");
+    byAppVersion[v] = (byAppVersion[v] ?? 0) + 1;
+    if (dev.protocol) {
+      const proto = String(dev.protocol);
+      byProtocol[proto] = (byProtocol[proto] ?? 0) + 1;
+    }
+    totalTxBytes += Number(dev.tx_bytes ?? 0);
+    totalRxBytes += Number(dev.rx_bytes ?? 0);
+  }
 
   return NextResponse.json({
     devices,
     sessions,
+    stats: {
+      totalDevices: devices.length,
+      connectedDevices: devices.filter((d) => d.vpn_status === "connected").length,
+      activeSessions: sessions.filter((s) => s.status === "active").length,
+      totalTxBytes,
+      totalRxBytes,
+      byPlatform: Object.entries(byPlatform).map(([name, count]) => ({ name, count })),
+      byAppVersion: Object.entries(byAppVersion).map(([version, count]) => ({
+        version,
+        count,
+      })),
+      byProtocol: Object.entries(byProtocol).map(([protocol, count]) => ({
+        protocol,
+        count,
+      })),
+    },
     consents: consentSnap.docs.map((d) => d.data()),
     deletions: deletionSnap.docs.map((d) => d.data()),
     privacySettings: privacyDoc.exists
       ? privacyDoc.data()
       : {
-          policy_version: "2026-12-26",
+          policy_version: "2026-12-27",
           retention_days: 14,
           analytics_opt_in_required: true,
           dns_url_strip_enforced: true,

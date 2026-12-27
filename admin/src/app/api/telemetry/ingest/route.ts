@@ -17,6 +17,7 @@ const TelemetryEventSchema = z.discriminatedUnion("kind", [
     app_version: z.string().max(24),
     vpn_status: z.enum(["connected", "disconnected", "reconnecting"]),
     selected_server_id: z.string().max(64).nullable(),
+    server_name: z.string().max(120).nullable().optional(),
     protocol: z
       .enum([
         "masque",
@@ -29,12 +30,16 @@ const TelemetryEventSchema = z.discriminatedUnion("kind", [
         "openvpn_vpngate",
       ])
       .nullable(),
+    double_hop: z.boolean().default(false),
+    latency_ms: z.number().int().nonnegative().max(30000).nullable().optional(),
+    auto_heal_count: z.number().int().nonnegative().max(10000).default(0),
     consent_telemetry: z.literal(true),
     consent_dns_analytics: z.boolean().default(false),
     policy_version: z.string().max(40),
     tx_bytes: z.number().int().nonnegative().default(0),
     rx_bytes: z.number().int().nonnegative().default(0),
     last_error: z.string().max(180).nullable().optional(),
+    disconnect_reason: z.string().max(180).nullable().optional(),
   }),
   z.object({
     kind: z.literal("dns_aggregate_batch"),
@@ -100,36 +105,121 @@ export async function POST(req: Request) {
   try {
     const body = TelemetryEventSchema.parse(await req.json());
     const db = getAdminDb();
+
+    // Respect centralized config switch for opt-in telemetry ingestion
+    const sysCfgSnap = await db.collection("system_config").doc("default").get();
+    const sysCfg = sysCfgSnap.data() as
+      | { feature_flags?: { opt_in_telemetry_endpoint_enabled?: boolean } }
+      | undefined;
+    if (sysCfg?.feature_flags?.opt_in_telemetry_endpoint_enabled === false) {
+      return NextResponse.json(
+        { error: "Telemetry endpoint paused by administrator." },
+        { status: 503 },
+      );
+    }
+
     const nowIso = new Date().toISOString();
     const dateKey = nowIso.slice(0, 10);
+    const hourKey = nowIso.slice(0, 13);
 
     if (body.kind === "device_heartbeat") {
-      await db
-        .collection("devices")
-        .doc(body.device_id)
-        .set(
-          {
-            device_id: body.device_id,
-            platform: body.platform,
-            device_model: body.device_model,
-            os_version: body.os_version,
-            app_version: body.app_version,
-            vpn_status: body.vpn_status,
-            selected_server_id: body.selected_server_id,
-            protocol: body.protocol,
-            consent_telemetry: true,
-            consent_dns_analytics: body.consent_dns_analytics,
-            policy_version: body.policy_version,
-            consented_at: nowIso,
-            revoked: false,
-            tx_bytes: body.tx_bytes,
-            rx_bytes: body.rx_bytes,
-            last_error: body.last_error ?? null,
-            last_connected_at: body.vpn_status === "connected" ? nowIso : null,
-            last_seen_at: nowIso,
-          },
-          { merge: true },
+      const devRef = db.collection("devices").doc(body.device_id);
+      const existingSnap = await devRef.get();
+      const existing = existingSnap.data() as
+        | {
+            revoked?: boolean;
+            last_connected_at?: string | null;
+            active_session_id?: string | null;
+          }
+        | undefined;
+
+      if (existing?.revoked) {
+        return NextResponse.json(
+          { accepted: false, revoked: true, error: "Device access revoked" },
+          { status: 403 },
         );
+      }
+
+      let activeSessionId = existing?.active_session_id ?? null;
+
+      if (
+        body.vpn_status === "connected" ||
+        body.vpn_status === "reconnecting"
+      ) {
+        if (!activeSessionId) {
+          activeSessionId = `sess_${Date.now()}_${body.device_id.slice(0, 8)}`;
+        }
+        await db
+          .collection("vpn_sessions")
+          .doc(activeSessionId)
+          .set(
+            {
+              id: activeSessionId,
+              device_id: body.device_id,
+              server_id: body.selected_server_id || "auto-fastest",
+              server_name:
+                body.server_name || body.selected_server_id || "Auto / Verified Node",
+              protocol: body.protocol || "wireguard",
+              double_hop: body.double_hop,
+              latency_ms: body.latency_ms ?? null,
+              tx_bytes: body.tx_bytes,
+              rx_bytes: body.rx_bytes,
+              auto_heal_count: body.auto_heal_count,
+              status: "active",
+              disconnect_reason: null,
+              ...(existing?.active_session_id ? {} : { started_at: nowIso }),
+              last_seen_at: nowIso,
+              ended_at: null,
+            },
+            { merge: true },
+          );
+      } else if (body.vpn_status === "disconnected" && activeSessionId) {
+        await db
+          .collection("vpn_sessions")
+          .doc(activeSessionId)
+          .set(
+            {
+              status: body.last_error ? "failed" : "closed",
+              disconnect_reason:
+                body.disconnect_reason ?? body.last_error ?? "Disconnected by user",
+              tx_bytes: body.tx_bytes,
+              rx_bytes: body.rx_bytes,
+              auto_heal_count: body.auto_heal_count,
+              last_seen_at: nowIso,
+              ended_at: nowIso,
+            },
+            { merge: true },
+          );
+        activeSessionId = null;
+      }
+
+      await devRef.set(
+        {
+          device_id: body.device_id,
+          platform: body.platform,
+          device_model: body.device_model,
+          os_version: body.os_version,
+          app_version: body.app_version,
+          vpn_status: body.vpn_status,
+          selected_server_id: body.selected_server_id,
+          protocol: body.protocol,
+          consent_telemetry: true,
+          consent_dns_analytics: body.consent_dns_analytics,
+          policy_version: body.policy_version,
+          consented_at: nowIso,
+          revoked: false,
+          active_session_id: activeSessionId,
+          tx_bytes: body.tx_bytes,
+          rx_bytes: body.rx_bytes,
+          last_error: body.last_error ?? null,
+          last_connected_at:
+            body.vpn_status === "connected"
+              ? nowIso
+              : (existing?.last_connected_at ?? null),
+          last_seen_at: nowIso,
+        },
+        { merge: true },
+      );
 
       await db.collection("consent_records").doc(`con_${body.device_id}`).set({
         id: `con_${body.device_id}`,
@@ -141,7 +231,7 @@ export async function POST(req: Request) {
         withdrawn_at: null,
       });
 
-      return NextResponse.json({ accepted: true });
+      return NextResponse.json({ accepted: true, sessionId: activeSessionId });
     }
 
     if (body.kind === "dns_aggregate_batch") {
@@ -150,22 +240,41 @@ export async function POST(req: Request) {
         (a, d) => a + d.blocked_count,
         0,
       );
+      const protocolField = `protocol_${body.protocol}`;
 
-      await db
-        .collection("dns_analytics_daily")
-        .doc(dateKey)
-        .set(
-          {
-            date: dateKey,
-            total_queries: FieldValue.increment(totalQueries),
-            blocked_queries: FieldValue.increment(blockedQueries),
-            cache_hits: FieldValue.increment(body.cache_hits),
-            errors: FieldValue.increment(body.errors),
-            avg_latency_ms: body.avg_latency_ms,
-            updated_at: nowIso,
-          },
-          { merge: true },
-        );
+      await Promise.all([
+        db
+          .collection("dns_analytics_daily")
+          .doc(dateKey)
+          .set(
+            {
+              date: dateKey,
+              total_queries: FieldValue.increment(totalQueries),
+              blocked_queries: FieldValue.increment(blockedQueries),
+              cache_hits: FieldValue.increment(body.cache_hits),
+              errors: FieldValue.increment(body.errors),
+              [protocolField]: FieldValue.increment(totalQueries),
+              avg_latency_ms: body.avg_latency_ms,
+              updated_at: nowIso,
+            },
+            { merge: true },
+          ),
+        db
+          .collection("dns_analytics_hourly")
+          .doc(hourKey)
+          .set(
+            {
+              hour: hourKey,
+              total_queries: FieldValue.increment(totalQueries),
+              blocked_queries: FieldValue.increment(blockedQueries),
+              cache_hits: FieldValue.increment(body.cache_hits),
+              errors: FieldValue.increment(body.errors),
+              avg_latency_ms: body.avg_latency_ms,
+              updated_at: nowIso,
+            },
+            { merge: true },
+          ),
+      ]);
 
       const batch = db.batch();
       for (const item of body.domains) {
@@ -188,6 +297,28 @@ export async function POST(req: Request) {
 
     if (body.kind === "consent_withdrawal_or_delete") {
       const reqId = `del_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
+      const devSnap = await db.collection("devices").doc(body.device_id).get();
+      const activeSessId = (devSnap.data() as { active_session_id?: string } | undefined)
+        ?.active_session_id;
+      if (activeSessId) {
+        await db.collection("vpn_sessions").doc(activeSessId).set(
+          {
+            status: "closed",
+            disconnect_reason: "Consent withdrawn",
+            ended_at: nowIso,
+          },
+          { merge: true },
+        );
+      }
+      await db.collection("devices").doc(body.device_id).set(
+        {
+          consent_telemetry: false,
+          consent_dns_analytics: false,
+          vpn_status: "disconnected",
+          active_session_id: null,
+        },
+        { merge: true },
+      );
       await db.collection("deletion_requests").doc(reqId).set({
         id: reqId,
         target_id: body.device_id,
@@ -199,7 +330,11 @@ export async function POST(req: Request) {
         .collection("consent_records")
         .doc(`con_${body.device_id}`)
         .set(
-          { analytics_enabled: false, withdrawn_at: nowIso },
+          {
+            analytics_enabled: false,
+            dns_analytics_enabled: false,
+            withdrawn_at: nowIso,
+          },
           { merge: true },
         );
       return NextResponse.json({ accepted: true, requestId: reqId });

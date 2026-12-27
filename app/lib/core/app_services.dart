@@ -12,6 +12,7 @@ import 'firewall_controller.dart';
 import 'preferences_controller.dart';
 import 'private_vault_controller.dart';
 import 'android_tunnel_controller.dart';
+import 'telemetry_controller.dart';
 import 'android_vpn_bridge.dart';
 import 'dns_shield_controller.dart';
 import 'fastest_controller.dart';
@@ -27,6 +28,7 @@ class AppServices {
     required this.tunnel,
     required this.privateVault,
     required this.dnsShield,
+    required this.telemetry,
     required this.theme,
     required this.fastest,
     required this.windows,
@@ -39,6 +41,7 @@ class AppServices {
   final TunnelController tunnel;
   final PrivateVaultController privateVault;
   final DnsShieldController dnsShield;
+  final TelemetryController telemetry;
   final ThemeController theme;
   final FastestController fastest;
   final WindowsController windows;
@@ -76,6 +79,11 @@ class AppServices {
         : RustTunnelController();
     final privateVault = PrivateVaultController();
     final dnsShield = DnsShieldController();
+    final telemetry = TelemetryController(
+      tunnel: tunnel,
+      dnsShield: dnsShield,
+      preferences: preferences,
+    );
     final fastest = FastestController(
       directory: directory,
       preferences: preferences,
@@ -99,6 +107,7 @@ class AppServices {
       tunnel: tunnel,
       privateVault: privateVault,
       dnsShield: dnsShield,
+      telemetry: telemetry,
       theme: theme,
       fastest: fastest,
       windows: windows,
@@ -106,6 +115,7 @@ class AppServices {
     );
     await tunnel.initialize();
     await dnsShield.initialize();
+    await telemetry.initialize();
     await windows.initialize();
     await firewall.load();
     await directory.loadCached();

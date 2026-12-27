@@ -5,6 +5,8 @@ import { RefreshCw, ShieldCheck } from "lucide-react";
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
@@ -13,9 +15,11 @@ import {
 } from "recharts";
 import {
   DataTable,
+  LiveBadge,
   MetricCard,
   PageHeader,
   StatusBadge,
+  useRealtimePoll,
   useToast,
   type ColumnDef,
 } from "@/components/ui";
@@ -29,6 +33,18 @@ interface DnsAnalyticsResponse {
       cache_hits: number;
       errors: number;
       avg_latency_ms: number;
+    }>;
+    hourly?: Array<{
+      hour: string;
+      total_queries: number;
+      blocked_queries: number;
+      cache_hits: number;
+      errors: number;
+      avg_latency_ms: number;
+    }>;
+    protocolBreakdown?: Array<{
+      protocol: string;
+      queries: number;
     }>;
     topRequested: Array<{
       domain: string;
@@ -56,30 +72,38 @@ export function DnsAnalyticsModule({
   const [data, setData] = useState<DnsAnalyticsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [granularity, setGranularity] = useState<"hourly" | "daily">("daily");
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/dns", { cache: "no-store" });
-      const json = (await res.json()) as DnsAnalyticsResponse & {
-        error?: string;
-      };
-      if (!res.ok) throw new Error(json.error || "Load failed");
-      setData(json);
-    } catch (err) {
-      pushToast(
-        "error",
-        "DNS Analytics fetch error",
-        err instanceof Error ? err.message : undefined,
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [pushToast]);
+  const load = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const res = await fetch("/api/admin/dns", { cache: "no-store" });
+        const json = (await res.json()) as DnsAnalyticsResponse & {
+          error?: string;
+        };
+        if (!res.ok) throw new Error(json.error || "Load failed");
+        setData(json);
+      } catch (err) {
+        if (!silent) {
+          pushToast(
+            "error",
+            "DNS Analytics fetch error",
+            err instanceof Error ? err.message : undefined,
+          );
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [pushToast],
+  );
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimePoll(() => load(true), 8000);
 
   if (loading || !data) {
     return (
@@ -87,10 +111,12 @@ export function DnsAnalyticsModule({
     );
   }
 
-  const { daily, topRequested, topBlocked } = data.analytics;
+  const { daily, hourly = [], protocolBreakdown = [], topRequested, topBlocked } =
+    data.analytics;
   const totalQ = daily.reduce((a, d) => a + (d.total_queries ?? 0), 0);
   const totalBlocked = daily.reduce((a, d) => a + (d.blocked_queries ?? 0), 0);
   const totalHits = daily.reduce((a, d) => a + (d.cache_hits ?? 0), 0);
+  const totalErrors = daily.reduce((a, d) => a + (d.errors ?? 0), 0);
   const avgLat =
     daily.length > 0
       ? Math.round(
@@ -156,14 +182,17 @@ export function DnsAnalyticsModule({
         }
         description="Integrated with Rust dns_core. Strictly aggregate domain counters only — never linked to Device IDs, never stores full URLs or browsing profiles."
         actions={
-          <button
-            type="button"
-            onClick={() => void load()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs text-[var(--text)] hover:bg-[var(--bg-hover)]"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh
-          </button>
+          <>
+            <LiveBadge intervalSeconds={8} />
+            <button
+              type="button"
+              onClick={() => void load()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs text-[var(--text)] hover:bg-[var(--bg-hover)]"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Refresh
+            </button>
+          </>
         }
       />
 
@@ -171,7 +200,11 @@ export function DnsAnalyticsModule({
         <MetricCard
           label="Total Consented Queries"
           value={daily.length > 0 ? totalQ.toLocaleString() : "N/A"}
-          sub="Aggregate across opted-in DNS Shield sessions"
+          sub={
+            daily.length > 0
+              ? `${totalErrors.toLocaleString()} upstream/timeout errors`
+              : "Aggregate across opted-in DNS Shield sessions"
+          }
           tone="blue"
         />
         <MetricCard
@@ -200,44 +233,107 @@ export function DnsAnalyticsModule({
       </div>
 
       {daily.length > 0 ? (
-        <div className="panel p-4">
-          <h2 className="mb-3 text-sm font-semibold text-[var(--text)]">
-            Daily Aggregate Query Volume
-          </h2>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={daily}>
-                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="date"
-                  tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                />
-                <YAxis tick={{ fill: "var(--text-muted)", fontSize: 11 }} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--bg-elevated)",
-                    borderColor: "var(--border-strong)",
-                    fontSize: 12,
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="total_queries"
-                  name="Queries"
-                  stroke="#3b82f6"
-                  fill="#3b82f6"
-                  fillOpacity={0.18}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="blocked_queries"
-                  name="Blocked"
-                  stroke="#f59e0b"
-                  fill="#f59e0b"
-                  fillOpacity={0.22}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="panel p-4 lg:col-span-2">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-[var(--text)]">
+                {granularity === "hourly" && hourly.length > 0
+                  ? "Hourly Aggregate Query Volume"
+                  : "Daily Aggregate Query Volume"}
+              </h2>
+              <div className="flex rounded-lg border border-[var(--border)] p-0.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setGranularity("daily")}
+                  className={`rounded px-2 py-0.5 ${granularity === "daily" ? "bg-[var(--bg-muted)] font-medium text-[var(--text)]" : "text-[var(--text-muted)]"}`}
+                >
+                  Daily
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGranularity("hourly")}
+                  className={`rounded px-2 py-0.5 ${granularity === "hourly" ? "bg-[var(--bg-muted)] font-medium text-[var(--text)]" : "text-[var(--text-muted)]"}`}
+                >
+                  Hourly
+                </button>
+              </div>
+            </div>
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={
+                    granularity === "hourly" && hourly.length > 0
+                      ? hourly
+                      : daily
+                  }
+                >
+                  <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
+                  <XAxis
+                    dataKey={
+                      granularity === "hourly" && hourly.length > 0
+                        ? "hour"
+                        : "date"
+                    }
+                    tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                  />
+                  <YAxis tick={{ fill: "var(--text-muted)", fontSize: 11 }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "var(--bg-elevated)",
+                      borderColor: "var(--border-strong)",
+                      fontSize: 12,
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="total_queries"
+                    name="Queries"
+                    stroke="#3b82f6"
+                    fill="#3b82f6"
+                    fillOpacity={0.18}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="blocked_queries"
+                    name="Blocked"
+                    stroke="#f59e0b"
+                    fill="#f59e0b"
+                    fillOpacity={0.22}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="panel p-4">
+            <h2 className="mb-3 text-sm font-semibold text-[var(--text)]">
+              Encrypted DNS Protocol Split
+            </h2>
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={protocolBreakdown}>
+                  <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
+                  <XAxis
+                    dataKey="protocol"
+                    tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                  />
+                  <YAxis tick={{ fill: "var(--text-muted)", fontSize: 11 }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "var(--bg-elevated)",
+                      borderColor: "var(--border-strong)",
+                      fontSize: 12,
+                    }}
+                  />
+                  <Bar
+                    dataKey="queries"
+                    name="Lookups"
+                    fill="#22c55e"
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
       ) : null}

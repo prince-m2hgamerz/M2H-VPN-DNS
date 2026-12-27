@@ -25,9 +25,11 @@ import {
   YAxis,
 } from "recharts";
 import {
+  LiveBadge,
   MetricCard,
   PageHeader,
   StatusBadge,
+  useRealtimePoll,
   useToast,
 } from "@/components/ui";
 import type {
@@ -103,6 +105,8 @@ export default function DashboardPage() {
     void load();
   }, [load]);
 
+  useRealtimePoll(() => load(true), 10000);
+
   if (loading || !data) {
     return (
       <div className="space-y-4">
@@ -135,6 +139,7 @@ export default function DashboardPage() {
         description={`Live infrastructure verification, signed metadata origin (${overview.trustOrigin}), and consented privacy-transparent telemetry.`}
         actions={
           <>
+            <LiveBadge intervalSeconds={10} />
             <StatusBadge tone={healthTone}>
               System {overview.systemHealth}
             </StatusBadge>

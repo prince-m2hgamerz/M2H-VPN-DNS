@@ -1,6 +1,13 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   AlertTriangle,
   ArrowUpDown,
@@ -465,5 +472,55 @@ export function DataTable<T>({
         </div>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Visibility-aware interval polling hook for live admin operational telemetry.
+ */
+export function useRealtimePoll(
+  onTick: () => void | Promise<void>,
+  intervalMs = 10000,
+  enabled = true,
+) {
+  const tickRef = useRef(onTick);
+  const inFlightRef = useRef(false);
+
+  useEffect(() => {
+    tickRef.current = onTick;
+  }, [onTick]);
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+
+    const run = async () => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      if (inFlightRef.current) return;
+      inFlightRef.current = true;
+      try {
+        await tickRef.current();
+      } finally {
+        inFlightRef.current = false;
+      }
+    };
+
+    const id = setInterval(() => void run(), intervalMs);
+    const onVis = () => {
+      if (!document.hidden) void run();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [intervalMs, enabled]);
+}
+
+export function LiveBadge({ intervalSeconds }: { intervalSeconds: number }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--green)]/30 bg-[var(--green-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--green)]">
+      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--green)]" />
+      Live {intervalSeconds}s
+    </span>
   );
 }

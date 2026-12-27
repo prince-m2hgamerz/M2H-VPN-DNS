@@ -3,12 +3,24 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Plus, Save, Shield, Trash2 } from "lucide-react";
 import {
+  LiveBadge,
   MetricCard,
   PageHeader,
   StatusBadge,
+  useRealtimePoll,
   useToast,
 } from "@/components/ui";
 import type { DnsConfigDoc } from "@/lib/types";
+
+interface DnsEngineStats {
+  daily: Array<{
+    total_queries?: number;
+    blocked_queries?: number;
+    cache_hits?: number;
+    errors?: number;
+    avg_latency_ms?: number;
+  }>;
+}
 
 export function DnsShieldModule({
   view = "overview",
@@ -17,6 +29,7 @@ export function DnsShieldModule({
 }) {
   const { pushToast } = useToast();
   const [config, setConfig] = useState<DnsConfigDoc | null>(null);
+  const [liveStats, setLiveStats] = useState<DnsEngineStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -37,32 +50,47 @@ export function DnsShieldModule({
   const [allowInput, setAllowInput] = useState("");
   const [blockInput, setBlockInput] = useState("");
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/dns", { cache: "no-store" });
-      const data = (await res.json()) as {
-        config?: DnsConfigDoc;
-        error?: string;
-      };
-      if (!res.ok || !data.config) {
-        throw new Error(data.error || "Failed to load DNS Shield configuration");
+  const load = useCallback(
+    async (statsOnly = false) => {
+      if (!statsOnly) setLoading(true);
+      try {
+        const res = await fetch("/api/admin/dns", { cache: "no-store" });
+        const data = (await res.json()) as {
+          config?: DnsConfigDoc;
+          analytics?: DnsEngineStats;
+          error?: string;
+        };
+        if (!res.ok || !data.config) {
+          throw new Error(
+            data.error || "Failed to load DNS Shield configuration",
+          );
+        }
+        if (!statsOnly) {
+          setConfig(data.config);
+        }
+        if (data.analytics) {
+          setLiveStats(data.analytics);
+        }
+      } catch (err) {
+        if (!statsOnly) {
+          pushToast(
+            "error",
+            "DNS policy load error",
+            err instanceof Error ? err.message : undefined,
+          );
+        }
+      } finally {
+        setLoading(false);
       }
-      setConfig(data.config);
-    } catch (err) {
-      pushToast(
-        "error",
-        "DNS policy load error",
-        err instanceof Error ? err.message : undefined,
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [pushToast]);
+    },
+    [pushToast],
+  );
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimePoll(() => load(true), 10000);
 
   const persist = async (next: DnsConfigDoc) => {
     setSaving(true);
@@ -108,15 +136,18 @@ export function DnsShieldModule({
         }
         description="Manage DoH, DoT, and DoQ (RFC 9250) resolver presets, HaGeZi blocklists, cache TTL bounds, and Gaming Mode defaults. Users always control their own client privacy settings."
         actions={
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => void persist(config)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
-          >
-            <Save className="h-3.5 w-3.5" />
-            {saving ? "Saving..." : "Save DNS Policy"}
-          </button>
+          <>
+            <LiveBadge intervalSeconds={10} />
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void persist(config)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+            >
+              <Save className="h-3.5 w-3.5" />
+              {saving ? "Saving..." : "Save DNS Policy"}
+            </button>
+          </>
         }
       />
 
@@ -147,6 +178,59 @@ export function DnsShieldModule({
           tone="neutral"
         />
       </div>
+
+      {view === "overview" && liveStats ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <MetricCard
+            label="Consented Lookups (30d)"
+            value={
+              liveStats.daily.length > 0
+                ? liveStats.daily
+                    .reduce((a, d) => a + (d.total_queries ?? 0), 0)
+                    .toLocaleString()
+                : "N/A"
+            }
+            sub="Aggregate consented queries"
+            tone="blue"
+          />
+          <MetricCard
+            label="Blocked Lookups (30d)"
+            value={
+              liveStats.daily.length > 0
+                ? liveStats.daily
+                    .reduce((a, d) => a + (d.blocked_queries ?? 0), 0)
+                    .toLocaleString()
+                : "N/A"
+            }
+            sub="Blocklist interventions"
+            tone="amber"
+          />
+          <MetricCard
+            label="DNS Cache Hits (30d)"
+            value={
+              liveStats.daily.length > 0
+                ? liveStats.daily
+                    .reduce((a, d) => a + (d.cache_hits ?? 0), 0)
+                    .toLocaleString()
+                : "N/A"
+            }
+            sub="Served directly from memory"
+            tone="green"
+          />
+          <MetricCard
+            label="DNS Engine Errors (30d)"
+            value={
+              liveStats.daily.length > 0
+                ? liveStats.daily
+                    .reduce((a, d) => a + (d.errors ?? 0), 0)
+                    .toLocaleString()
+                : "N/A"
+            }
+            sub="Upstream timeout / SERVFAIL"
+            tone="neutral"
+          />
+        </div>
+      ) : null}
 
       {/* Protocols & Cache / Gaming Policy */}
       {(view === "overview" || view === "rules") ? (

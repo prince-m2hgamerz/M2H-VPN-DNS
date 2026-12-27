@@ -1,0 +1,534 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import 'app_config.dart';
+import 'dns_shield_controller.dart';
+import 'preferences_controller.dart';
+import 'tunnel_controller.dart';
+
+typedef TelemetryTransport = Future<TelemetryHttpResult> Function(
+  Uri uri,
+  Map<String, String> headers,
+  String jsonBody,
+);
+
+class TelemetryHttpResult {
+  const TelemetryHttpResult(this.statusCode, this.body);
+  final int statusCode;
+  final String body;
+}
+
+/// Strictly opt-in, privacy-transparent operational telemetry client.
+///
+/// - Disabled (`consentTelemetry == false`, `consentDnsAnalytics == false`) by default.
+/// - Never logs browsing URLs, passwords, message payloads, or hardware identifiers.
+/// - DNS aggregate domain counts are never linked to `device_id`.
+class TelemetryController extends ChangeNotifier {
+  TelemetryController({
+    required TunnelController tunnel,
+    required DnsShieldController dnsShield,
+    required PreferencesController preferences,
+    FlutterSecureStorage? storage,
+    TelemetryTransport? transport,
+  }) : _tunnel = tunnel,
+       _dnsShield = dnsShield,
+       _preferences = preferences,
+       _storage = storage ?? const FlutterSecureStorage(),
+       _transport = transport ?? _defaultTransport;
+
+  static const _kDeviceIdKey = 'm2h.privacy.device_id';
+  static const _kConsentTelemetryKey = 'm2h.privacy.consent_telemetry';
+  static const _kConsentDnsKey = 'm2h.privacy.consent_dns_analytics';
+  static const _kConsentedAtKey = 'm2h.privacy.consented_at';
+  static const _kPolicyVersionKey = 'm2h.privacy.policy_version';
+
+  static final RegExp _hostnameRegex = RegExp(
+    r'^[a-zA-Z0-9.-]{1,253}\.[a-zA-Z]{2,24}$',
+  );
+
+  final TunnelController _tunnel;
+  final DnsShieldController _dnsShield;
+  final PreferencesController _preferences;
+  final FlutterSecureStorage _storage;
+  final TelemetryTransport _transport;
+  final Object _dnsTelemetryOwner = Object();
+
+  String _deviceId = '';
+  bool _consentTelemetry = false;
+  bool _consentDnsAnalytics = false;
+  String? _consentedAt;
+  String _policyVersion = AppConfig.privacyPolicyVersion;
+  bool _revokedByServer = false;
+  bool _busy = false;
+  DateTime? _lastSyncedAt;
+  String? _lastSyncError;
+
+  TunnelPhase _lastTunnelPhase = TunnelPhase.disconnected;
+  int _sessionTxBytes = 0;
+  int _sessionRxBytes = 0;
+  DateTime? _lastMetricsAt;
+  int _lastDnsSeq = 0;
+  int _lastDnsQueries = 0;
+  int _lastDnsBlocked = 0;
+  int _lastDnsCacheHits = 0;
+
+  Timer? _heartbeatTimer;
+  Timer? _dnsBatchTimer;
+  bool _initialized = false;
+
+  String get deviceId => _deviceId;
+  bool get consentTelemetry => _consentTelemetry;
+  bool get consentDnsAnalytics => _consentDnsAnalytics;
+  String? get consentedAt => _consentedAt;
+  String get policyVersion => _policyVersion;
+  bool get revokedByServer => _revokedByServer;
+  bool get busy => _busy;
+  DateTime? get lastSyncedAt => _lastSyncedAt;
+  String? get lastSyncError => _lastSyncError;
+  bool get endpointConfigured =>
+      AppConfig.adminTelemetryUrl.isNotEmpty &&
+      AppConfig.telemetryIngestKey.isNotEmpty;
+
+  Future<void> initialize() async {
+    if (_initialized) return;
+    _initialized = true;
+
+    try {
+      _deviceId = (await _storage.read(key: _kDeviceIdKey)) ?? '';
+      _consentTelemetry =
+          (await _storage.read(key: _kConsentTelemetryKey)) == 'true';
+      _consentDnsAnalytics =
+          (await _storage.read(key: _kConsentDnsKey)) == 'true';
+      _consentedAt = await _storage.read(key: _kConsentedAtKey);
+      _policyVersion =
+          (await _storage.read(key: _kPolicyVersionKey)) ??
+          AppConfig.privacyPolicyVersion;
+    } catch (_) {
+      // Storage unavailable (e.g. headless test); leave strict defaults (false).
+    }
+
+    _lastTunnelPhase = _tunnel.snapshot.phase;
+    _tunnel.addListener(_onTunnelChanged);
+    _dnsShield.addListener(_onDnsChanged);
+    _syncTimersAndDnsSubscription();
+    notifyListeners();
+
+    if (_consentTelemetry && _tunnel.isConnected) {
+      unawaited(sendHeartbeatNow());
+    }
+  }
+
+  @override
+  void dispose() {
+    _heartbeatTimer?.cancel();
+    _dnsBatchTimer?.cancel();
+    _tunnel.removeListener(_onTunnelChanged);
+    _dnsShield.removeListener(_onDnsChanged);
+    _dnsShield.releaseTelemetry(_dnsTelemetryOwner);
+    super.dispose();
+  }
+
+  Future<void> setTelemetryConsent(bool enabled) async {
+    if (_consentTelemetry == enabled) return;
+    _consentTelemetry = enabled;
+    _lastSyncError = null;
+    _revokedByServer = false;
+
+    if (enabled) {
+      if (_deviceId.isEmpty) {
+        _deviceId = _generateRandomDeviceId();
+        await _safeWrite(_kDeviceIdKey, _deviceId);
+      }
+      _consentedAt ??= DateTime.now().toUtc().toIso8601String();
+      _policyVersion = AppConfig.privacyPolicyVersion;
+      await _safeWrite(_kConsentTelemetryKey, 'true');
+      await _safeWrite(_kConsentedAtKey, _consentedAt!);
+      await _safeWrite(_kPolicyVersionKey, _policyVersion);
+    } else {
+      _consentDnsAnalytics = false;
+      await _safeWrite(_kConsentTelemetryKey, 'false');
+      await _safeWrite(_kConsentDnsKey, 'false');
+    }
+
+    _syncTimersAndDnsSubscription();
+    notifyListeners();
+
+    if (enabled) {
+      await sendHeartbeatNow();
+    }
+  }
+
+  Future<void> setDnsAnalyticsConsent(bool enabled) async {
+    if (!_consentTelemetry && enabled) {
+      await setTelemetryConsent(true);
+    }
+    if (_consentDnsAnalytics == enabled) return;
+    _consentDnsAnalytics = enabled;
+    _lastSyncError = null;
+    await _safeWrite(_kConsentDnsKey, enabled ? 'true' : 'false');
+    _syncTimersAndDnsSubscription();
+    notifyListeners();
+
+    if (_consentTelemetry) {
+      await sendHeartbeatNow();
+    }
+  }
+
+  Future<bool> withdrawAndDeleteServerData({
+    String reason = 'User requested deletion from app settings',
+  }) async {
+    _busy = true;
+    _lastSyncError = null;
+    notifyListeners();
+
+    var sent = false;
+    try {
+      if (_deviceId.isNotEmpty && endpointConfigured) {
+        final payload = <String, dynamic>{
+          'kind': 'consent_withdrawal_or_delete',
+          'device_id': _deviceId,
+          'reason': reason,
+        };
+        final res = await _postJson(payload);
+        sent = res != null && res.statusCode >= 200 && res.statusCode < 300;
+      }
+      _consentTelemetry = false;
+      _consentDnsAnalytics = false;
+      _consentedAt = null;
+      _revokedByServer = false;
+      _deviceId = _generateRandomDeviceId();
+      await _safeWrite(_kConsentTelemetryKey, 'false');
+      await _safeWrite(_kConsentDnsKey, 'false');
+      await _safeWrite(_kDeviceIdKey, _deviceId);
+      _syncTimersAndDnsSubscription();
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+    return sent;
+  }
+
+  void _onTunnelChanged() {
+    final metrics = _tunnel.metrics;
+    final now = DateTime.now();
+    if (_tunnel.isConnected && metrics != null && metrics.ok) {
+      if (_lastMetricsAt != null) {
+        final elapsedSecs = max(
+          0,
+          now.difference(_lastMetricsAt!).inMilliseconds / 1000.0,
+        );
+        if (elapsedSecs <= 10) {
+          _sessionTxBytes += (metrics.upBps * elapsedSecs).round();
+          _sessionRxBytes += (metrics.downBps * elapsedSecs).round();
+        }
+      }
+      _lastMetricsAt = now;
+    } else if (!_tunnel.isConnected) {
+      _lastMetricsAt = null;
+    }
+
+    final phase = _tunnel.snapshot.phase;
+    if (phase != _lastTunnelPhase) {
+      if (phase == TunnelPhase.connected &&
+          _lastTunnelPhase == TunnelPhase.disconnected) {
+        _sessionTxBytes = 0;
+        _sessionRxBytes = 0;
+        _lastMetricsAt = now;
+      }
+      _lastTunnelPhase = phase;
+      _syncTimersAndDnsSubscription();
+      if (_consentTelemetry &&
+          (phase == TunnelPhase.connected ||
+              phase == TunnelPhase.reconnecting ||
+              phase == TunnelPhase.disconnected ||
+              phase == TunnelPhase.error)) {
+        unawaited(sendHeartbeatNow());
+      }
+    }
+  }
+
+  void _onDnsChanged() {
+    _syncTimersAndDnsSubscription();
+  }
+
+  void _syncTimersAndDnsSubscription() {
+    if (_consentTelemetry && _tunnel.isConnected) {
+      _heartbeatTimer ??= Timer.periodic(
+        const Duration(seconds: 15),
+        (_) => unawaited(sendHeartbeatNow()),
+      );
+    } else {
+      _heartbeatTimer?.cancel();
+      _heartbeatTimer = null;
+    }
+
+    if (_consentTelemetry && _consentDnsAnalytics && _dnsShield.isConnected) {
+      _dnsShield.acquireTelemetry(_dnsTelemetryOwner);
+      _dnsBatchTimer ??= Timer.periodic(
+        const Duration(seconds: 25),
+        (_) => unawaited(flushDnsAnalyticsBatch()),
+      );
+    } else {
+      _dnsBatchTimer?.cancel();
+      _dnsBatchTimer = null;
+      _dnsShield.releaseTelemetry(_dnsTelemetryOwner);
+    }
+  }
+
+  Future<bool> sendHeartbeatNow() async {
+    if (!_consentTelemetry || _deviceId.isEmpty || !endpointConfigured) {
+      return false;
+    }
+
+    final status = _tunnel.status;
+    final phase = _tunnel.snapshot.phase;
+    final vpnStatus = switch (phase) {
+      TunnelPhase.connected => 'connected',
+      TunnelPhase.reconnecting || TunnelPhase.connecting => 'reconnecting',
+      _ => 'disconnected',
+    };
+
+    final selectedId = _preferences.value.selectedNodeId.isNotEmpty
+        ? _preferences.value.selectedNodeId
+        : (status?.location.isNotEmpty == true ? status!.location : null);
+    final serverName = (status?.exitCountry != null && status?.exitCity != null)
+        ? '${status!.exitCountry} · ${status.exitCity}'
+        : (status?.location.isNotEmpty == true ? status!.location : null);
+
+    final payload = <String, dynamic>{
+      'kind': 'device_heartbeat',
+      'device_id': _deviceId,
+      'platform': !kIsWeb && Platform.isWindows ? 'windows' : 'android',
+      'device_model': _safeDeviceModel(),
+      'os_version': _safeOsVersion(),
+      'app_version': AppConfig.version,
+      'vpn_status': vpnStatus,
+      'selected_server_id': selectedId,
+      'server_name': serverName,
+      'protocol': normalizeProtocol(status?.protocol),
+      'double_hop': _preferences.value.tunnelMode == 'double_hop',
+      'latency_ms': null,
+      'auto_heal_count': 0,
+      'consent_telemetry': true,
+      'consent_dns_analytics': _consentDnsAnalytics,
+      'policy_version': _policyVersion,
+      'tx_bytes': _sessionTxBytes,
+      'rx_bytes': _sessionRxBytes,
+      'last_error': phase == TunnelPhase.error
+          ? (_tunnel.snapshot.message ?? _tunnel.snapshot.errorCode)
+          : null,
+    };
+
+    final res = await _postJson(payload);
+    if (res == null) return false;
+    if (res.statusCode == 403) {
+      _revokedByServer = true;
+      _lastSyncError = 'Device access was revoked by administrator.';
+      notifyListeners();
+      if (_tunnel.isConnected) {
+        unawaited(_tunnel.disconnect());
+      }
+      return false;
+    }
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      _lastSyncedAt = DateTime.now();
+      _lastSyncError = null;
+      notifyListeners();
+      return true;
+    }
+    _lastSyncError = 'Telemetry rejected (${res.statusCode})';
+    notifyListeners();
+    return false;
+  }
+
+  Future<bool> flushDnsAnalyticsBatch() async {
+    if (!_consentTelemetry ||
+        !_consentDnsAnalytics ||
+        !_dnsShield.isConnected ||
+        !endpointConfigured) {
+      return false;
+    }
+
+    final events = _dnsShield.events;
+    final freshEvents = events
+        .where((e) => e.seq > _lastDnsSeq)
+        .toList(growable: false);
+
+    final domainMap = <String, _DomainBucket>{};
+    var latencySumMs = 0.0;
+    var latencyCount = 0;
+
+    for (final entry in freshEvents) {
+      if (entry.seq > _lastDnsSeq) _lastDnsSeq = entry.seq;
+      final host = entry.domain.trim().toLowerCase();
+      if (!_hostnameRegex.hasMatch(host)) continue;
+
+      final bucket = domainMap.putIfAbsent(host, () => _DomainBucket());
+      bucket.total += 1;
+      if (entry.decision == 'blocked') {
+        bucket.blocked += 1;
+        bucket.category = 'blocked';
+      }
+      latencySumMs += entry.latencyUs / 1000.0;
+      latencyCount += 1;
+    }
+
+    // Track cumulative deltas if native query counter moved ahead
+    final qDelta = max(0, _dnsShield.queries - _lastDnsQueries);
+    final bDelta = max(0, _dnsShield.blocked - _lastDnsBlocked);
+    final cDelta = max(0, _dnsShield.cacheHits - _lastDnsCacheHits);
+    _lastDnsQueries = _dnsShield.queries;
+    _lastDnsBlocked = _dnsShield.blocked;
+    _lastDnsCacheHits = _dnsShield.cacheHits;
+
+    if (domainMap.isEmpty) {
+      return false;
+    }
+
+    final sortedDomains = domainMap.entries.toList()
+      ..sort((a, b) => b.value.total.compareTo(a.value.total));
+    final capped = sortedDomains.take(80).toList(growable: false);
+
+    final avgLatencyMs = latencyCount > 0
+        ? (latencySumMs / latencyCount).roundToDouble()
+        : (_dnsShield.avgCachedLatencyUs / 1000.0);
+
+    final payload = <String, dynamic>{
+      'kind': 'dns_aggregate_batch',
+      'consent_dns_analytics': true,
+      'policy_version': _policyVersion,
+      'protocol': normalizeDnsProtocol(_dnsShield.transport),
+      'upstream_name': _dnsShield.resolver.isNotEmpty
+          ? _dnsShield.resolver
+          : 'M2H Shield',
+      'cache_hits': cDelta > 0
+          ? cDelta
+          : freshEvents.where((e) => e.decision == 'cached').length,
+      'errors': freshEvents
+          .where((e) => e.decision == 'error' || e.decision == 'failed')
+          .length,
+      'avg_latency_ms': avgLatencyMs.clamp(0, 10000),
+      'domains': [
+        for (final item in capped)
+          {
+            'domain': item.key,
+            'total_count': min(item.value.total, 10000),
+            'blocked_count': min(
+              item.value.blocked + (qDelta == 0 && bDelta == 0 ? 0 : 0),
+              item.value.total,
+            ),
+            'category': item.value.category,
+          },
+      ],
+    };
+
+    final res = await _postJson(payload);
+    if (res != null && res.statusCode >= 200 && res.statusCode < 300) {
+      _lastSyncedAt = DateTime.now();
+      notifyListeners();
+      return true;
+    }
+    return false;
+  }
+
+  Future<TelemetryHttpResult?> _postJson(Map<String, dynamic> body) async {
+    final uri = Uri.tryParse(AppConfig.adminTelemetryUrl);
+    if (uri == null || uri.scheme != 'https') return null;
+
+    try {
+      return await _transport(
+        uri,
+        {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${AppConfig.telemetryIngestKey}',
+        },
+        jsonEncode(body),
+      );
+    } catch (err) {
+      _lastSyncError = 'Telemetry unreachable';
+      debugPrint('Telemetry transport error: $err');
+      return null;
+    }
+  }
+
+  static Future<TelemetryHttpResult> _defaultTransport(
+    Uri uri,
+    Map<String, String> headers,
+    String jsonBody,
+  ) async {
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 6);
+    try {
+      final req = await client.postUrl(uri);
+      headers.forEach((k, v) => req.headers.set(k, v));
+      req.write(jsonBody);
+      final res = await req.close().timeout(const Duration(seconds: 8));
+      final text = await res.transform(utf8.decoder).join();
+      return TelemetryHttpResult(res.statusCode, text);
+    } finally {
+      client.close(force: false);
+    }
+  }
+
+  static String? normalizeProtocol(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    final clean = raw.trim().toLowerCase().replaceAll('-', '_').replaceAll(' ', '_');
+    return switch (clean) {
+      'masque' || 'warp' || 'cloudflare_warp' => 'masque',
+      'wireguard' || 'wg' => 'wireguard',
+      'vless_reality' || 'vless' || 'reality' => 'vless_reality',
+      'hysteria2' || 'hysteria' || 'hy2' => 'hysteria2',
+      'tuic' => 'tuic',
+      'shadowsocks' || 'ss' => 'shadowsocks',
+      'trojan' => 'trojan',
+      'openvpn_vpngate' || 'openvpn' || 'vpngate' => 'openvpn_vpngate',
+      _ => null,
+    };
+  }
+
+  static String normalizeDnsProtocol(String? raw) {
+    final clean = (raw ?? '').trim().toLowerCase();
+    if (clean.contains('doq') || clean.contains('quic')) return 'doq';
+    if (clean.contains('dot') || clean.contains('tls')) return 'dot';
+    return 'doh';
+  }
+
+  static String _generateRandomDeviceId() {
+    final rng = Random.secure();
+    final bytes = List<int>.generate(12, (_) => rng.nextInt(256));
+    final hex = bytes
+        .map((b) => b.toRadixString(16).padLeft(2, '0'))
+        .join();
+    return 'm2h-$hex';
+  }
+
+  static String _safeDeviceModel() {
+    if (kIsWeb) return 'Web';
+    if (Platform.isAndroid) return 'Android Device';
+    if (Platform.isWindows) return 'Windows PC';
+    return Platform.operatingSystem;
+  }
+
+  static String _safeOsVersion() {
+    if (kIsWeb) return 'Web';
+    final raw = Platform.operatingSystemVersion;
+    return raw.length > 36 ? raw.substring(0, 36) : raw;
+  }
+
+  Future<void> _safeWrite(String key, String value) async {
+    try {
+      await _storage.write(key: key, value: value);
+    } catch (_) {}
+  }
+}
+
+class _DomainBucket {
+  int total = 0;
+  int blocked = 0;
+  String category = 'general';
+}

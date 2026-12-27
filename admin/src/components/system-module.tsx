@@ -7,6 +7,7 @@ import {
   DataTable,
   PageHeader,
   StatusBadge,
+  useRealtimePoll,
   useToast,
   type ColumnDef,
 } from "@/components/ui";
@@ -96,6 +97,23 @@ export function SystemModule({
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimePoll(
+    async () => {
+      if (view !== "audit") return;
+      const res = await fetch("/api/admin/users", { cache: "no-store" });
+      if (res.ok) {
+        const usrJson = (await res.json()) as {
+          users: AdminUserProfile[];
+          auditLogs: AuditLogEntry[];
+        };
+        setUsers(usrJson.users || []);
+        setAuditLogs(usrJson.auditLogs || []);
+      }
+    },
+    12000,
+    view === "audit",
+  );
 
   const saveConfig = async (totpCode?: string) => {
     if (!config) return;

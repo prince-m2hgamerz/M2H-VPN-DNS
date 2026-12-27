@@ -16,6 +16,7 @@ import 'core/fastest_controller.dart';
 import 'core/firewall_controller.dart';
 import 'core/preferences_controller.dart';
 import 'core/private_vault_controller.dart';
+import 'core/telemetry_controller.dart';
 import 'core/theme_controller.dart';
 import 'core/tunnel_controller.dart';
 import 'core/windows_controller.dart';
@@ -94,6 +95,9 @@ class _M2hAppState extends State<M2hApp> {
         ),
         ChangeNotifierProvider<DnsShieldController>.value(
           value: services.dnsShield,
+        ),
+        ChangeNotifierProvider<TelemetryController>.value(
+          value: services.telemetry,
         ),
         ChangeNotifierProvider<FastestController>.value(
           value: services.fastest,

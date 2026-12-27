@@ -13,6 +13,7 @@ import {
   MetricCard,
   PageHeader,
   StatusBadge,
+  useRealtimePoll,
   useToast,
   type ColumnDef,
 } from "@/components/ui";
@@ -76,27 +77,34 @@ export function ReleasesModule({
     deadline_utc: "2027-12-31T23:59:59Z",
   });
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/releases", { cache: "no-store" });
-      const json = (await res.json()) as ReleasesResponse & { error?: string };
-      if (!res.ok) throw new Error(json.error || "Failed to load releases");
-      setData(json);
-    } catch (err) {
-      pushToast(
-        "error",
-        "Failed to load releases",
-        err instanceof Error ? err.message : undefined,
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [pushToast]);
+  const load = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const res = await fetch("/api/admin/releases", { cache: "no-store" });
+        const json = (await res.json()) as ReleasesResponse & { error?: string };
+        if (!res.ok) throw new Error(json.error || "Failed to load releases");
+        setData(json);
+      } catch (err) {
+        if (!silent) {
+          pushToast(
+            "error",
+            "Failed to load releases",
+            err instanceof Error ? err.message : undefined,
+          );
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [pushToast],
+  );
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimePoll(() => load(true), 15000, !modalOpen && !confirmPublish);
 
   const submitRelease = async (
     action: "save_draft" | "publish_feed",

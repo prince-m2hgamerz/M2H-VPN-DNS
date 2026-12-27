@@ -46,9 +46,14 @@ export async function GET(req: Request) {
   await ensureFirestoreSeeded();
   const db = getAdminDb();
 
-  const [cfgSnap, dailySnap, domainSnap] = await Promise.all([
+  const [cfgSnap, dailySnap, hourlySnap, domainSnap] = await Promise.all([
     db.collection("dns_config").doc("default").get(),
     db.collection("dns_analytics_daily").orderBy("date", "desc").limit(30).get(),
+    db
+      .collection("dns_analytics_hourly")
+      .orderBy("hour", "desc")
+      .limit(24)
+      .get(),
     db
       .collection("dns_domain_aggregates")
       .orderBy("total_count", "desc")
@@ -66,11 +71,30 @@ export async function GET(req: Request) {
         last_seen_date: string;
       },
   );
+  const daily = dailySnap.docs.map((d) => d.data() as Record<string, unknown>).reverse();
+  const hourly = hourlySnap.docs.map((d) => d.data() as Record<string, unknown>).reverse();
+
+  const protocolBreakdown = [
+    {
+      protocol: "doh",
+      queries: daily.reduce((a, d) => a + Number(d.protocol_doh ?? 0), 0),
+    },
+    {
+      protocol: "dot",
+      queries: daily.reduce((a, d) => a + Number(d.protocol_dot ?? 0), 0),
+    },
+    {
+      protocol: "doq",
+      queries: daily.reduce((a, d) => a + Number(d.protocol_doq ?? 0), 0),
+    },
+  ];
 
   return NextResponse.json({
     config: cfgSnap.data() as DnsConfigDoc,
     analytics: {
-      daily: dailySnap.docs.map((d) => d.data()).reverse(),
+      daily,
+      hourly,
+      protocolBreakdown,
       topRequested: [...domains]
         .sort((a, b) => b.total_count - a.total_count)
         .slice(0, 20),

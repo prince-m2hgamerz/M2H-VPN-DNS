@@ -8,6 +8,7 @@ import {
   MetricCard,
   PageHeader,
   StatusBadge,
+  useRealtimePoll,
   useToast,
   type ColumnDef,
 } from "@/components/ui";
@@ -38,30 +39,41 @@ export function ServersModule({
   }>({ open: false, mode: "disable", server: null });
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/servers", { cache: "no-store" });
-      const data = (await res.json()) as {
-        servers?: VpnServerRecord[];
-        error?: string;
-      };
-      if (!res.ok) throw new Error(data.error || "Failed to load servers");
-      setServers(data.servers ?? []);
-    } catch (err) {
-      pushToast(
-        "error",
-        "Failed to load VPN servers",
-        err instanceof Error ? err.message : undefined,
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [pushToast]);
+  const load = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const res = await fetch("/api/admin/servers", { cache: "no-store" });
+        const data = (await res.json()) as {
+          servers?: VpnServerRecord[];
+          error?: string;
+        };
+        if (!res.ok) throw new Error(data.error || "Failed to load servers");
+        setServers(data.servers ?? []);
+      } catch (err) {
+        if (!silent) {
+          pushToast(
+            "error",
+            "Failed to load VPN servers",
+            err instanceof Error ? err.message : undefined,
+          );
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [pushToast],
+  );
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimePoll(
+    () => load(true),
+    15000,
+    !editModalOpen && !confirmState.open,
+  );
 
   const filtered = useMemo(() => {
     return servers.filter((s) => {

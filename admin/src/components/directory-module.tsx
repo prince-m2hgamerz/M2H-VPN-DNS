@@ -15,6 +15,7 @@ import {
   MetricCard,
   PageHeader,
   StatusBadge,
+  useRealtimePoll,
   useToast,
   type ColumnDef,
 } from "@/components/ui";
@@ -57,27 +58,34 @@ export function DirectoryModule({
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/manifest", { cache: "no-store" });
-      const json = (await res.json()) as ManifestResponse & { error?: string };
-      if (!res.ok) throw new Error(json.error || "Failed to load manifest");
-      setData(json);
-    } catch (err) {
-      pushToast(
-        "error",
-        "Directory fetch error",
-        err instanceof Error ? err.message : undefined,
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [pushToast]);
+  const load = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const res = await fetch("/api/admin/manifest", { cache: "no-store" });
+        const json = (await res.json()) as ManifestResponse & { error?: string };
+        if (!res.ok) throw new Error(json.error || "Failed to load manifest");
+        setData(json);
+      } catch (err) {
+        if (!silent) {
+          pushToast(
+            "error",
+            "Directory fetch error",
+            err instanceof Error ? err.message : undefined,
+          );
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [pushToast],
+  );
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useRealtimePoll(() => load(true), 15000, !signModalOpen && !rollbackId);
 
   const executeSignPublish = async (totpCode?: string) => {
     setBusy(true);
