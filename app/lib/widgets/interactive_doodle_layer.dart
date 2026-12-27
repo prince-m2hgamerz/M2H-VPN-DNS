@@ -215,17 +215,8 @@ class _InteractiveDoodleLayerState extends State<InteractiveDoodleLayer>
   }
 
   void _sync() {
-    final disableAnimations =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final runAmbient =
-        !_inWidgetTest &&
-        widget.active &&
-        widget.motion &&
-        !disableAnimations &&
-        (_lifecycle?.foreground ?? true);
-    if (runAmbient && !_ambient.isAnimating) {
-      _ambient.repeat();
-    } else if (!runAmbient && _ambient.isAnimating) {
+    // Keep doodles anchored at fixed positions (draggable without continuous floating)
+    if (_ambient.isAnimating) {
       _ambient.stop();
     }
   }
@@ -305,16 +296,9 @@ class _InteractiveDoodleLayerState extends State<InteractiveDoodleLayer>
     required double timeRad,
     required bool light,
   }) {
-    final floatX = item.dragging || !widget.motion
-        ? 0.0
-        : math.cos(timeRad * 0.8 + item.phase) * 3.5;
-    final floatY = item.dragging || !widget.motion
-        ? 0.0
-        : math.sin(timeRad + item.phase) * item.bobAmp;
-    final rot = item.baseAngle +
-        (item.dragging || !widget.motion
-            ? 0.0
-            : math.sin(timeRad * 0.9 + item.phase) * 0.10);
+    const double floatX = 0.0;
+    const double floatY = 0.0;
+    final rot = item.baseAngle;
 
     final half = item.size / 2;
     final left = ((item.nx * width) - half + floatX)

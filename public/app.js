@@ -515,10 +515,11 @@
     let W = stage.clientWidth || 1200;
     let H = stage.clientHeight || 720;
     let rafId = null;
-    let startTime = performance.now();
+    let awakeTicks = 90;
 
     const getBounds = () => stage.getBoundingClientRect();
-    const wake = () => {
+    const wake = (ticks = 90) => {
+      awakeTicks = Math.max(awakeTicks, ticks);
       if (!rafId && !document.hidden) rafId = window.requestAnimationFrame(step);
     };
 
@@ -612,9 +613,8 @@
       });
     });
 
-    function step(now) {
+    function step() {
       rafId = null;
-      const elapsed = now - startTime;
       const phoneRect = phone ? phone.getBoundingClientRect() : null;
       const stageRect = stage.getBoundingClientRect();
       const phoneBox = phoneRect
@@ -625,65 +625,61 @@
           }
         : null;
 
+      let anyMoving = false;
       for (let i = 0; i < bodies.length; i += 1) {
         const b = bodies[i];
-        const floatX = Math.cos(elapsed * b.bobSpeed * 0.72 + b.phase) * 3.5;
-        const floatY = Math.sin(elapsed * b.bobSpeed + b.phase) * b.bobAmp;
-        const floatRot = Math.sin(elapsed * b.bobSpeed * 0.9 + b.phase) * 0.08;
+        const restAngle = ((i % 7) - 3) * 0.14;
 
         if (!b.dragging) {
-          // Gentle attraction to current home + buoyant float
-          b.vx += (b.homeX + floatX - b.x) * 0.032;
-          b.vy += (b.homeY + floatY - b.y) * 0.032;
-
-          if (pointerX > -5000) {
-            const dx = b.x - pointerX;
-            const dy = b.y - pointerY;
-            const dist = Math.hypot(dx, dy);
-            if (dist < 120 && dist > 1) {
-              const push = ((1 - dist / 120) ** 2) * 1.4;
-              b.vx += (dx / dist) * push;
-              b.vy += (dy / dist) * push;
-              b.va += (dx / dist) * 0.012;
-            }
-          }
+          b.vx += (b.homeX - b.x) * 0.08;
+          b.vy += (b.homeY - b.y) * 0.08;
 
           if (phoneBox && b.x > phoneBox.left && b.x < phoneBox.right && b.y > phoneBox.top) {
             const mid = (phoneBox.left + phoneBox.right) / 2;
             b.vx += b.x < mid ? -1.4 : 1.4;
           }
 
-          b.vx *= 0.88;
-          b.vy *= 0.88;
-          b.va *= 0.90;
+          b.vx *= 0.82;
+          b.vy *= 0.82;
+          b.va *= 0.85;
 
           b.x += b.vx;
           b.y += b.vy;
-          b.angle += b.va;
-          b.angle += (floatRot - b.angle) * 0.03;
+          b.angle += b.va + (restAngle - b.angle) * 0.08;
 
           if (b.x < b.r + 8) {
             b.x = b.r + 8;
             b.homeX = b.x;
-            b.vx = Math.abs(b.vx) * 0.6;
+            b.vx = Math.abs(b.vx) * 0.5;
           } else if (b.x > W - b.r - 8) {
             b.x = W - b.r - 8;
             b.homeX = b.x;
-            b.vx = -Math.abs(b.vx) * 0.6;
+            b.vx = -Math.abs(b.vx) * 0.5;
           }
 
           if (b.y < b.r + 8) {
             b.y = b.r + 8;
             b.homeY = b.y;
-            b.vy = Math.abs(b.vy) * 0.6;
+            b.vy = Math.abs(b.vy) * 0.5;
           } else if (b.y > H - b.r - 8) {
             b.y = H - b.r - 8;
             b.homeY = b.y;
-            b.vy = -Math.abs(b.vy) * 0.55;
+            b.vy = -Math.abs(b.vy) * 0.5;
           }
+
+          if (
+            Math.abs(b.homeX - b.x) > 0.2 ||
+            Math.abs(b.homeY - b.y) > 0.2 ||
+            Math.abs(b.vx) > 0.08 ||
+            Math.abs(b.vy) > 0.08
+          ) {
+            anyMoving = true;
+          }
+        } else {
+          anyMoving = true;
         }
 
-        b.squash *= 0.84;
+        b.squash *= 0.82;
         if (b.squash < 0.002) b.squash = 0;
         const scaleDrag = b.dragging ? 1.12 : 1;
         const sx = (scaleDrag * (1 + b.squash)).toFixed(3);
@@ -691,20 +687,21 @@
         b.el.style.transform = `translate3d(${(b.x - b.r).toFixed(1)}px, ${(b.y - b.r).toFixed(1)}px, 0) rotate(${b.angle.toFixed(3)}rad) scale(${sx}, ${sy})`;
       }
 
-      if (!document.hidden) {
+      awakeTicks = Math.max(0, awakeTicks - 1);
+      if ((anyMoving || awakeTicks > 0) && !document.hidden) {
         rafId = window.requestAnimationFrame(step);
       }
     }
 
-    wake();
-    document.addEventListener('visibilitychange', wake);
+    wake(60);
+    document.addEventListener('visibilitychange', () => wake(20));
     window.addEventListener('resize', () => {
       createBodies();
-      wake();
+      wake(60);
     });
   }
 
-  /* ------ Document-anchored draggable floating margin doodles (scroll with page) */
+  /* ------ Document-anchored fixed-position draggable margin doodles */
   function setupAmbientDoodles() {
     if (reducedMotion.matches) return;
     const mainEl = document.getElementById('main') || document.body;
@@ -716,7 +713,7 @@
     const isHome = Boolean(document.querySelector('[data-playground]'));
     const bodies = [];
     let rafId = null;
-    const startTime = performance.now();
+    let awakeTicks = 20;
 
     const getBounds = () => {
       const rect = host.getBoundingClientRect();
@@ -728,7 +725,8 @@
       };
     };
 
-    const wake = () => {
+    const wake = (ticks = 45) => {
+      awakeTicks = Math.max(awakeTicks, ticks);
       if (!rafId && !document.hidden) rafId = window.requestAnimationFrame(step);
     };
 
@@ -779,64 +777,69 @@
           vx: 0,
           vy: 0,
           angle: ((i % 5) - 2) * 0.08,
+          restAngle: ((i % 5) - 2) * 0.08,
           va: 0,
           squash: 0,
-          phase: i * 1.15,
-          bobAmp: 5 + (i % 3) * 1.8,
-          bobSpeed: 0.00095 + (i % 4) * 0.0002,
           dragging: false,
           pointerId: null,
         };
-        attachDraggablePhysics(b, getBounds, wake);
+        attachDraggablePhysics(b, getBounds, () => wake(45));
         bodies.push(b);
       });
     };
 
     populate();
 
-    function step(now) {
+    function step() {
       rafId = null;
-      const elapsed = now - startTime;
       const vw = host.clientWidth || window.innerWidth || 1200;
       const docH = Math.max(host.clientHeight, mainEl.scrollHeight, window.innerHeight || 900);
+      let anyMoving = false;
 
       for (let i = 0; i < bodies.length; i += 1) {
         const b = bodies[i];
-        const fx = Math.cos(elapsed * b.bobSpeed * 0.78 + b.phase) * 4.5;
-        const fy = Math.sin(elapsed * b.bobSpeed + b.phase) * b.bobAmp;
-        const frot = Math.sin(elapsed * b.bobSpeed * 0.9 + b.phase) * 0.11;
-
         if (!b.dragging) {
-          b.vx += (b.homeX + fx - b.x) * 0.036;
-          b.vy += (b.homeY + fy - b.y) * 0.036;
-          b.vx *= 0.87;
-          b.vy *= 0.87;
-          b.va *= 0.89;
+          b.vx += (b.homeX - b.x) * 0.08;
+          b.vy += (b.homeY - b.y) * 0.08;
+          b.vx *= 0.82;
+          b.vy *= 0.82;
+          b.va *= 0.84;
           b.x += b.vx;
           b.y += b.vy;
-          b.angle += b.va + (frot - b.angle) * 0.03;
+          b.angle += b.va + (b.restAngle - b.angle) * 0.08;
 
           if (b.x < b.r + 4) {
             b.x = b.r + 4;
             b.homeX = b.x;
-            b.vx = Math.abs(b.vx) * 0.55;
+            b.vx = Math.abs(b.vx) * 0.5;
           } else if (b.x > vw - b.r - 4) {
             b.x = vw - b.r - 4;
             b.homeX = b.x;
-            b.vx = -Math.abs(b.vx) * 0.55;
+            b.vx = -Math.abs(b.vx) * 0.5;
           }
           if (b.y < b.r + 8) {
             b.y = b.r + 8;
             b.homeY = b.y;
-            b.vy = Math.abs(b.vy) * 0.55;
+            b.vy = Math.abs(b.vy) * 0.5;
           } else if (b.y > docH - b.r - 8) {
             b.y = docH - b.r - 8;
             b.homeY = b.y;
-            b.vy = -Math.abs(b.vy) * 0.55;
+            b.vy = -Math.abs(b.vy) * 0.5;
           }
+
+          if (
+            Math.abs(b.homeX - b.x) > 0.2 ||
+            Math.abs(b.homeY - b.y) > 0.2 ||
+            Math.abs(b.vx) > 0.08 ||
+            Math.abs(b.vy) > 0.08
+          ) {
+            anyMoving = true;
+          }
+        } else {
+          anyMoving = true;
         }
 
-        b.squash *= 0.84;
+        b.squash *= 0.82;
         if (b.squash < 0.002) b.squash = 0;
         const scaleDrag = b.dragging ? 1.15 : 1;
         const sx = (scaleDrag * (1 + b.squash)).toFixed(3);
@@ -844,16 +847,16 @@
         b.el.style.transform = `translate3d(${(b.x - b.r).toFixed(1)}px, ${(b.y - b.r).toFixed(1)}px, 0) rotate(${b.angle.toFixed(3)}rad) scale(${sx}, ${sy})`;
       }
 
-      if (!document.hidden) {
+      awakeTicks = Math.max(0, awakeTicks - 1);
+      if ((anyMoving || awakeTicks > 0) && !document.hidden) {
         rafId = window.requestAnimationFrame(step);
       }
     }
 
-    wake();
-    document.addEventListener('visibilitychange', wake);
+    wake(10);
     window.addEventListener('resize', () => {
       populate();
-      wake();
+      wake(10);
     });
   }
 
