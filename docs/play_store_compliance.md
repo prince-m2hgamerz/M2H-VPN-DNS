@@ -6,12 +6,12 @@
 | --- | --- |
 | App name | M.2.H VPN & DNS |
 | Package / applicationId | `com.m2hwebsolution.vpndns` |
-| Version name / code | `1.1.2` / `4` |
+| Version name / code | `1.1.3` / `5` |
 | Min SDK | 24 (Android 7.0) |
 | Target SDK | 36 (Android 16) |
 | Compile SDK | 37 |
 | Native ABIs | `arm64-v8a` only (64-bit) |
-| Artifact | `dist/releases/v1.1.2/android/m2h-vpndns-v1.1.2-arm64-v8a.aab` (71,560,411 bytes, SHA-256 `749531d905a5cec917b0fcf1ddafd281f69311c7ffe7257f92e766080cbc9812`) |
+| Artifact | `dist/releases/v1.1.3/android/m2h-vpndns-v1.1.3-arm64-v8a.apk` (93,577,935 bytes, SHA-256 `ccb4e7334094839321deb2e45bed1a118568de3148c2bddab364a913d1376b92`); for a Play upload an AAB can be built from the same source with `flutter build appbundle --release --target-platform android-arm64` |
 | Ads | None |
 | Accounts | None |
 | In-app purchases | None |
@@ -76,10 +76,10 @@ The legacy Vesper keystore from the pre-rebrand build is retired, is not used by
 
 ## Pre-upload checklist
 
-1. Build the AAB with `flutter build appbundle --release --target-platform android-arm64` or `powershell -NoProfile -ExecutionPolicy Bypass -File app/tool/build_android_release.ps1` (see `docs/release_publishing.md`).
-2. Confirm the AAB is signed with `b8e94055d6dbad2d9b14a411bff74febef1e65b682db64d8ac11eeba0e55df76`, contains only `lib/arm64-v8a/`, targets SDK 36 and passes `bundletool validate` (`jarsigner -verify` / `keytool -printcert -jarfile`). See `docs/security_audit_report.md` for the verification log of the current artifact.
-3. Run `node app/tool/qa_strings_audit.js <extracted-aab-directory>` and confirm no forbidden plaintext or legacy URLs. The only allowed old-name occurrences in the shipped engine are the pinned third-party binary compatibility namespace `io.vesper.libbox` and the build-machine workspace path embedded in Dart stack-map metadata.
+1. Build the signed arm64 APK with `powershell -NoProfile -ExecutionPolicy Bypass -File app/tool/build_android_release.ps1 -Version 1.1.3` (see `docs/release_publishing.md`); build a Play upload AAB with `cd app && flutter build appbundle --release --target-platform android-arm64`.
+2. Confirm the APK is signed with `b8e94055d6dbad2d9b14a411bff74febef1e65b682db64d8ac11eeba0e55df76`, contains only `lib/arm64-v8a/` and targets SDK 36: `apksigner verify --verbose --print-certs`, `zipalign -c -P 16 -v 4` and `aapt2 dump badging` succeed. For an AAB, use `jarsigner -verify` / `keytool -printcert -jarfile` / `bundletool validate`. See `docs/release_publishing.md` for the v1.1.3 APK verification results and `docs/security_audit_report.md` for the v1.1.2 baseline audit and AAB verification log.
+3. Run `node app/tool/qa_strings_audit.js <extracted-aab-directory>` on a Play AAB and confirm no forbidden plaintext or legacy URLs. The only allowed old-name occurrences in the shipped engine are the pinned third-party binary compatibility namespace `io.vesper.libbox` and the build-machine workspace path embedded in Dart stack-map metadata.
 4. Confirm the public privacy policy is live at `https://m2hvpn.m2hwebsolution.in/privacy` (deployed from `public/privacy.html`, which mirrors `docs/privacy_policy.md`) and paste that URL into Play Console → App content → Privacy policy. The local Markdown file is not itself a public URL.
 5. Complete Data safety, the Foreground Service `specialUse` (VPN) declaration, content rating, target audience and ads declarations. Mention that camera access is optional and used only for on-device QR scanning; no data is collected.
-6. Resolve the Play App Signing certificate-pin decision above **before** rolling out to any track. The AAB delivered with this report is pinned to `b8e94055d6dbad2d9b14a411bff74febef1e65b682db64d8ac11eeba0e55df76` (the M.2.H upload key). Under Play App Signing with a Google-generated app signing key it must be rebuilt with `M2H_ANDROID_CERT_SHA256=<Play app signing certificate SHA-256>`.
-7. Upload the AAB to Internal testing, install through the Play-generated link on a physical Android device, grant VPN permission, start a VPN session and a DNS Shield session, and verify no crash and that the gate passes. This on-device smoke test has not been performed in the build environment.
+6. Resolve the Play App Signing certificate-pin decision above **before** rolling out to any track. The v1.1.3 artifact shipped with this release is pinned to `b8e94055d6dbad2d9b14a411bff74febef1e65b682db64d8ac11eeba0e55df76` (the M.2.H release key). Under Play App Signing with a Google-generated app signing key, an AAB must be rebuilt with `M2H_ANDROID_CERT_SHA256=<Play app signing certificate SHA-256>`.
+7. Upload the AAB to Internal testing (or install the signed arm64 APK directly for a smoke test), install through the Play-generated link on a physical Android device, grant VPN permission, start a VPN session and a DNS Shield session, and verify no crash and that the gate passes. This on-device smoke test has not been performed in the build environment.

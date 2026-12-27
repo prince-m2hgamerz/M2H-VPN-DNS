@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Support &amp; FAQ — M.2.H VPN &amp; DNS</title>
-  <meta name="description" content="Get help with M.2.H VPN &amp; DNS: installation, verifying the signed AAB and directory, custom mirrors, privacy questions and official contact channels.">
-  <meta name="theme-color" content="#05070b">
+  <meta name="description" content="Get help with M.2.H VPN &amp; DNS: installation, verifying the signed APK and directory, custom mirrors, privacy questions and official contact channels.">
+  <meta name="theme-color" content="#F6F7F4">
   <link rel="canonical" href="https://m2hvpn.m2hwebsolution.in/support">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="M.2.H VPN &amp; DNS">
   <meta property="og:title" content="Support &amp; FAQ — M.2.H VPN &amp; DNS">
-  <meta property="og:description" content="Get help with M.2.H VPN &amp; DNS: installation, verifying the signed AAB and directory, custom mirrors, privacy questions and official contact channels.">
+  <meta property="og:description" content="Get help with M.2.H VPN &amp; DNS: installation, verifying the signed APK and directory, custom mirrors, privacy questions and official contact channels.">
   <meta property="og:url" content="https://m2hvpn.m2hwebsolution.in/support">
   <meta property="og:image" content="https://m2hvpn.m2hwebsolution.in/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Support &amp; FAQ — M.2.H VPN &amp; DNS">
-  <meta name="twitter:description" content="Get help with M.2.H VPN &amp; DNS: installation, verifying the signed AAB and directory, custom mirrors, privacy questions and official contact channels.">
+  <meta name="twitter:description" content="Get help with M.2.H VPN &amp; DNS: installation, verifying the signed APK and directory, custom mirrors, privacy questions and official contact channels.">
   <meta name="twitter:image" content="https://m2hvpn.m2hwebsolution.in/assets/og-image.png">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
@@ -44,7 +44,7 @@
         <a href="/security">Security</a>
         <a href="/releases">Releases</a>
         <a href="/privacy">Privacy</a>
-        <a href="/support">Support</a>
+        <a href="/support" aria-current="page">Support</a>
       </nav>
       <a class="btn btn-small btn-primary nav-cta" href="/releases">Get M.2.H</a>
     </div>
@@ -61,6 +61,12 @@
           <a href="#faq">FAQ</a>
           <a href="#install">Install &amp; verify</a>
           <a href="#contact">Contact</a>
+        </div>
+      
+        <div class="hero-doodles" aria-hidden="true">
+          <svg class="doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-shield-key" width="64" height="64"></use></svg>
+          <svg class="doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-key" width="64" height="64"></use></svg>
+          <svg class="doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-star" width="64" height="64"></use></svg>
         </div>
       </div>
     </section>
@@ -81,7 +87,7 @@
           <details>
             <summary>How do I install the Android release?</summary>
             <div class="faq-body">
-              <p>The public artifact is a signed Android App Bundle (<code>.aab</code>) at <a href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases">GitHub Releases</a>, prepared for Google Play submission and archival. An App Bundle is not installed directly on a phone; Google Play delivers device-specific APKs from it. For local testing outside Play, use Google's <code>bundletool</code> to generate APKs from the bundle or build the app from source with Flutter.</p>
+              <p>The public artifact is a signed Android APK (<code>.apk</code>) for arm64-v8a at <a href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases">GitHub Releases</a>, built from the same source as the Play submission and published for direct install and verification. Android 7.0+ (API 24) is required; enable install from your browser or file manager when prompted, then verify the checksum and signer before installing.</p>
             </div>
           </details>
           <details>
@@ -121,9 +127,9 @@
             </div>
           </details>
           <details>
-            <summary>Why is v1.1.2 not on the Play Store here?</summary>
+            <summary>Why is v1.1.3 not on the Play Store here?</summary>
             <div class="faq-body">
-              <p>This website does not claim a Play Store listing URL. The signed AAB is submission-ready; before uploading, follow the Play App Signing certificate-pin guidance on the <a href="/security">Security</a> page.</p>
+              <p>This website does not claim a Play Store listing URL. The signed release is built for direct APK install and documented for Play submission; before uploading to Play, follow the Play App Signing certificate-pin guidance on the <a href="/security">Security</a> page.</p>
             </div>
           </details>
           <details>
@@ -143,30 +149,26 @@
             <span class="eyebrow">Install &amp; verify</span>
             <h2>From download to verified install.</h2>
             <ul class="check-list">
-              <li>Download the signed AAB and <code>SHA256SUMS-android.txt</code> from <a href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/tag/v1.1.2">the v1.1.2 GitHub Release</a>.</li>
+              <li>Download the signed APK and <code>SHA256SUMS-android.txt</code> from <a href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/tag/v1.1.3">the v1.1.3 GitHub Release</a>.</li>
               <li>Run <code>sha256sum -c SHA256SUMS-android.txt</code> in the download folder.</li>
-              <li>Verify the signer with <code>jarsigner -verify -verbose -certs</code> and compare the certificate SHA-256 with the value on the <a href="/releases">Releases</a> page.</li>
+              <li>Verify the signer with <code>apksigner verify --verbose --print-certs</code> and compare the certificate SHA-256 with the value on the <a href="/releases">Releases</a> page.</li>
               <li>For Play submission, choose Play App Signing Option A or rebuild for Option B as described in <a href="/security">Security</a>.</li>
-              <li>For a local device test, generate APKs with Google's <code>bundletool</code> or run from source (see the repository README).</li>
+              <li>Install the verified APK on an arm64 Android 7.0+ device with <code>adb install</code> or a file manager, or run from source (see the repository README).</li>
             </ul>
           </div>
           <div>
             <div class="hero-panel">
               <p class="panel-sub">QUICK VERIFICATION</p>
-              <pre><code># 1. Verify the bundle hash
+              <pre><code># 1. Verify the APK hash
 sha256sum -c SHA256SUMS-android.txt
 
-# 2. Verify the JAR signature
-jarsigner -verify -verbose -certs \
-  m2h-vpndns-v1.1.2-arm64-v8a.aab
-
-# 3. Print the signer certificate
-keytool -printcert -jarfile \
-  m2h-vpndns-v1.1.2-arm64-v8a.aab</code></pre>
+# 2. Verify the APK Signature Scheme v2 signer
+apksigner verify --verbose --print-certs \
+  m2h-vpndns-v1.1.3-arm64-v8a.apk</code></pre>
               <div class="panel-rows">
-                <div class="panel-row"><span>Artifact</span><strong>arm64-v8a AAB</strong></div>
+                <div class="panel-row"><span>Artifact</span><strong>arm64-v8a APK</strong></div>
                 <div class="panel-row"><span>Package</span><strong>com.m2hwebsolution.vpndns</strong></div>
-                <div class="panel-row"><span>Version</span><strong>1.1.2 (build 4)</strong></div>
+                <div class="panel-row"><span>Version</span><strong>1.1.3 (build 5)</strong></div>
               </div>
             </div>
           </div>
@@ -201,6 +203,7 @@ keytool -printcert -jarfile \
   </main>
 
   <footer class="site-footer">
+    <svg class="doodle footer-doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-shield-key" width="64" height="64"></use></svg>
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">

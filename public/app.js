@@ -11,31 +11,26 @@
 
   if (header && navToggle && nav) {
     header.classList.add('nav-ready');
+    const closeNav = (refocus) => {
+      header.classList.remove('nav-open');
+      navToggle.setAttribute('aria-expanded', 'false');
+      if (refocus) navToggle.focus();
+    };
     navToggle.addEventListener('click', () => {
       const open = header.classList.toggle('nav-open');
       navToggle.setAttribute('aria-expanded', String(open));
     });
     nav.addEventListener('click', (event) => {
-      if (event.target.closest('a')) {
-        header.classList.remove('nav-open');
-        navToggle.setAttribute('aria-expanded', 'false');
-      }
+      if (event.target.closest('a')) closeNav(false);
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && header.classList.contains('nav-open')) {
-        header.classList.remove('nav-open');
-        navToggle.setAttribute('aria-expanded', 'false');
-        navToggle.focus();
-      }
+      if (event.key === 'Escape' && header.classList.contains('nav-open')) closeNav(true);
     });
     document.addEventListener('click', (event) => {
-      if (
-        header.classList.contains('nav-open') &&
-        !header.contains(event.target)
-      ) {
-        header.classList.remove('nav-open');
-        navToggle.setAttribute('aria-expanded', 'false');
-      }
+      if (header.classList.contains('nav-open') && !header.contains(event.target)) closeNav(false);
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 940 && header.classList.contains('nav-open')) closeNav(false);
     });
 
     let path = window.location.pathname || '/';
@@ -135,8 +130,7 @@
 
   /* ------------------------------------------------------------ manifest */
   const needsManifest =
-    document.querySelector('[data-manifest-page], [data-manifest-stat]') !==
-    null;
+    document.querySelector('[data-manifest-page], [data-manifest-stat]') !== null;
 
   const loadManifest = async () => {
     const page = document.querySelector('[data-manifest-page]');
@@ -160,43 +154,28 @@
         0,
       );
 
-      document
-        .querySelectorAll('[data-manifest-stat="locations"]')
-        .forEach((el) => {
-          el.textContent = String(locations.length);
-        });
-      document
-        .querySelectorAll('[data-manifest-stat="nodes"]')
-        .forEach((el) => {
-          el.textContent = String(nodeCount);
-        });
-      document
-        .querySelectorAll('[data-manifest-stat="key-id"]')
-        .forEach((el) => {
-          el.textContent = manifest.key_id || '—';
-        });
-      document
-        .querySelectorAll('[data-manifest-stat="generated"]')
-        .forEach((el) => {
-          el.textContent = fmtUnix(manifest.generated_at);
-        });
-      document
-        .querySelectorAll('[data-manifest-stat="expires"]')
-        .forEach((el) => {
-          el.textContent = fmtUnix(manifest.expires_at);
-        });
-      document
-        .querySelectorAll('[data-manifest-stat="summary"]')
-        .forEach((el) => {
-          el.textContent = `${locations.length} locations · ${nodeCount} signed entries`;
-        });
+      document.querySelectorAll('[data-manifest-stat="locations"]').forEach((el) => {
+        el.textContent = String(locations.length);
+      });
+      document.querySelectorAll('[data-manifest-stat="nodes"]').forEach((el) => {
+        el.textContent = String(nodeCount);
+      });
+      document.querySelectorAll('[data-manifest-stat="key-id"]').forEach((el) => {
+        el.textContent = manifest.key_id || '—';
+      });
+      document.querySelectorAll('[data-manifest-stat="generated"]').forEach((el) => {
+        el.textContent = fmtUnix(manifest.generated_at);
+      });
+      document.querySelectorAll('[data-manifest-stat="expires"]').forEach((el) => {
+        el.textContent = fmtUnix(manifest.expires_at);
+      });
+      document.querySelectorAll('[data-manifest-stat="summary"]').forEach((el) => {
+        el.textContent = `${locations.length} locations · ${nodeCount} signed entries`;
+      });
 
       if (window.crypto && window.crypto.subtle) {
         try {
-          const digest = await window.crypto.subtle.digest(
-            'SHA-256',
-            buffer,
-          );
+          const digest = await window.crypto.subtle.digest('SHA-256', buffer);
           document.querySelectorAll('[data-manifest-sha]').forEach((el) => {
             el.textContent = toHex(digest);
           });
@@ -328,4 +307,199 @@
 
   if (needsManifest) loadManifest();
   if (needsVersion) loadVersion();
+
+  /* ------------------------------------------------- night scroll motion */
+  const night = document.getElementById('how-it-works');
+  const rail = document.getElementById('clock-rail');
+  const clockText = document.getElementById('clock-text');
+  const clockLabel = document.getElementById('clock-label');
+  const popout = document.getElementById('popout');
+  const nightVisual = document.querySelector('.night__visual');
+  const popSource = document.querySelector('[data-pop-source]');
+  const pileEls = Array.from(document.querySelectorAll('.pile'));
+  const heroEl = document.querySelector('.hero');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const smoothstep = (t) => t * t * (3 - 2 * t);
+
+  let popObserver = null;
+
+  /* Keep the pop-out card's hidden state anchored over the "Verified" badge
+     inside the device card, whatever the viewport size. */
+  function measurePopout() {
+    if (!popout) return;
+    popout.style.setProperty('--pop-from-x', '0px');
+    popout.style.setProperty('--pop-from-y', '0px');
+    popout.style.setProperty('--pop-scale', '1');
+    if (!popSource) return;
+    // Double rAF-free synchronous reflow: reading rects after resetting the
+    // custom properties gives the untransformed final layout box.
+    const pop = popout.getBoundingClientRect();
+    const src = popSource.getBoundingClientRect();
+    if (!pop.width || !src.width) return;
+    const dx = src.left - pop.left;
+    const dy = src.top - pop.top;
+    const scale = src.width / pop.width;
+    popout.style.setProperty('--pop-from-x', `${dx.toFixed(2)}px`);
+    popout.style.setProperty('--pop-from-y', `${dy.toFixed(2)}px`);
+    popout.style.setProperty('--pop-scale', scale.toFixed(4));
+  }
+
+  function showPopout() {
+    if (!popout) return;
+    if (nightVisual) nightVisual.classList.add('is-popped');
+    popout.classList.add('is-visible');
+    popout.setAttribute('aria-hidden', 'false');
+  }
+
+  function setupPopout() {
+    if (!popout) return;
+    if (reducedMotion.matches) {
+      showPopout();
+      return;
+    }
+    measurePopout();
+    if ('IntersectionObserver' in window && nightVisual) {
+      popObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              showPopout();
+              popObserver.disconnect();
+              popObserver = null;
+            }
+          });
+        },
+        { threshold: 0.32 },
+      );
+      popObserver.observe(nightVisual);
+    } else {
+      showPopout();
+    }
+  }
+
+  let ticking = false;
+
+  function update() {
+    ticking = false;
+    const vh = window.innerHeight || 1;
+    const y = window.scrollY || window.pageYOffset || 0;
+
+    if (night) {
+      const nightTop = night.getBoundingClientRect().top + y;
+      const nightHeight = night.offsetHeight || 1;
+      const navH = header ? header.offsetHeight || 68 : 68;
+
+      /* Background crossfade: the night layer fills the viewport as the
+         night section reaches the bottom of the screen. */
+      const fadeStart = nightTop - vh * 0.92;
+      const fadeEnd = nightTop - navH;
+      const nightProgress = reducedMotion.matches
+        ? (y + vh * 0.5 >= nightTop ? 1 : 0)
+        : clamp((y - fadeStart) / Math.max(1, fadeEnd - fadeStart), 0, 1);
+      const nightOn = nightProgress > 0.5;
+      root.style.setProperty('--night', smoothstep(nightProgress).toFixed(4));
+      document.body.classList.toggle('is-night', nightOn);
+
+      /* Nav switches to cream glass whenever the dark layer owns the viewport. */
+      if (header) header.classList.toggle('is-night', nightOn);
+
+      /* Clock rail: visible only while the night section owns the screen. */
+      if (rail && clockText && clockLabel) {
+        const railIn = y + vh * 0.55 >= nightTop && y + vh * 0.35 <= nightTop + nightHeight;
+        rail.classList.toggle('is-visible', railIn);
+        rail.setAttribute('aria-hidden', String(!railIn));
+        const railProgress = clamp(
+          (y + vh * 0.5 - nightTop) / Math.max(1, nightHeight - vh * 0.35),
+          0,
+          1,
+        );
+        clockLabel.style.setProperty('--rail-pos', `${(8 + railProgress * 84).toFixed(2)}%`);
+        let label = '4:12am';
+        if (railProgress > 0.7) label = '4:42am';
+        else if (railProgress > 0.38) label = '4:33am';
+        if (clockText.textContent !== label) {
+          clockText.textContent = label;
+          clockLabel.classList.remove('is-ticking');
+          // restart the tiny fade without forcing layout on every scroll frame
+          void clockLabel.offsetWidth;
+          clockLabel.classList.add('is-ticking');
+        }
+      }
+    }
+
+    /* Doodle piles drift very slightly against the scroll. */
+    if (pileEls.length && heroEl) {
+      if (!reducedMotion.matches) {
+        const heroRect = heroEl.getBoundingClientRect();
+        const drift = clamp(-heroRect.top * 0.045, -18, 26);
+        pileEls.forEach((pile) => {
+          const dir = pile.dataset.pile === 'left' ? 1 : -1;
+          pile.style.setProperty('--pile-shift', `${(drift * dir).toFixed(2)}px`);
+        });
+      } else {
+        pileEls.forEach((pile) => pile.style.setProperty('--pile-shift', '0px'));
+      }
+    }
+  }
+
+  function requestTick() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+  }
+
+  function onMotionChange() {
+    if (reducedMotion.matches) {
+      showPopout();
+      if (popObserver) {
+        popObserver.disconnect();
+        popObserver = null;
+      }
+    }
+    measurePopout();
+    update();
+  }
+
+  /* Smooth in-page anchors (CSS handles reduced motion). */
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const id = link.getAttribute('href');
+      if (!id || id === '#') return;
+      const target = document.querySelector(id);
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView({
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+      if (history.replaceState) history.replaceState(null, '', id);
+    });
+  });
+
+  window.addEventListener('scroll', requestTick, { passive: true });
+  window.addEventListener('resize', () => {
+    measurePopout();
+    requestTick();
+  });
+  if (reducedMotion.addEventListener) {
+    reducedMotion.addEventListener('change', onMotionChange);
+  } else if (reducedMotion.addListener) {
+    reducedMotion.addListener(onMotionChange);
+  }
+  document.addEventListener('visibilitychange', requestTick);
+  window.addEventListener('load', () => {
+    measurePopout();
+    update();
+  });
+
+  if (night) {
+    setupPopout();
+    requestTick();
+  }
+
+  // Tiny hook for visual checks (screenshots, tests).
+  window.__vesper = { update, measurePopout, showPopout };
 })();

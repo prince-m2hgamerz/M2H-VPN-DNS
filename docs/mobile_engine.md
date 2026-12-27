@@ -8,21 +8,24 @@ The Android tunnel is implemented in
 and the system TUN stack, a dedicated `:vpn` foreground service, sealed plans,
 Always-On network-gated restore, Android Keystore secrets and BYOS vault, DNS
 Shield, hardware-proven per-app exclusions, real exit/leak verification,
-screen-off telemetry pause, a QR importer and a Quick Settings tile. The AAB is
-R8-shrunk and release-signed.
+screen-off telemetry pause, a QR importer and a Quick Settings tile. The
+release APK is R8-shrunk and release-signed.
 
 Build:
 
 ```powershell
 cd app
-flutter build appbundle --release --target-platform android-arm64
+flutter build apk --release --target-platform android-arm64
 ```
 
-The signed App Bundle is written to
-`app/build/app/outputs/bundle/release/app-release.aab`. Install a local test
-build on a connected device with `flutter install --release` (or build an APK
-with `flutter build apk --release --target-platform android-arm64`), not with
-`adb install` on the `.aab`.
+The signed arm64 APK is written to
+`app/build/app/outputs/flutter-apk/app-release.apk`. Install a local test
+build on a connected device with `flutter install --release` or
+`adb install -r app/build/app/outputs/flutter-apk/app-release.apk`. For a
+Play upload, build an AAB instead with
+`flutter build appbundle --release --target-platform android-arm64`
+(`app/build/app/outputs/bundle/release/app-release.aab`); an `.aab` cannot be
+installed with `adb install`.
 
 The AAR is gitignored; its SHA-256 provenance is committed at
 `app/android/app/libs/libbox.aar.sha256`.

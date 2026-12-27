@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>M.2.H VPN &amp; DNS — Private DNS. Protected traffic. Yours.</title>
   <meta name="description" content="M.2.H VPN &amp; DNS is a privacy-first VPN and encrypted DNS client with an Ed25519-verified server directory, built-in DNS Shield, no accounts, no ads and no trackers.">
-  <meta name="theme-color" content="#05070b">
+  <meta name="theme-color" content="#F6F7F4">
   <link rel="canonical" href="https://m2hvpn.m2hwebsolution.in/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="M.2.H VPN &amp; DNS">
@@ -26,7 +26,8 @@
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
 </head>
-<body>
+<body class="home">
+  <div class="bg-night" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
@@ -51,59 +52,85 @@
   </header>
 
   <main id="main">
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <span class="eyebrow">Privacy-first VPN &amp; encrypted DNS</span>
-          <h1>Your connection, <em>verified</em> before you connect.</h1>
-          <p class="lead">
-            M.2.H VPN &amp; DNS pairs an Ed25519-signed server directory with a standalone Rust DNS Shield.
-            No accounts, no ads, no analytics and no trackers — just encrypted DNS and tunnel routing you can check for yourself.
-          </p>
-          <div class="btn-row">
-            <a class="btn btn-primary" href="/releases">View release &amp; downloads</a>
-            <a class="btn btn-secondary" href="/directory">Inspect signed directory</a>
-          </div>
-          <ul class="hero-meta" aria-label="Highlights">
-            <li>Ed25519 signatures</li>
-            <li>DoQ · DoH · DoT</li>
-            <li>Open source (MIT)</li>
-            <li>No telemetry</li>
-          </ul>
+    <section class="hero" id="top">
+      <div class="container">
+        <span class="eyebrow">Privacy-first VPN &amp; encrypted DNS</span>
+        <h1>Your connection, <span class="tone">verified before you connect.</span></h1>
+        <p class="lead">
+          M.2.H VPN &amp; DNS pairs an Ed25519-signed server directory with a standalone Rust DNS Shield.
+          No accounts, no ads, no analytics and no trackers — just encrypted DNS and tunnel routing you can check for yourself.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="/releases">View release &amp; downloads</a>
+          <a class="btn btn-secondary" href="/directory">Inspect signed directory</a>
         </div>
+        <ul class="hero-meta" aria-label="Highlights">
+          <li>Ed25519 signatures</li>
+          <li>DoQ · DoH · DoT</li>
+          <li>Open source (MIT)</li>
+          <li>No telemetry</li>
+        </ul>
 
-        <aside class="hero-panel" aria-label="Self-hosted directory status">
-          <div class="panel-top">
-            <img src="/assets/logo.png" width="54" height="54" alt="">
-            <div>
-              <p class="panel-title">Signed directory</p>
-              <p class="panel-sub">m2hvpn.m2hwebsolution.in</p>
-            </div>
-            <span class="status-pill">Self-hosted</span>
+        <div class="hero-stage">
+          <div class="pile pile--left" data-pile="left" aria-hidden="true">
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-shield-key" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-key" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-lock" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-globe" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-wifi" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-search" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-server" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-zap" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-cloud" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-phone" width="64" height="64"></use></svg>
           </div>
-          <div class="panel-rows">
-            <div class="panel-row">
-              <span>Locations</span>
-              <strong data-manifest-stat="locations">21</strong>
+
+          <aside class="hero-panel" aria-label="Self-hosted directory status">
+            <div class="panel-top">
+              <img src="/assets/logo.png" width="54" height="54" alt="">
+              <div>
+                <p class="panel-title">Signed directory</p>
+                <p class="panel-sub">m2hvpn.m2hwebsolution.in</p>
+              </div>
+              <span class="status-pill">Self-hosted</span>
             </div>
-            <div class="panel-row">
-              <span>Signed entries</span>
-              <strong data-manifest-stat="nodes">76</strong>
+            <div class="panel-rows">
+              <div class="panel-row">
+                <span>Locations</span>
+                <strong data-manifest-stat="locations">21</strong>
+              </div>
+              <div class="panel-row">
+                <span>Signed entries</span>
+                <strong data-manifest-stat="nodes">76</strong>
+              </div>
+              <div class="panel-row">
+                <span>Manifest key ID</span>
+                <strong data-manifest-stat="key-id">659b74f4033d1642</strong>
+              </div>
+              <div class="panel-row">
+                <span>Directory updated (UTC)</span>
+                <strong data-manifest-stat="generated">Dec 26, 2026</strong>
+              </div>
             </div>
-            <div class="panel-row">
-              <span>Manifest key ID</span>
-              <strong data-manifest-stat="key-id">659b74f4033d1642</strong>
+            <div class="panel-foot">
+              <span>manifest.json + manifest.sig</span>
+              <span class="dot">Ed25519 verified on-device</span>
             </div>
-            <div class="panel-row">
-              <span>Directory updated (UTC)</span>
-              <strong data-manifest-stat="generated">Dec 26, 2026</strong>
-            </div>
+          </aside>
+
+          <div class="pile pile--right" data-pile="right" aria-hidden="true">
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-shield" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-wifi" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-plug" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-layers" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-eye-off" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-terminal" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-clock" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-route" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-key" width="64" height="64"></use></svg>
+            <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-seal" width="64" height="64"></use></svg>
           </div>
-          <div class="panel-foot">
-            <span>manifest.json + manifest.sig</span>
-            <span class="dot">Ed25519 verified on-device</span>
-          </div>
-        </aside>
+        </div>
       </div>
     </section>
 
@@ -134,14 +161,14 @@
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">What is inside</span>
-          <h2>A VPN client and DNS shield built around verification.</h2>
+          <h2>A VPN client and DNS shield <span class="tone">built around verification.</span></h2>
           <p class="lead">Every layer is designed to minimise what is collected and make trust decisions explicit.</p>
         </div>
 
         <div class="grid grid-3">
           <article class="card">
             <span class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-2.9 8.3-7 10-4.1-1.7-7-5.4-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
+              <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-shield" width="64" height="64"></use></svg>
             </span>
             <h3>Verified server directory</h3>
             <p>Each directory manifest is signed with Ed25519. The app verifies the exact bytes against its embedded public key before using a single location, and blocks stale downgrades.</p>
@@ -149,7 +176,7 @@
 
           <article class="card">
             <span class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M12 4v16"/><circle cx="12" cy="12" r="9"/><path d="M7 7l10 10"/></svg>
+              <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-route" width="64" height="64"></use></svg>
             </span>
             <h3>Adaptive Hyper-Race</h3>
             <p>Cloudflare WARP, Hysteria2, TUIC and VLESS Reality candidates race over pinned probes. Manual locations, Double-Hop routing and a BYOS encrypted vault are built in.</p>
@@ -157,7 +184,7 @@
 
           <article class="card">
             <span class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M9 9h6v6H9z"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
+              <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-globe" width="64" height="64"></use></svg>
             </span>
             <h3>Standalone DNS Shield</h3>
             <p>A pure-Rust encrypted DNS engine with DoQ (RFC 9250), DoH and DoT, LRU caching, HaGeZi blocklists, custom allow/block overrides, Gaming mode and a live query feed.</p>
@@ -165,7 +192,7 @@
 
           <article class="card">
             <span class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/><path d="M12 14v2"/></svg>
+              <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-lock" width="64" height="64"></use></svg>
             </span>
             <h3>Privacy by design</h3>
             <p>No sign-up, no user profile, no advertising SDK, no crash reporter and no analytics. Preferences, cached directory data and BYOS profiles stay on your device.</p>
@@ -173,7 +200,7 @@
 
           <article class="card">
             <span class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/><path d="M4 4h4v4H4zM16 4h4v4h-4zM4 16h4v4H4zM16 16h4v4h-4z"/><path d="M8 8l3 3M16 8l-3 3M8 16l3-3M16 16l-3-3"/></svg>
+              <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-phone" width="64" height="64"></use></svg>
             </span>
             <h3>Per-app control</h3>
             <p>Android per-app split tunnelling, a Quick Settings tile and Always-On support sit alongside Windows Filtering Platform kill-switch and crash-safe proxy recovery.</p>
@@ -181,7 +208,7 @@
 
           <article class="card">
             <span class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4 8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg>
+              <svg class="doodle" viewBox="0 0 64 64"><use href="/assets/doodles.svg#d-server" width="64" height="64"></use></svg>
             </span>
             <h3>Self-hosted trust metadata</h3>
             <p>The signed directory and release feed are published from <code>m2hvpn.m2hwebsolution.in</code>. The same origin serves every built-in mirror; there are no third-party directory origins.</p>
@@ -190,69 +217,12 @@
       </div>
     </section>
 
-    <section class="section section-alt" id="how-it-works">
-      <div class="container">
-        <div class="split">
-          <div>
-            <span class="eyebrow">Verification pipeline</span>
-            <h2>Signed bytes, not just a padlock.</h2>
-            <p>
-              A valid HTTPS certificate protects the transport. On top of that, M.2.H verifies the directory itself
-              with a public key baked into the app, so a compromised mirror cannot silently inject servers.
-            </p>
-            <ul class="check-list">
-              <li>Manifest and detached <code>manifest.sig</code> are fetched from the official origin or its same-origin mirrors.</li>
-              <li>Ed25519 signature over the exact manifest bytes is checked against the embedded M.2.H public key before parsing.</li>
-              <li>Key ID, expiry and generation time are validated; older directory payloads can never replace newer verified data.</li>
-              <li>If every mirror is unreachable, the app falls back to the verified cache or the signed directory bundled in the app.</li>
-            </ul>
-            <div class="btn-row">
-              <a class="btn btn-secondary" href="/directory">Browse the live directory</a>
-              <a class="btn btn-ghost" href="/security">Read the security model</a>
-            </div>
-          </div>
-
-          <div class="split-visual">
-            <div class="hero-panel">
-              <p class="panel-sub">OFFICIAL ENDPOINTS</p>
-              <div class="endpoint-list mt-14">
-                <div class="endpoint">
-                  <span class="method">GET</span>
-                  <code>/manifest.json</code>
-                  <button class="copy-btn" type="button" data-copy="https://m2hvpn.m2hwebsolution.in/manifest.json">Copy URL</button>
-                </div>
-                <div class="endpoint">
-                  <span class="method">GET</span>
-                  <code>/manifest.sig</code>
-                </div>
-                <div class="endpoint">
-                  <span class="method">GET</span>
-                  <code>/manifest.json.gz</code>
-                </div>
-                <div class="endpoint">
-                  <span class="method">GET</span>
-                  <code>/version.json</code>
-                </div>
-                <div class="endpoint">
-                  <span class="method">GET</span>
-                  <code>/version.sig</code>
-                </div>
-              </div>
-              <div class="callout mb-0">
-                <p><strong>No third-party hosting.</strong> Every built-in directory and release-feed endpoint resolves to <code>m2hvpn.m2hwebsolution.in</code>.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <section class="section" id="platforms">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">Platforms</span>
-          <h2>Android first. Windows and macOS in the source tree.</h2>
-          <p>The Android release is built and signed as an arm64 App Bundle. Desktop builds and additional release formats are documented in the repository.</p>
+          <h2>Android first. <span class="tone">Windows and macOS in the source tree.</span></h2>
+          <p>The Android release is built and signed as an arm64 APK. Desktop builds and additional release formats are documented in the repository.</p>
         </div>
 
         <div class="grid grid-3">
@@ -260,8 +230,8 @@
             <span class="card-kicker">Android</span>
             <h3>M.2.H VPN &amp; DNS for Android</h3>
             <p>Min SDK 24 · Target SDK 36 · arm64-v8a. Dedicated VPN service, Keystore-sealed vault, per-app split tunnelling and DNS Shield.</p>
-            <p><span class="tag tag-ok">v<span data-version>1.1.2</span> signed AAB</span></p>
-            <p class="small muted">Google Play submission-ready. The signed App Bundle is published on GitHub Releases for archival and verification.</p>
+            <p><span class="tag tag-ok">v<span data-version>1.1.3</span> signed APK</span></p>
+            <p class="small muted">Direct-install APK signed with the M.2.H release key and published on GitHub Releases for verification.</p>
           </article>
           <article class="card">
             <span class="card-kicker">Windows</span>
@@ -286,12 +256,12 @@
         <div class="split">
           <div>
             <span class="eyebrow">Latest release</span>
-            <h2>M.2.H VPN &amp; DNS <span>v<span data-version>1.1.2</span></span></h2>
+            <h2>M.2.H VPN &amp; DNS <span>v<span data-version>1.1.3</span></span></h2>
             <p class="lead" data-release-notes>
-              M.2.H VPN &amp; DNS 1.1.2 is a privacy-first VPN and encrypted DNS client with a self-hosted, Ed25519-verified server directory, a locally bundled fallback directory, and no analytics, telemetry, or third-party trackers.
+              M.2.H VPN &amp; DNS 1.1.3 is a privacy-first VPN and encrypted DNS client with a self-hosted, Ed25519-verified server directory at m2hvpn.m2hwebsolution.in, a locally bundled fallback directory, and no analytics, telemetry, or third-party trackers.
             </p>
             <div class="btn-row">
-              <a class="btn btn-primary" href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/download/v1.1.2/m2h-vpndns-v1.1.2-arm64-v8a.aab" data-android-url>Download signed AAB</a>
+              <a class="btn btn-primary" href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/download/v1.1.3/m2h-vpndns-v1.1.3-arm64-v8a.apk" data-android-url>Download signed APK</a>
               <a class="btn btn-secondary" href="/releases">Release details &amp; checksums</a>
             </div>
           </div>
@@ -300,15 +270,15 @@
               <div class="panel-rows mt-0">
                 <div class="panel-row">
                   <span>Version</span>
-                  <strong><span data-version>1.1.2</span> (build <span data-build>4</span>)</strong>
+                  <strong><span data-version>1.1.3</span> (build <span data-build>5</span>)</strong>
                 </div>
                 <div class="panel-row">
                   <span>Released (UTC)</span>
-                  <strong data-release-date>Dec 26, 2026</strong>
+                  <strong data-release-date>Dec 27, 2026</strong>
                 </div>
                 <div class="panel-row">
                   <span>Android artifact</span>
-                  <strong>arm64-v8a AAB</strong>
+                  <strong>arm64-v8a APK</strong>
                 </div>
                 <div class="panel-row">
                   <span>Update feed</span>
@@ -328,6 +298,7 @@
     <section class="section">
       <div class="container">
         <div class="cta-band">
+          <svg class="doodle cta-doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-shield-key" width="64" height="64"></use></svg>
           <div>
             <h2>Private DNS. Protected traffic. Yours.</h2>
             <p>Read the privacy policy, verify the signed directory, or go straight to the release and its checksums.</p>
@@ -339,9 +310,69 @@
         </div>
       </div>
     </section>
+
+    <section class="section section-night" id="how-it-works" aria-labelledby="how-it-works-title">
+      <div class="container">
+        <div class="split night__split">
+          <div class="night__copy">
+            <span class="eyebrow">Verification pipeline</span>
+            <h2 id="how-it-works-title">Signed bytes, <span class="tone">not just a padlock.</span></h2>
+            <p>
+              A valid HTTPS certificate protects the transport. On top of that, M.2.H verifies the directory itself
+              with a public key baked into the app, so a compromised mirror cannot silently inject servers.
+            </p>
+            <ul class="check-list">
+              <li>Manifest and detached <code>manifest.sig</code> are fetched from the official origin or its same-origin mirrors.</li>
+              <li>Ed25519 signature over the exact manifest bytes is checked against the embedded M.2.H public key before parsing.</li>
+              <li>Key ID, expiry and generation time are validated; older directory payloads can never replace newer verified data.</li>
+              <li>If every mirror is unreachable, the app falls back to the verified cache or the signed directory bundled in the app.</li>
+            </ul>
+            <div class="btn-row">
+              <a class="btn btn-secondary" href="/directory">Browse the live directory</a>
+              <a class="btn btn-ghost" href="/security">Read the security model</a>
+            </div>
+            <svg class="doodle night__doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-shield-key" width="64" height="64"></use></svg>
+          </div>
+
+          <div class="night__visual">
+            <div class="verify-card" aria-label="On-device directory verification">
+              <div class="verify-card__top">
+                <p class="panel-sub">Directory verification</p>
+                <span class="verify-badge" data-pop-source>Verified</span>
+              </div>
+              <p class="verify-card__title">manifest.json</p>
+              <p class="verify-card__meta">Checked on-device against the embedded M.2.H public key before a single location is used.</p>
+              <div class="panel-rows">
+                <div class="panel-row"><span>Signature</span><strong>Ed25519 detached</strong></div>
+                <div class="panel-row"><span>Key ID</span><strong data-manifest-stat="key-id">659b74f4033d1642</strong></div>
+                <div class="panel-row"><span>Signed entries</span><strong data-manifest-stat="nodes">76</strong></div>
+                <div class="panel-row"><span>Expires (UTC)</span><strong data-manifest-stat="expires">Dec 23, 2036</strong></div>
+              </div>
+              <div class="verify-source">
+                <span>Manifest bytes</span>
+                <code>manifest.json + manifest.sig · m2hvpn.m2hwebsolution.in</code>
+              </div>
+            </div>
+
+            <div class="popout" id="popout" aria-hidden="true">
+              <svg class="doodle popout__shield" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-shield" width="64" height="64"></use></svg>
+              <p class="popout__eyebrow">On-device check</p>
+              <div class="popout__big"><strong data-manifest-stat="nodes">76</strong><span>signed entries</span></div>
+              <p class="popout__meta">Signature verified over the exact manifest bytes before parsing. Stale directory payloads cannot replace newer verified data.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="clock-rail" id="clock-rail" aria-hidden="true">
+      <div class="clock-rail__ticks"></div>
+      <div class="clock-rail__label" id="clock-label"><span id="clock-text">4:12am</span></div>
+    </aside>
   </main>
 
   <footer class="site-footer">
+    <svg class="doodle footer-doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-shield-key" width="64" height="64"></use></svg>
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">

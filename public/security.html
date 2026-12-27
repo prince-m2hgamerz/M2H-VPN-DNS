@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Security model &amp; audit — M.2.H VPN &amp; DNS</title>
   <meta name="description" content="How M.2.H VPN &amp; DNS verifies signed directories, pins the Android signing certificate, protects privacy and remediated findings from the security audit.">
-  <meta name="theme-color" content="#05070b">
+  <meta name="theme-color" content="#F6F7F4">
   <link rel="canonical" href="https://m2hvpn.m2hwebsolution.in/security">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="M.2.H VPN &amp; DNS">
@@ -41,7 +41,7 @@
       <nav id="primary-nav" class="site-nav" aria-label="Primary">
         <a href="/features">Features</a>
         <a href="/directory">Directory</a>
-        <a href="/security">Security</a>
+        <a href="/security" aria-current="page">Security</a>
         <a href="/releases">Releases</a>
         <a href="/privacy">Privacy</a>
         <a href="/support">Support</a>
@@ -57,6 +57,12 @@
         <span class="eyebrow">Security model</span>
         <h1>Trust roots you can verify.</h1>
         <p class="lead">M.2.H VPN &amp; DNS treats the directory, the release feed and the Android signing certificate as explicit trust roots. Here is what is pinned, what is verified and what was removed during the security audit.</p>
+      
+        <div class="hero-doodles" aria-hidden="true">
+          <svg class="doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-shield-key" width="64" height="64"></use></svg>
+          <svg class="doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-key" width="64" height="64"></use></svg>
+          <svg class="doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-star" width="64" height="64"></use></svg>
+        </div>
       </div>
     </section>
 
@@ -170,12 +176,11 @@
           <article class="card">
             <span class="card-kicker">Option B — Google-generated key</span>
             <h3>Rebuild with Play's app signing certificate</h3>
-            <p>If Play Console generates a new app signing key, rebuild the release with <code>M2H_ANDROID_CERT_SHA256</code> set to that certificate's SHA-256 (colons accepted). The AAB stays signed with the <code>m2h-release</code> upload key, and the Rust gate pins Play's app signing certificate instead.</p>
+            <p>If Play Console generates a new app signing key, rebuild the release with <code>M2H_ANDROID_CERT_SHA256</code> set to that certificate's SHA-256 (colons accepted). The release stays signed with the <code>m2h-release</code> upload key, and the Rust gate pins Play's app signing certificate instead.</p>
           </article>
         </div>
-        <pre class="mt-24"><code># Verify the downloaded release with the public toolchain
-jarsigner -verify -verbose -certs m2h-vpndns-v1.1.2-arm64-v8a.aab
-keytool -printcert -jarfile m2h-vpndns-v1.1.2-arm64-v8a.aab
+        <pre class="mt-24"><code># Verify the downloaded APK with the public toolchain
+apksigner verify --verbose --print-certs m2h-vpndns-v1.1.3-arm64-v8a.apk
 sha256sum -c SHA256SUMS-android.txt</code></pre>
       </div>
     </section>
@@ -233,6 +238,7 @@ sha256sum -c SHA256SUMS-android.txt</code></pre>
   </main>
 
   <footer class="site-footer">
+    <svg class="doodle footer-doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-shield-key" width="64" height="64"></use></svg>
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">

@@ -16,7 +16,8 @@
 **M.2.H VPN &amp; DNS** combines verified VPN locations with a local encrypted DNS shield. The client verifies an Ed25519-signed server directory before use and pairs it with **Cloudflare WARP**, **Double-Hop** routing, **Bring-Your-Own-Server (BYOS)** support and a pure-Rust **DNS Shield**.
 
 Official website and signed metadata: **<https://m2hvpn.m2hwebsolution.in>**  
-Source and releases: **<https://github.com/prince-m2hgamerz/M2H-VPN-DNS>**
+Source and releases: **<https://github.com/prince-m2hgamerz/M2H-VPN-DNS>**  
+Latest Android release: **v1.1.3** (versionCode 5) — signed arm64 APK at <https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/tag/v1.1.3>
 
 This edition is a security-hardened rebrand:
 
@@ -64,13 +65,13 @@ The Android app refreshes its verified directory from `https://m2hvpn.m2hwebsolu
 - Release publishing: [`docs/release_publishing.md`](docs/release_publishing.md)
 - Public privacy policy: <https://m2hvpn.m2hwebsolution.in/privacy>
 
-Build the signed Android release App Bundle:
+Build the signed arm64 Android release APK:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File app/tool/build_android_release.ps1
 ```
 
-Release builds require `app/android/key.properties` (see `app/tool/create_release_keystore.ps1`) and inject the release certificate pin into the Rust core automatically.
+The wrapper builds `app/build/app/outputs/flutter-apk/app-release.apk`, verifies it with `apksigner`, `zipalign -c -P 16` and `aapt2 dump badging`, stages it at `dist/releases/v<version>/android/m2h-vpndns-v<version>-arm64-v8a.apk` and writes `SHA256SUMS-android.txt`. Release builds require `app/android/key.properties` (see `app/tool/create_release_keystore.ps1`) and inject the release certificate pin into the Rust core automatically.
 
 ---
 

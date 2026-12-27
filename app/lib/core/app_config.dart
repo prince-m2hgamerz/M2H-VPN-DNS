@@ -14,8 +14,8 @@ abstract final class AppConfig {
 
   static const String productName = 'M.2.H VPN & DNS';
   static const String shortName = 'M.2.H';
-  static const String version = '1.1.2';
-  static const String buildNumber = '4';
+  static const String version = '1.1.3';
+  static const String buildNumber = '5';
   static const String androidPackage = 'com.m2hwebsolution.vpndns';
   static const String supportEmail = 'help@m2hwebsolution.in';
   static const String tagline = 'Private DNS. Protected traffic. Yours.';
