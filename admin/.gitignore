@@ -1,0 +1,10 @@
+node_modules
+.next
+.vercel
+.firebase
+.env
+.env*.local
+firebase-debug.log
+tsconfig.tsbuildinfo
+next-env.d.ts
+dist

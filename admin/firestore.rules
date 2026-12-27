@@ -1,0 +1,280 @@
+rules_version = '2';
+
+// ============================================================================
+// M.2.H VPN & DNS Admin Console - Cloud Firestore Security Rules
+// Firebase Project: m2h-vpndns-admin
+// ============================================================================
+//
+// Security Architecture:
+//   - Fail-closed default deny at the database root.
+//   - Zero client-side mutations: ALL create, update, and delete operations
+//     from Client SDKs are denied (`allow write: if false;`). Administrative
+//     writes, manifest signing, release publishing, consent ingestion, and
+//     audit logging are performed exclusively server-side via Next.js Route
+//     Handlers using the Firebase Admin SDK.
+//   - Authentication & RBAC rely strictly on verified Firebase Auth custom
+//     claims (`request.auth.token.email_verified == true` and
+//     `request.auth.token.adminRole` in the allowlisted roles).
+//   - Secret/server-only collections explicitly deny both reads and writes.
+//
+// ============================================================================
+// Assumed Data Model
+// ============================================================================
+//
+// Collection: admin_users/{uid}
+//   - uid: string (required, matches document ID)
+//   - email: string (required, verified admin email)
+//   - adminRole: string (required, enum: super_admin | infra_admin | security_admin | release_manager | readonly_admin)
+//   - status: string (required, enum: active | suspended | pending)
+//   - mfaEnrolled: bool (required)
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required)
+//
+// Collection: admin_sessions/{sessionId}
+//   - uid: string (required, owning admin UID, immutable)
+//   - createdAt: timestamp (required, immutable)
+//   - expiresAt: timestamp (required)
+//   - revoked: bool (required)
+//
+// Collection: security_events/{eventId}
+//   - severity: string (required, indexed ASC)
+//   - created_at: timestamp (required, indexed DESC)
+//   - type: string (required)
+//   - details: map (optional)
+//
+// Collection: audit_logs/{logId}
+//   - action: string (required, indexed ASC)
+//   - timestamp: timestamp (required, indexed DESC)
+//   - actorUid: string (required)
+//   - targetType: string (optional)
+//   - targetId: string (optional)
+//
+// Collection: vpn_servers/{serverId}
+//   - country_code: string (required, indexed ASC)
+//   - quality_score: number (required, indexed DESC)
+//   - status: string (required)
+//   - endpoint: string (required)
+//
+// Collection: manifest_versions/{versionId}
+//   - version: string (required)
+//   - signature: string (required)
+//   - publishedAt: timestamp (required)
+//
+// Collection: releases/{releaseId}
+//   - version: string (required)
+//   - channel: string (required)
+//   - publishedAt: timestamp (required)
+//
+// Collection: dns_config/{docId}
+//   - Server-managed DNS resolver/filter configuration metadata.
+//
+// Collection: system_config/{docId}
+//   - Server-managed global admin console & platform settings.
+//
+// Collection: devices/{deviceId}
+//   - Registered VPN client device records (server-ingested).
+//
+// Collection: vpn_sessions/{sessionId}
+//   - status: string (required, indexed ASC)
+//   - started_at: timestamp (required, indexed DESC)
+//
+// Collection: dns_analytics_daily/{dateKey}
+//   - Aggregated daily DNS telemetry metrics.
+//
+// Collection: dns_domain_aggregates/{domainHash}
+//   - Privacy-preserving hashed domain aggregate metrics.
+//
+// Collection: consent_records/{recordId}
+//   - Server-ingested user privacy/consent audit records.
+//
+// Collection: deletion_requests/{requestId}
+//   - Server-managed GDPR/data-deletion workflow records.
+//
+// Server-Only Secret Collections (No Client Read or Write):
+//   - totp_enrollments/{uid}: Encrypted TOTP seeds and recovery codes.
+//   - vpn_server_configs/{serverId}: Private VPN server keys/credentials.
+//   - signing_keys_meta/{keyId}: Ed25519/signing key material metadata.
+//   - api_rate_limits/{bucket}: Server rate-limiter state buckets.
+//
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    // Check if the caller has a valid Firebase Auth session.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the caller's email is verified in the Firebase Auth ID token.
+    function isEmailVerified() {
+      return isAuthenticated() &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email_verified == true;
+    }
+
+    // Check if the caller has a valid, allowlisted adminRole custom claim.
+    function hasValidAdminRole() {
+      return 'adminRole' in request.auth.token &&
+        request.auth.token.adminRole is string &&
+        request.auth.token.adminRole in [
+          'super_admin',
+          'infra_admin',
+          'security_admin',
+          'release_manager',
+          'readonly_admin'
+        ];
+    }
+
+    // Check if the caller is an authenticated, email-verified admin.
+    function isVerifiedAdmin() {
+      return isEmailVerified() && hasValidAdminRole();
+    }
+
+    // Check if the verified admin holds one of the specified roles.
+    function hasAdminRole(allowedRoles) {
+      return isVerifiedAdmin() &&
+        request.auth.token.adminRole in allowedRoles;
+    }
+
+    // Security and super administrators with elevated audit/user visibility.
+    function isSecurityOrSuperAdmin() {
+      return hasAdminRole(['super_admin', 'security_admin']);
+    }
+
+    // Check if the caller's UID matches the target document's UID parameter.
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the existing document's `uid` field matches the caller's UID.
+    function isDocOwner() {
+      return isAuthenticated() &&
+        'uid' in resource.data &&
+        resource.data.uid is string &&
+        resource.data.uid == request.auth.uid;
+    }
+
+    // ------------------------------------------------------------------------
+    // Global Fail-Closed Default Deny
+    // ------------------------------------------------------------------------
+    // Denies all reads and writes to any unspecified collection or nested
+    // subcollection unless explicitly permitted below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // Secret / Sensitive Server-Only Collections
+    // ------------------------------------------------------------------------
+    // Strictly inaccessible from all client SDKs; accessed only by server-side
+    // Firebase Admin SDK.
+
+    match /totp_enrollments/{uid} {
+      allow read, write: if false;
+    }
+
+    match /vpn_server_configs/{serverId} {
+      allow read, write: if false;
+    }
+
+    match /signing_keys_meta/{keyId} {
+      allow read, write: if false;
+    }
+
+    match /api_rate_limits/{bucket} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // Admin Identity & Session Collections (Role-Scoped Reads)
+    // ------------------------------------------------------------------------
+
+    match /admin_users/{uid} {
+      allow read: if isVerifiedAdmin() && (isOwner(uid) || isSecurityOrSuperAdmin());
+      allow write: if false;
+    }
+
+    match /admin_sessions/{sessionId} {
+      allow read: if isSecurityOrSuperAdmin() || (isVerifiedAdmin() && isDocOwner());
+      allow write: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // Audit & Security Telemetry Collections
+    // ------------------------------------------------------------------------
+
+    match /security_events/{eventId} {
+      allow read: if isVerifiedAdmin();
+      allow write: if false;
+    }
+
+    match /audit_logs/{logId} {
+      allow read: if isVerifiedAdmin();
+      allow write: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // Infrastructure, Releases, Telemetry & Compliance Collections
+    // ------------------------------------------------------------------------
+
+    match /vpn_servers/{serverId} {
+      allow read: if isVerifiedAdmin();
+      allow write: if false;
+    }
+
+    match /manifest_versions/{versionId} {
+      allow read: if isVerifiedAdmin();
+      allow write: if false;
+    }
+
+    match /releases/{releaseId} {
+      allow read: if isVerifiedAdmin();
+      allow write: if false;
+    }
+
+    match /dns_config/{docId} {
+      allow read: if isVerifiedAdmin();
+      allow write: if false;
+    }
+
+    match /system_config/{docId} {
+      allow read: if isVerifiedAdmin();
+      allow write: if false;
+    }
+
+    match /devices/{deviceId} {
+      allow read: if isVerifiedAdmin();
+      allow write: if false;
+    }
+
+    match /vpn_sessions/{sessionId} {
+      allow read: if isVerifiedAdmin();
+      allow write: if false;
+    }
+
+    match /dns_analytics_daily/{dateKey} {
+      allow read: if isVerifiedAdmin();
+      allow write: if false;
+    }
+
+    match /dns_domain_aggregates/{domainHash} {
+      allow read: if isVerifiedAdmin();
+      allow write: if false;
+    }
+
+    match /consent_records/{recordId} {
+      allow read: if isVerifiedAdmin();
+      allow write: if false;
+    }
+
+    match /deletion_requests/{requestId} {
+      allow read: if isVerifiedAdmin();
+      allow write: if false;
+    }
+  }
+}
