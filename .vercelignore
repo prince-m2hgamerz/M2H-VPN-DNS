@@ -1,0 +1,15 @@
+.git/
+.github/
+.tools/
+admin/
+app/
+dist/
+dns_core/
+docs/
+installer/
+keys/
+node_pipeline/
+rust_core/
+target/
+design.md
+*.log
