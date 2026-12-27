@@ -59,6 +59,8 @@ class PolicySyncController extends ChangeNotifier {
   bool _doubleHopAvailable = true;
   bool _byosImportEnabled = true;
   bool _deviceRevoked = false;
+  bool _allResolversDisabled = false;
+  String? _policyAlert;
   int _directoryRefreshMinutes = 15;
   String _minSupportedVersion = '';
   Set<String> _disabledResolverIds = <String>{};
@@ -67,12 +69,29 @@ class PolicySyncController extends ChangeNotifier {
   bool _inFlight = false;
   Set<String> _managedRemoteDomains = <String>{};
 
+  static const Map<String, List<String>> _resolverVariants = {
+    'adguard': ['adguard-unfiltered', 'adguard-adblock'],
+    'adguard-unfiltered': ['adguard-unfiltered', 'adguard-adblock'],
+    'controld': ['controld-p0', 'controld-p1', 'controld-p2'],
+    'controld-p0': ['controld-p0', 'controld-p1', 'controld-p2'],
+    'cloudflare': ['cloudflare-fast', 'cloudflare-malware'],
+    'cloudflare-fast': ['cloudflare-fast', 'cloudflare-malware'],
+    'quad9': ['quad9-security', 'quad9-ecs'],
+    'quad9-security': ['quad9-security', 'quad9-ecs'],
+    'google': ['google-ecs'],
+    'google-ecs': ['google-ecs'],
+    'dns4eu': ['dns4eu-protective', 'dns4eu-unfiltered', 'dns4eu-noads'],
+    'dns4eu-protective': ['dns4eu-protective', 'dns4eu-unfiltered', 'dns4eu-noads'],
+  };
+
   bool get maintenanceEnabled => _maintenanceEnabled;
   String get maintenanceMessage => _maintenanceMessage;
   bool get gamingModeAvailable => _gamingModeAvailable;
   bool get doubleHopAvailable => _doubleHopAvailable;
   bool get byosImportEnabled => _byosImportEnabled;
   bool get deviceRevoked => _deviceRevoked;
+  bool get allResolversDisabled => _allResolversDisabled;
+  String? get policyAlert => _policyAlert;
   int get directoryRefreshMinutes => _directoryRefreshMinutes;
   String get minSupportedVersion => _minSupportedVersion;
   Set<String> get disabledResolverIds =>
@@ -82,6 +101,12 @@ class PolicySyncController extends ChangeNotifier {
       _compareSemver(AppConfig.version, _minSupportedVersion) < 0;
   DateTime? get lastSyncedAt => _lastSyncedAt;
   int get lastPolicyRevision => _lastPolicyRevision;
+
+  void clearPolicyAlert() {
+    if (_policyAlert == null) return;
+    _policyAlert = null;
+    notifyListeners();
+  }
 
   Future<void> initialize() async {
     await _ensureAllowByDefaultMigration();
@@ -95,7 +120,7 @@ class PolicySyncController extends ChangeNotifier {
 
     unawaited(syncNow());
     _pollTimer ??= Timer.periodic(
-      const Duration(seconds: 15),
+      const Duration(seconds: 4),
       (_) => unawaited(syncNow()),
     );
   }
@@ -208,10 +233,10 @@ class PolicySyncController extends ChangeNotifier {
     _deviceRevoked = data['device_revoked'] == true;
     if (_deviceRevoked) {
       if (tunnel.isConnected || tunnel.isBusy) {
-        unawaited(tunnel.disconnect());
+        unawaited(tunnel.disconnect().catchError((_) {}));
       }
       if (dnsShield.isConnected || dnsShield.isBusy) {
-        unawaited(dnsShield.disconnect());
+        unawaited(dnsShield.disconnect().catchError((_) {}));
       }
     }
 
@@ -222,14 +247,23 @@ class PolicySyncController extends ChangeNotifier {
         .whereType<String>();
     final excludedSet = <String>{...disabled, ...deleted};
 
+    final excludedNames = <String>{
+      ...directory.rawNodeDisplayNames(excludedSet),
+    };
+
     final rawOverrides = data['server_overrides'] as Map<String, dynamic>?;
     final serverOverrides = <String, Map<String, dynamic>>{};
     if (rawOverrides != null) {
       rawOverrides.forEach((key, value) {
-        if (value is Map<String, dynamic>) {
-          serverOverrides[key] = value;
-        } else if (value is Map) {
-          serverOverrides[key] = Map<String, dynamic>.from(value);
+        if (value is Map) {
+          final map = Map<String, dynamic>.from(value);
+          serverOverrides[key] = map;
+          if (excludedSet.contains(key)) {
+            final name = (map['name'] as String?)?.trim() ?? '';
+            if (name.isNotEmpty) {
+              excludedNames.add(name);
+            }
+          }
         }
       });
     }
@@ -240,10 +274,40 @@ class PolicySyncController extends ChangeNotifier {
       allowedProtocols: allowedProtocols,
     );
 
-    if (tunnel.isConnected) {
-      final selected = preferences.value.selectedNodeId;
-      if (selected.isNotEmpty && excludedSet.contains(selected)) {
-        unawaited(tunnel.disconnect());
+    final selectedId = preferences.value.selectedNodeId;
+    if (selectedId.isNotEmpty && excludedSet.contains(selectedId)) {
+      unawaited(preferences.selectNode('').catchError((_) {}));
+    }
+
+    if (tunnel.isConnected || tunnel.isBusy) {
+      final activeLocation = (tunnel.status?.location ?? '').trim();
+      final activeProto = (tunnel.status?.protocol ?? '')
+          .trim()
+          .toLowerCase()
+          .replaceAll('-', '_')
+          .replaceAll(' ', '_');
+      final selectedExcluded =
+          selectedId.isNotEmpty && excludedSet.contains(selectedId);
+      final locationExcluded =
+          activeLocation.isNotEmpty &&
+          (excludedNames.contains(activeLocation) ||
+              excludedSet.contains(activeLocation));
+      final noEnabledNodes =
+          preferences.value.tunnelMode != 'warp_fast_shield' &&
+          preferences.value.selectedPrivateId.isEmpty &&
+          directory.manifest != null &&
+          directory.locations.isEmpty;
+      final protocolDisallowed =
+          allowedProtocols.isNotEmpty &&
+          activeProto.isNotEmpty &&
+          !allowedProtocols.contains(activeProto);
+
+      if (selectedExcluded ||
+          locationExcluded ||
+          noEnabledNodes ||
+          protocolDisallowed) {
+        _policyAlert = 'Active VPN server was disabled by administrator.';
+        unawaited(tunnel.disconnect().catchError((_) {}));
       }
     }
 
@@ -251,7 +315,7 @@ class PolicySyncController extends ChangeNotifier {
       final hadPrev = _lastManifestRevision > 0;
       _lastManifestRevision = manifestRev;
       if (hadPrev) {
-        unawaited(directory.refresh());
+        unawaited(directory.refresh().catchError((_) {}));
       }
     }
 
@@ -319,14 +383,35 @@ class PolicySyncController extends ChangeNotifier {
       if (!enabled) {
         disabledResolvers.add(presetId);
         disabledResolvers.add(rawId);
+        for (final variant in _resolverVariants[rawId] ?? const <String>[]) {
+          disabledResolvers.add(variant);
+        }
       } else {
         firstEnabledId ??= presetId;
       }
     }
     _disabledResolverIds = disabledResolvers;
-    if (disabledResolvers.contains(dnsShield.settings.resolverId) &&
+    _allResolversDisabled =
+        rawResolvers.isNotEmpty && firstEnabledId == null;
+    dnsShield.applyRemoteResolverPolicy(
+      disabledIds: disabledResolvers,
+      allDisabled: _allResolversDisabled,
+    );
+
+    if (_allResolversDisabled) {
+      if (dnsShield.isConnected || dnsShield.isBusy || dnsShield.isPaused) {
+        _policyAlert = 'DNS Shield servers were disabled by administrator.';
+        unawaited(dnsShield.disconnect().catchError((_) {}));
+      }
+    } else if (disabledResolvers.contains(dnsShield.settings.resolverId) &&
         firstEnabledId != null) {
-      await dnsShield.applyResolver(firstEnabledId).catchError((_) {});
+      if (dnsShield.isConnected || dnsShield.isBusy || dnsShield.isPaused) {
+        _policyAlert =
+            'Selected DNS server was disabled — switched automatically.';
+        await dnsShield.applyResolver(firstEnabledId).catchError((_) {});
+      } else {
+        await dnsShield.selectResolver(firstEnabledId).catchError((_) {});
+      }
     }
 
     // Sync Admin HaGeZi blocklist toggle state (Off / Allow-all by default)

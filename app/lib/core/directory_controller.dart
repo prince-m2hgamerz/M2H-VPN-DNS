@@ -69,6 +69,22 @@ class DirectoryController extends ChangeNotifier {
   }
 
   Set<String> get quarantinedNodeIds => Set<String>.unmodifiable(_quarantined);
+  Set<String> get remoteExcludedNodeIds =>
+      Set<String>.unmodifiable(_remoteExcludedNodeIds);
+
+  Set<String> rawNodeDisplayNames(Set<String> ids) {
+    final names = <String>{};
+    if (ids.isEmpty) return names;
+    final buckets = _manifest?.locations ?? const <LocationBucket>[];
+    for (final bucket in buckets) {
+      for (final node in bucket.nodes) {
+        if (ids.contains(node.id) && node.displayName.isNotEmpty) {
+          names.add(node.displayName);
+        }
+      }
+    }
+    return names;
+  }
 
   void applyRemoteExcludedNodes(Set<String> excludedIds) {
     if (setEquals(_remoteExcludedNodeIds, excludedIds)) {

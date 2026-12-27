@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import 'core/app_lifecycle.dart';
 import 'core/app_services.dart';
+import 'core/app_update_controller.dart';
 import 'core/desktop_bridge.dart';
 import 'core/directory_controller.dart';
 import 'core/dns_shield_controller.dart';
@@ -102,6 +103,9 @@ class _M2hAppState extends State<M2hApp> {
         ),
         ChangeNotifierProvider<PolicySyncController>.value(
           value: services.policySync,
+        ),
+        ChangeNotifierProvider<AppUpdateController>.value(
+          value: services.appUpdate,
         ),
         ChangeNotifierProvider<FastestController>.value(
           value: services.fastest,

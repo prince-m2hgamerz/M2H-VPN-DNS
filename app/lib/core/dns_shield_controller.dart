@@ -110,6 +110,8 @@ class DnsShieldController extends ChangeNotifier {
   bool _serviceSubscribed = false;
   bool _pendingConnect = false;
   int _lastSeq = 0;
+  Set<String> _disabledResolverIds = <String>{};
+  bool _allResolversDisabled = false;
 
   List<DnsPreset> get presets => _presets;
   DnsSettings get settings => _settings;
@@ -173,6 +175,23 @@ class DnsShieldController extends ChangeNotifier {
   bool get libboxLoaded => _libboxLoaded;
   bool get vpnEngineActive => _vpnEngineActive;
   bool get raceRunning => _raceRunning;
+  Set<String> get disabledResolverIds =>
+      Set<String>.unmodifiable(_disabledResolverIds);
+  bool get allResolversDisabled => _allResolversDisabled;
+
+  void applyRemoteResolverPolicy({
+    required Set<String> disabledIds,
+    required bool allDisabled,
+  }) {
+    if (setEquals(_disabledResolverIds, disabledIds) &&
+        _allResolversDisabled == allDisabled) {
+      return;
+    }
+    _disabledResolverIds = Set<String>.from(disabledIds);
+    _allResolversDisabled = allDisabled;
+    notifyListeners();
+  }
+
   bool get isConnected => _phase == 'connected';
   bool get isBusy =>
       _phase == 'connecting' || _phase == 'reconnecting' || _phase == 'pausing';
@@ -665,6 +684,31 @@ class DnsShieldController extends ChangeNotifier {
   }
 
   Future<void> connect() async {
+    if (_allResolversDisabled) {
+      _phase = 'error';
+      _message = 'All DNS servers are disabled by administrator.';
+      _errorCode = 'dns_disabled_by_admin';
+      notifyListeners();
+      return;
+    }
+    if (_disabledResolverIds.contains(_settings.resolverId)) {
+      String? fallbackId;
+      for (final p in _presets) {
+        if (!_disabledResolverIds.contains(p.id)) {
+          fallbackId = p.id;
+          break;
+        }
+      }
+      if (fallbackId != null) {
+        await selectResolver(fallbackId);
+      } else {
+        _phase = 'error';
+        _message = 'Selected DNS server was disabled by administrator.';
+        _errorCode = 'dns_disabled_by_admin';
+        notifyListeners();
+        return;
+      }
+    }
     if (_isWindowsPlatform) {
       await _connectWindows();
       return;

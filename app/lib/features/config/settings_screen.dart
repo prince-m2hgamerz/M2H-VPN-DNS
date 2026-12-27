@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/android_vpn_bridge.dart';
 import '../../core/app_config.dart';
+import '../../core/app_update_controller.dart';
 import '../../core/desktop_bridge.dart';
 import '../../core/directory_controller.dart';
 import '../../core/format.dart';
@@ -23,6 +24,7 @@ import '../../theme/app_typography.dart';
 import '../../widgets/glass_button.dart';
 import '../../widgets/mono_controls.dart';
 import '../../widgets/socials_sheet.dart';
+import '../../widgets/update_dialog.dart';
 import '../../widgets/website_motion.dart';
 import 'diagnostics_screen.dart';
 import '../../l10n/v_text.dart';
@@ -70,6 +72,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       telemetry = Provider.of<TelemetryController>(context);
     } on ProviderNotFoundException {
       telemetry = null;
+    }
+    AppUpdateController? updater;
+    try {
+      updater = Provider.of<AppUpdateController>(context);
+    } on ProviderNotFoundException {
+      updater = null;
     }
     final load = directory.load;
 
@@ -564,15 +572,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             MonoSection(
               title: 'Advanced',
-              child: MonoTapRow(
-                title: 'Diagnostics',
-                subtitle: 'Engine, memory, keys, and checksums',
-                icon: Icons.monitor_heart_outlined,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const DiagnosticsScreen(),
+              child: Column(
+                children: [
+                  if (updater != null)
+                    MonoTapRow(
+                      title: 'App updates',
+                      subtitle: updater.hasUpdate
+                          ? 'v${updater.availableRelease!.version} available · Tap to install'
+                          : updater.checking
+                          ? 'Checking GitHub Releases…'
+                          : 'v${AppConfig.version} · Checks automatically every 10s',
+                      value: updater.hasUpdate
+                          ? 'v${updater.availableRelease!.version}'
+                          : 'v${AppConfig.version}',
+                      icon: Icons.system_update_rounded,
+                      onTap: () async {
+                        final u = updater!;
+                        if (!u.hasUpdate) {
+                          final found = await u.checkNow(userInitiated: true);
+                          if (!context.mounted) return;
+                          if (!found) {
+                            setState(() {
+                              _notice = u.errorMessage.isNotEmpty
+                                  ? u.errorMessage
+                                  : 'You are on the latest release (v${AppConfig.version}).';
+                            });
+                            return;
+                          }
+                        } else {
+                          u.reopenPopup();
+                        }
+                        if (context.mounted) {
+                          await showUpdateDialog(context);
+                        }
+                      },
+                    ),
+                  MonoTapRow(
+                    title: 'Diagnostics',
+                    subtitle: 'Engine, memory, keys, and checksums',
+                    icon: Icons.monitor_heart_outlined,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const DiagnosticsScreen(),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
             if (defaultTargetPlatform == TargetPlatform.android)

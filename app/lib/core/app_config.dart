@@ -14,8 +14,8 @@ abstract final class AppConfig {
 
   static const String productName = 'M.2.H VPN & DNS';
   static const String shortName = 'M.2.H';
-  static const String version = '1.2.0';
-  static const String buildNumber = '12';
+  static const String version = '1.2.1';
+  static const String buildNumber = '13';
   static const String androidPackage = 'com.m2hwebsolution.vpndns';
   static const String supportEmail = 'help@m2hwebsolution.in';
   static const String tagline = 'Private DNS. Protected traffic. Yours.';
@@ -34,6 +34,15 @@ abstract final class AppConfig {
   static const String telemetryIngestKey = String.fromEnvironment(
     'TELEMETRY_INGEST_KEY',
   );
+
+  static const String githubLatestReleaseApiUrl =
+      'https://api.github.com/repos/prince-m2hgamerz/M2H-VPN-DNS/releases/latest';
+
+  static const String githubReleasesPageUrl =
+      'https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases';
+
+  static const String pinnedSignerCertSha256 =
+      'b8e94055d6dbad2d9b14a411bff74febef1e65b682db64d8ac11eeba0e55df76';
 
   static const Duration directoryFreshness = Duration(minutes: 15);
 }

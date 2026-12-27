@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
@@ -17,11 +18,14 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
+import java.io.File
+import java.security.MessageDigest
 import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
@@ -542,6 +546,34 @@ class MainActivity : FlutterActivity() {
                 }
             }
 
+            "getUpdateCacheDir" -> {
+                val dir = File(cacheDir, "updates").apply { mkdirs() }
+                result.success(dir.absolutePath)
+            }
+
+            "canRequestPackageInstalls" -> {
+                val allowed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    packageManager.canRequestPackageInstalls()
+                } else {
+                    true
+                }
+                result.success(allowed)
+            }
+
+            "openInstallUnknownAppsSettings" -> {
+                openUnknownAppSourcesSettings()
+                result.success(true)
+            }
+
+            "verifyAndInstallApk" -> {
+                val args = arguments as? Map<*, *>
+                val apkPath = args?.get("apkPath") as? String ?: ""
+                val expectedSha256 = (args?.get("expectedSha256") as? String ?: "")
+                    .trim()
+                    .lowercase()
+                verifyAndInstallApk(apkPath, expectedSha256, result)
+            }
+
             else -> result.notImplemented()
         }
     }
@@ -853,6 +885,190 @@ class MainActivity : FlutterActivity() {
                         "Could not enumerate installed apps.",
                         null,
                     )
+                }
+            }
+        }
+    }
+
+    private fun openUnknownAppSourcesSettings() {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:$packageName"),
+            )
+        } else {
+            Intent(Settings.ACTION_SECURITY_SETTINGS)
+        }
+        runCatching { startActivity(intent) }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun verifyAndInstallApk(
+        apkPath: String,
+        expectedSha256: String,
+        result: MethodChannel.Result,
+    ) {
+        if (apkPath.isBlank()) {
+            result.success(mapOf("status" to "error", "code" to "missing_path", "message" to "APK file path is empty."))
+            return
+        }
+        ioExecutor.execute {
+            val file = File(apkPath)
+            if (!file.isFile || file.length() <= 0L) {
+                mainHandler.post {
+                    result.success(mapOf("status" to "error", "code" to "missing_file", "message" to "Downloaded APK file not found."))
+                }
+                return@execute
+            }
+
+            val actualSha256 = runCatching {
+                val digest = MessageDigest.getInstance("SHA-256")
+                val buffer = ByteArray(65536)
+                file.inputStream().use { input ->
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read <= 0) break
+                        digest.update(buffer, 0, read)
+                    }
+                }
+                digest.digest().joinToString("") { "%02x".format(it) }
+            }.getOrNull()
+
+            if (actualSha256.isNullOrBlank()) {
+                runCatching { file.delete() }
+                mainHandler.post {
+                    result.success(mapOf("status" to "error", "code" to "hash_error", "message" to "Unable to compute APK SHA-256 checksum."))
+                }
+                return@execute
+            }
+
+            if (expectedSha256.isNotEmpty() && actualSha256 != expectedSha256) {
+                runCatching { file.delete() }
+                mainHandler.post {
+                    result.success(
+                        mapOf(
+                            "status" to "error",
+                            "code" to "sha256_mismatch",
+                            "message" to "APK SHA-256 verification failed ($actualSha256 != $expectedSha256). File deleted.",
+                        ),
+                    )
+                }
+                return@execute
+            }
+
+            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                PackageManager.GET_SIGNING_CERTIFICATES
+            } else {
+                PackageManager.GET_SIGNATURES
+            }
+            val archiveInfo = runCatching {
+                packageManager.getPackageArchiveInfo(file.absolutePath, flags)
+            }.getOrNull()
+
+            if (archiveInfo == null || archiveInfo.packageName != packageName) {
+                runCatching { file.delete() }
+                mainHandler.post {
+                    result.success(
+                        mapOf(
+                            "status" to "error",
+                            "code" to "invalid_package",
+                            "message" to "Downloaded APK package ID does not match $packageName. File deleted.",
+                        ),
+                    )
+                }
+                return@execute
+            }
+
+            val installedInfo = runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull()
+            val installedCode = if (installedInfo != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) installedInfo.longVersionCode else installedInfo.versionCode.toLong()
+            } else {
+                0L
+            }
+            val archiveCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                archiveInfo.longVersionCode
+            } else {
+                archiveInfo.versionCode.toLong()
+            }
+            if (archiveCode < installedCode) {
+                runCatching { file.delete() }
+                mainHandler.post {
+                    result.success(
+                        mapOf(
+                            "status" to "error",
+                            "code" to "downgrade_blocked",
+                            "message" to "Blocked APK downgrade (versionCode $archiveCode < $installedCode).",
+                        ),
+                    )
+                }
+                return@execute
+            }
+
+            val pinnedCertSha = "b8e94055d6dbad2d9b14a411bff74febef1e65b682db64d8ac11eeba0e55df76"
+            val archiveSignatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                archiveInfo.signingInfo?.apkContentsSigners
+            } else {
+                archiveInfo.signatures
+            }
+            val certMatch = archiveSignatures?.any { sig ->
+                val sigSha = MessageDigest.getInstance("SHA-256")
+                    .digest(sig.toByteArray())
+                    .joinToString("") { "%02x".format(it) }
+                sigSha == pinnedCertSha
+            } == true
+
+            if (!certMatch) {
+                runCatching { file.delete() }
+                mainHandler.post {
+                    result.success(
+                        mapOf(
+                            "status" to "error",
+                            "code" to "signature_mismatch",
+                            "message" to "APK signing certificate failed verification against the pinned M.2.H release key. File deleted.",
+                        ),
+                    )
+                }
+                return@execute
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                !packageManager.canRequestPackageInstalls()
+            ) {
+                mainHandler.post {
+                    openUnknownAppSourcesSettings()
+                    result.success(
+                        mapOf(
+                            "status" to "needs_permission",
+                            "sha256" to actualSha256,
+                            "message" to "Allow 'Install unknown apps' for M.2.H VPN & DNS to finish installing.",
+                        ),
+                    )
+                }
+                return@execute
+            }
+
+            val apkUri = runCatching {
+                FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            }.getOrNull()
+
+            if (apkUri == null) {
+                mainHandler.post {
+                    result.success(mapOf("status" to "error", "code" to "uri_failed", "message" to "Could not prepare secure FileProvider URI for installer."))
+                }
+                return@execute
+            }
+
+            val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(apkUri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            val launched = runCatching { startActivity(installIntent) }.isSuccess
+            mainHandler.post {
+                if (launched) {
+                    result.success(mapOf("status" to "installer_launched", "sha256" to actualSha256))
+                } else {
+                    result.success(mapOf("status" to "error", "code" to "installer_failed", "message" to "Android package installer could not be started."))
                 }
             }
         }

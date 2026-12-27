@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   }
 
   const ip = extractClientIp(req.headers);
-  const rl = await checkRateLimit(`client-policy:${ip}`, 180, 60);
+  const rl = await checkRateLimit(`client-policy:${ip}`, 600, 60);
   if (!rl.allowed) {
     return NextResponse.json({ error: "Rate limited" }, { status: 429 });
   }

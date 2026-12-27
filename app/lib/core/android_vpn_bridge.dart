@@ -180,4 +180,30 @@ class AndroidVpnBridge {
       (key, value) => MapEntry(key.toString(), (value ?? '').toString()),
     );
   }
+
+  Future<String?> getUpdateCacheDir() =>
+      _channel.invokeMethod<String>('getUpdateCacheDir');
+
+  Future<bool> canRequestPackageInstalls() async =>
+      await _channel.invokeMethod<bool>('canRequestPackageInstalls') ?? true;
+
+  Future<void> openInstallUnknownAppsSettings() =>
+      _channel.invokeMethod<void>('openInstallUnknownAppsSettings');
+
+  Future<Map<String, dynamic>> verifyAndInstallApk({
+    required String apkPath,
+    String? expectedSha256,
+  }) async {
+    final raw = await _channel.invokeMethod<Map<Object?, Object?>>(
+      'verifyAndInstallApk',
+      {
+        'apkPath': apkPath,
+        'expectedSha256': expectedSha256 ?? '',
+      },
+    );
+    if (raw == null) {
+      return const {'status': 'error', 'message': 'No installer response'};
+    }
+    return raw.map((key, value) => MapEntry(key.toString(), value));
+  }
 }

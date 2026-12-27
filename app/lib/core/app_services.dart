@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../src/rust/api.dart' as rust;
 import '../src/rust/models.dart';
 import 'app_config.dart';
+import 'app_update_controller.dart';
 import 'directory_controller.dart';
 import 'firewall_controller.dart';
 import 'policy_sync_controller.dart';
@@ -31,6 +32,7 @@ class AppServices {
     required this.dnsShield,
     required this.telemetry,
     required this.policySync,
+    required this.appUpdate,
     required this.theme,
     required this.fastest,
     required this.windows,
@@ -45,6 +47,7 @@ class AppServices {
   final DnsShieldController dnsShield;
   final TelemetryController telemetry;
   final PolicySyncController policySync;
+  final AppUpdateController appUpdate;
   final ThemeController theme;
   final FastestController fastest;
   final WindowsController windows;
@@ -94,6 +97,7 @@ class AppServices {
       tunnel: tunnel,
       telemetry: telemetry,
     );
+    final appUpdate = AppUpdateController();
     final fastest = FastestController(
       directory: directory,
       preferences: preferences,
@@ -119,6 +123,7 @@ class AppServices {
       dnsShield: dnsShield,
       telemetry: telemetry,
       policySync: policySync,
+      appUpdate: appUpdate,
       theme: theme,
       fastest: fastest,
       windows: windows,
@@ -128,6 +133,7 @@ class AppServices {
     await dnsShield.initialize();
     await telemetry.initialize();
     await policySync.initialize();
+    appUpdate.startPolling();
     await windows.initialize();
     await firewall.load();
     await directory.loadCached();

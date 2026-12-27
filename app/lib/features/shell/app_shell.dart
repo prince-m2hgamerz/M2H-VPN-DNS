@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_lifecycle.dart';
+import '../../core/app_update_controller.dart';
 import '../../core/desktop_bridge.dart';
 import '../../core/directory_controller.dart';
 import '../../core/dns_shield_controller.dart';
@@ -22,6 +23,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/glass_panel.dart';
 import '../../widgets/obsidian_backdrop.dart';
+import '../../widgets/update_dialog.dart';
 import '../config/customize_screen.dart';
 import '../config/settings_screen.dart';
 import '../home/home_screen.dart';
@@ -52,6 +54,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   bool _shuttingDown = false;
   TunnelPhase _lastTunnelPhase = TunnelPhase.disconnected;
   String _lastSyncedConnectedLocation = '';
+  AppUpdateController? _appUpdate;
+  bool _updateDialogOpen = false;
+  String _lastPromptedUpdateTag = '';
 
   static const _destinations = <_Destination>[
     _Destination('Home', Icons.home_outlined, Icons.home_rounded),
@@ -105,6 +110,32 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       _lifecycle?.removeListener(_onDesktopChanged);
       _lifecycle = lifecycle..addListener(_onDesktopChanged);
     }
+    try {
+      final updater = context.read<AppUpdateController>();
+      if (!identical(_appUpdate, updater)) {
+        _appUpdate?.removeListener(_onUpdateChanged);
+        _appUpdate = updater..addListener(_onUpdateChanged);
+        WidgetsBinding.instance.addPostFrameCallback((_) => _onUpdateChanged());
+      }
+    } catch (_) {}
+  }
+
+  void _onUpdateChanged() {
+    if (!mounted || _updateDialogOpen) return;
+    final updater = _appUpdate;
+    if (updater == null || !updater.shouldShowPopup) return;
+    final tag = updater.availableRelease?.tagName ?? '';
+    if (tag.isEmpty || _lastPromptedUpdateTag == tag) return;
+    _lastPromptedUpdateTag = tag;
+    _updateDialogOpen = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) {
+        _updateDialogOpen = false;
+        return;
+      }
+      await showUpdateDialog(context);
+      _updateDialogOpen = false;
+    });
   }
 
   void _onTunnelChanged() {
@@ -247,9 +278,27 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     final dns = context.read<DnsShieldController>();
     final directory = context.read<DirectoryController>();
     final fastest = context.read<FastestController>();
+    PolicySyncController? policySync;
+    try {
+      policySync = context.read<PolicySyncController>();
+    } catch (_) {}
+    AppUpdateController? updater;
+    try {
+      updater = context.read<AppUpdateController>();
+    } catch (_) {}
     await tunnel.resumeFromForeground();
     await dns.resumeFromForeground();
     unawaited(fastest.beginPrewarm(directory.locations));
+    if (policySync != null) {
+      unawaited(policySync.syncNow());
+    }
+    if (updater != null) {
+      if (updater.phase == UpdatePhase.needsInstallPermission) {
+        unawaited(updater.startUpdate());
+      } else {
+        unawaited(updater.checkNow());
+      }
+    }
   }
 
   Future<void> _shutdownNetwork() async {
@@ -877,24 +926,29 @@ class _PolicyNoticeBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final showRevoked = policySync.deviceRevoked;
+    final showAlert = (policySync.policyAlert ?? '').isNotEmpty;
     final showMaintenance = policySync.maintenanceEnabled;
     final showUpdate = policySync.updateRecommended;
-    if (!showRevoked && !showMaintenance && !showUpdate) {
+    if (!showRevoked && !showAlert && !showMaintenance && !showUpdate) {
       return const SizedBox.shrink();
     }
 
-    final Color tone = showRevoked
+    final Color tone = showRevoked || showAlert
         ? AppColors.alert
         : showMaintenance
         ? AppColors.caution
         : AppColors.accent;
     final IconData icon = showRevoked
         ? Icons.gpp_bad_outlined
+        : showAlert
+        ? Icons.dns_outlined
         : showMaintenance
         ? Icons.engineering_outlined
         : Icons.system_update_outlined;
     final String title = showRevoked
         ? 'Device access revoked by administrator'
+        : showAlert
+        ? policySync.policyAlert!
         : showMaintenance
         ? (policySync.maintenanceMessage.trim().isNotEmpty
               ? policySync.maintenanceMessage.trim()
@@ -926,6 +980,15 @@ class _PolicyNoticeBanner extends StatelessWidget {
                 ),
               ),
             ),
+            if (showAlert && !showRevoked)
+              IconButton(
+                onPressed: policySync.clearPolicyAlert,
+                icon: const Icon(Icons.close_rounded, size: 16),
+                color: AppColors.textSecondary,
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
+              ),
           ],
         ),
       ),

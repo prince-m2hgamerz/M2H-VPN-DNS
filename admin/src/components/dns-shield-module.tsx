@@ -323,15 +323,18 @@ export function DnsShieldModule({
                   </StatusBadge>
                   <button
                     type="button"
-                    onClick={() =>
-                      setConfig({
+                    disabled={saving}
+                    onClick={() => {
+                      const next = {
                         ...config,
                         resolvers: config.resolvers.map((x) =>
                           x.id === r.id ? { ...x, enabled: !x.enabled } : x,
                         ),
-                      })
-                    }
-                    className="rounded border border-[var(--border)] px-2.5 py-1 text-[11px] text-[var(--text)] hover:bg-[var(--bg-hover)]"
+                      };
+                      setConfig(next);
+                      void persist(next);
+                    }}
+                    className="rounded border border-[var(--border)] px-2.5 py-1 text-[11px] text-[var(--text)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
                   >
                     {r.enabled ? "Disable" : "Enable"}
                   </button>
@@ -436,15 +439,18 @@ export function DnsShieldModule({
                   </StatusBadge>
                   <button
                     type="button"
-                    onClick={() =>
-                      setConfig({
+                    disabled={saving}
+                    onClick={() => {
+                      const next = {
                         ...config,
                         blocklists: config.blocklists.map((x) =>
                           x.id === b.id ? { ...x, enabled: !x.enabled } : x,
                         ),
-                      })
-                    }
-                    className="rounded border border-[var(--border)] px-2.5 py-1 text-[11px] text-[var(--text)] hover:bg-[var(--bg-hover)]"
+                      };
+                      setConfig(next);
+                      void persist(next);
+                    }}
+                    className="rounded border border-[var(--border)] px-2.5 py-1 text-[11px] text-[var(--text)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
                   >
                     {b.enabled ? "Disable" : "Enable"}
                   </button>
