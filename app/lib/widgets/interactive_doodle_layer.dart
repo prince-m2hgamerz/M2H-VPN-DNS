@@ -67,7 +67,6 @@ class _InteractiveDoodleLayerState extends State<InteractiveDoodleLayer>
 
   late final List<_DoodleItem> _items;
   AppLifecycleManager? _lifecycle;
-  bool _inWidgetTest = false;
 
   static const _projectOrder = <WebsiteDoodleKind>[
     WebsiteDoodleKind.shield,
@@ -86,9 +85,6 @@ class _InteractiveDoodleLayerState extends State<InteractiveDoodleLayer>
   @override
   void initState() {
     super.initState();
-    _inWidgetTest = WidgetsBinding.instance.runtimeType.toString().contains(
-      'TestWidgetsFlutterBinding',
-    );
     _items = <_DoodleItem>[
       _DoodleItem(
         kind: WebsiteDoodleKind.internet,

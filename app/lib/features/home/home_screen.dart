@@ -24,6 +24,7 @@ import '../../widgets/country_flag_badge.dart';
 import '../../widgets/engine_switch.dart';
 import '../../widgets/gaming_optical_field.dart';
 import '../../widgets/glass_button.dart';
+import '../../widgets/interactive_doodle_layer.dart';
 import '../../widgets/monochrome_light_field.dart';
 import '../../widgets/obsidian_backdrop.dart';
 import '../../widgets/power_orb.dart';
@@ -495,16 +496,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 children: [
                   SizedBox(
                     height: heroHeight,
-                    child: SafeArea(
-                      bottom: false,
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          20,
-                          12,
-                          20,
-                          0,
-                        ),
-                        child: Column(
+                    child: InteractiveDoodleLayer(
+                      active: widget.active,
+                      motion: motionEnabled,
+                      compact: true,
+                      child: SafeArea(
+                        bottom: false,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            20,
+                            12,
+                            20,
+                            0,
+                          ),
+                          child: Column(
                           children: [
                             Row(
                               children: [
@@ -931,6 +936,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
                     ),
                   ),
+                ),
                   _WebsiteTrustStrip(motionEnabled: motionEnabled),
                   _WebsiteNightPipeline(
                     directory: directory,
@@ -1560,20 +1566,22 @@ class _DestinationBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           splashColor: AppColors.accent.withValues(alpha: 0.18),
           child: Container(
-            padding: const EdgeInsetsDirectional.fromSTEB(14, 11, 6, 11),
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 11, 8, 11),
             decoration: BoxDecoration(
-              color: light ? AppColors.surface : AppColors.surface,
+              color: light
+                  ? AppColors.paper.withValues(alpha: 0.90)
+                  : AppColors.surface,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
                 color: light
-                    ? const Color(0x85FFFFFF)
+                    ? AppColors.ink.withValues(alpha: 0.12)
                     : AppColors.activeHairline,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.night.withValues(alpha: light ? 0.05 : 0.26),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
+                  color: AppColors.night.withValues(alpha: light ? 0.06 : 0.28),
+                  blurRadius: 16,
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),

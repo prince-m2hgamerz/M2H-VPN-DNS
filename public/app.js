@@ -1126,9 +1126,11 @@
   });
 
   setupGaiaReveals();
-  setupHeroToys();
-  setupAmbientDoodles();
-  setupHeroPhoneParallax();
+  if (document.querySelector('[data-playground]') || document.querySelector('.hero-phone')) {
+    setupHeroToys();
+    setupAmbientDoodles();
+    setupHeroPhoneParallax();
+  }
   if (night) {
     setupPopout();
     requestTick();

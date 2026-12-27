@@ -11,6 +11,7 @@ import '../../core/directory_controller.dart';
 import '../../core/dns_shield_controller.dart';
 import '../../core/firewall_controller.dart';
 import '../../core/format.dart';
+import '../../core/policy_sync_controller.dart';
 import '../../core/preferences_controller.dart';
 import '../../core/private_vault_controller.dart';
 import '../../core/tunnel_controller.dart';
@@ -48,6 +49,12 @@ class _CustomizeScreenState extends State<CustomizeScreen> {
     final dns = context.watch<DnsShieldController>();
     final vault = context.watch<PrivateVaultController>();
     final firewall = context.watch<FirewallController>();
+    PolicySyncController? policySync;
+    try {
+      policySync = context.watch<PolicySyncController>();
+    } catch (_) {
+      policySync = null;
+    }
     return SafeArea(
       bottom: false,
       child: Column(
@@ -110,8 +117,15 @@ class _CustomizeScreenState extends State<CustomizeScreen> {
                 child: KeyedSubtree(
                   key: ValueKey<String>(_mode),
                   child: _mode == 'vpn'
-                      ? _vpn(context, preferences, tunnel, vault, firewall)
-                      : _dns(context, dns, preferences),
+                      ? _vpn(
+                          context,
+                          preferences,
+                          tunnel,
+                          vault,
+                          firewall,
+                          policySync,
+                        )
+                      : _dns(context, dns, preferences, policySync),
                 ),
               ),
             ),
@@ -127,9 +141,12 @@ class _CustomizeScreenState extends State<CustomizeScreen> {
     TunnelController tunnel,
     PrivateVaultController vault,
     FirewallController firewall,
+    PolicySyncController? policySync,
   ) {
     final mode = preferences.value.tunnelMode;
     final privateServer = vault.byId(preferences.value.selectedPrivateId);
+    final doubleHopAllowed = policySync?.doubleHopAvailable ?? true;
+    final byosAllowed = policySync?.byosImportEnabled ?? true;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -156,12 +173,13 @@ class _CustomizeScreenState extends State<CustomizeScreen> {
                 selected: mode == 'global_location',
                 onTap: () => preferences.setTunnelMode('global_location'),
               ),
-              MonoChoiceRow(
-                title: 'Double-Hop',
-                subtitle: 'WARP first, then your selected country',
-                selected: mode == 'double_hop',
-                onTap: () => preferences.setTunnelMode('double_hop'),
-              ),
+              if (doubleHopAllowed)
+                MonoChoiceRow(
+                  title: 'Double-Hop',
+                  subtitle: 'WARP first, then your selected country',
+                  selected: mode == 'double_hop',
+                  onTap: () => preferences.setTunnelMode('double_hop'),
+                ),
             ],
           ),
         ),
@@ -248,34 +266,35 @@ class _CustomizeScreenState extends State<CustomizeScreen> {
             ],
           ),
         ),
-        MonoSection(
-          title: 'Private servers',
-          trailing: privateServer == null
-              ? null
-              : TextButton(
-                  onPressed: preferences.clearPrivateServer,
-                  child: const VText('Use public'),
-                ),
-          child: MonoTapRow(
-            title: privateServer?.label ?? 'Your Private Servers',
-            subtitle: privateServer == null
-                ? 'Paste, scan, or add your own endpoint'
-                : 'Selected private server',
-            icon: Icons.key_rounded,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => Scaffold(
-                  body: SafeArea(
-                    child: PrivateVaultView(
-                      onOpenConnect: () => Navigator.of(context).pop(),
-                      onBackToPublic: () => Navigator.of(context).pop(),
+        if (byosAllowed)
+          MonoSection(
+            title: 'Private servers',
+            trailing: privateServer == null
+                ? null
+                : TextButton(
+                    onPressed: preferences.clearPrivateServer,
+                    child: const VText('Use public'),
+                  ),
+            child: MonoTapRow(
+              title: privateServer?.label ?? 'Your Private Servers',
+              subtitle: privateServer == null
+                  ? 'Paste, scan, or add your own endpoint'
+                  : 'Selected private server',
+              icon: Icons.key_rounded,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => Scaffold(
+                    body: SafeArea(
+                      child: PrivateVaultView(
+                        onOpenConnect: () => Navigator.of(context).pop(),
+                        onBackToPublic: () => Navigator.of(context).pop(),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
         const SizedBox(height: 14),
         VText(
           tunnel.isConnected || tunnel.isBusy
@@ -295,9 +314,13 @@ class _CustomizeScreenState extends State<CustomizeScreen> {
     BuildContext context,
     DnsShieldController dns,
     PreferencesController preferences,
+    PolicySyncController? policySync,
   ) {
+    final disabledResolvers = policySync?.disabledResolverIds ?? const <String>{};
+    final gamingAllowed = policySync?.gamingModeAvailable ?? true;
     final providers = <String, DnsPreset>{};
     for (final preset in dns.presets) {
+      if (disabledResolvers.contains(preset.id)) continue;
       providers.putIfAbsent(preset.provider, () => preset);
     }
     final level = _filterLevel(
@@ -341,18 +364,19 @@ class _CustomizeScreenState extends State<CustomizeScreen> {
             ],
           ),
         ),
-        MonoSection(
-          title: 'Gaming Mode',
-          child: MonoSwitchRow(
-            title: 'Low-latency game DNS',
-            subtitle: dns.gamingEnabled
-                ? '${formatInteger(dns.gamingPrewarmed)} game servers cached · '
-                      '${dns.gamingJitterMs.toStringAsFixed(1)} ms jitter'
-                : 'Pre-warms the fastest resolver for game domains',
-            value: dns.gamingEnabled,
-            onChanged: dns.isConnected ? (_) => dns.toggleGaming() : null,
+        if (gamingAllowed)
+          MonoSection(
+            title: 'Gaming Mode',
+            child: MonoSwitchRow(
+              title: 'Low-latency game DNS',
+              subtitle: dns.gamingEnabled
+                  ? '${formatInteger(dns.gamingPrewarmed)} game servers cached · '
+                        '${dns.gamingJitterMs.toStringAsFixed(1)} ms jitter'
+                  : 'Pre-warms the fastest resolver for game domains',
+              value: dns.gamingEnabled,
+              onChanged: dns.isConnected ? (_) => dns.toggleGaming() : null,
+            ),
           ),
-        ),
         MonoSection(
           title: 'Geo-Optimal Routing',
           child: MonoSwitchRow(

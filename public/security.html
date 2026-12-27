@@ -57,12 +57,6 @@
         <span class="eyebrow" data-reveal>Security model</span>
         <h1 data-motion-text>Trust roots<br>you can verify.</h1>
         <p class="lead" data-reveal data-reveal-delay="0.16">M.2.H VPN &amp; DNS treats the directory, the release feed and the Android signing certificate as explicit trust roots. Here is what is pinned, what is verified and what was removed during the security audit.</p>
-      
-        <div class="hero-doodles" aria-hidden="true">
-          <svg class="doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-shield-key" width="64" height="64"></use></svg>
-          <svg class="doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-key" width="64" height="64"></use></svg>
-          <svg class="doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-star" width="64" height="64"></use></svg>
-        </div>
       </div>
     </section>
 
@@ -180,7 +174,7 @@
           </article>
         </div>
         <pre class="mt-24"><code># Verify the downloaded APK with the public toolchain
-apksigner verify --verbose --print-certs m2h-vpndns-v1.1.9-arm64-v8a.apk
+apksigner verify --verbose --print-certs m2h-vpndns-v1.2.0-arm64-v8a.apk
 sha256sum -c SHA256SUMS-android.txt</code></pre>
       </div>
     </section>
@@ -238,7 +232,6 @@ sha256sum -c SHA256SUMS-android.txt</code></pre>
   </main>
 
   <footer class="site-footer">
-    <svg class="doodle footer-doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-shield-key" width="64" height="64"></use></svg>
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">

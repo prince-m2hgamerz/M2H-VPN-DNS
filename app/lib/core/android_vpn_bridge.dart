@@ -172,4 +172,12 @@ class AndroidVpnBridge {
       false;
 
   Future<String?> scanQrCode() => _channel.invokeMethod<String>('scanQrCode');
+
+  Future<Map<String, String>> getDeviceInfo() async {
+    final raw = await _channel.invokeMethod<Map<Object?, Object?>>('deviceInfo');
+    if (raw == null) return const {};
+    return raw.map(
+      (key, value) => MapEntry(key.toString(), (value ?? '').toString()),
+    );
+  }
 }

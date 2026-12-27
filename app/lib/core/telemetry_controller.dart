@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'android_vpn_bridge.dart';
 import 'app_config.dart';
 import 'dns_shield_controller.dart';
 import 'preferences_controller.dart';
@@ -17,16 +18,30 @@ typedef TelemetryTransport = Future<TelemetryHttpResult> Function(
   String jsonBody,
 );
 
+typedef TelemetryDeviceInfoLoader = Future<TelemetryDeviceInfo> Function();
+
+class TelemetryDeviceInfo {
+  const TelemetryDeviceInfo({
+    required this.deviceId,
+    required this.deviceModel,
+    required this.osVersion,
+  });
+
+  final String deviceId;
+  final String deviceModel;
+  final String osVersion;
+}
+
 class TelemetryHttpResult {
   const TelemetryHttpResult(this.statusCode, this.body);
   final int statusCode;
   final String body;
 }
 
-/// Strictly opt-in, privacy-transparent operational telemetry client.
+/// Privacy-transparent operational telemetry client enabled by default per policy.
 ///
-/// - Disabled (`consentTelemetry == false`, `consentDnsAnalytics == false`) by default.
-/// - Never logs browsing URLs, passwords, message payloads, or hardware identifiers.
+/// - Never logs browsing URLs, passwords, or message payloads.
+/// - Displays actual hardware Device ID and model transparently in Settings & Admin.
 /// - DNS aggregate domain counts are never linked to `device_id`.
 class TelemetryController extends ChangeNotifier {
   TelemetryController({
@@ -35,8 +50,10 @@ class TelemetryController extends ChangeNotifier {
     required this.preferences,
     FlutterSecureStorage? storage,
     TelemetryTransport? transport,
+    TelemetryDeviceInfoLoader? deviceInfoLoader,
   }) : _storage = storage ?? const FlutterSecureStorage(),
-       _transport = transport ?? _defaultTransport;
+       _transport = transport ?? _defaultTransport,
+       _deviceInfoLoader = deviceInfoLoader ?? _defaultDeviceInfoLoader;
 
   static const _kDeviceIdKey = 'm2h.privacy.device_id';
   static const _kConsentTelemetryKey = 'm2h.privacy.consent_telemetry';
@@ -53,9 +70,12 @@ class TelemetryController extends ChangeNotifier {
   final PreferencesController preferences;
   final FlutterSecureStorage _storage;
   final TelemetryTransport _transport;
+  final TelemetryDeviceInfoLoader _deviceInfoLoader;
   final Object _dnsTelemetryOwner = Object();
 
   String _deviceId = '';
+  String _deviceModel = _fallbackDeviceModel();
+  String _osVersion = _fallbackOsVersion();
   bool _consentTelemetry = true;
   bool _consentDnsAnalytics = true;
   String? _consentedAt;
@@ -80,6 +100,8 @@ class TelemetryController extends ChangeNotifier {
   bool _initialized = false;
 
   String get deviceId => _deviceId;
+  String get deviceModel => _deviceModel;
+  String get osVersion => _osVersion;
   bool get consentTelemetry => _consentTelemetry;
   bool get consentDnsAnalytics => _consentDnsAnalytics;
   String? get consentedAt => _consentedAt;
@@ -92,12 +114,38 @@ class TelemetryController extends ChangeNotifier {
       AppConfig.adminTelemetryUrl.isNotEmpty &&
       AppConfig.telemetryIngestKey.isNotEmpty;
 
+  void updatePolicyVersion(String nextVersion) {
+    final trimmed = nextVersion.trim();
+    if (trimmed.isEmpty || _policyVersion == trimmed) return;
+    _policyVersion = trimmed;
+    unawaited(_safeWrite(_kPolicyVersionKey, trimmed));
+    notifyListeners();
+  }
+
   Future<void> initialize() async {
     if (_initialized) return;
     _initialized = true;
 
     try {
-      _deviceId = (await _storage.read(key: _kDeviceIdKey)) ?? '';
+      final info = await _deviceInfoLoader();
+      if (info.deviceId.isNotEmpty) {
+        _deviceId = info.deviceId;
+      }
+      if (info.deviceModel.isNotEmpty) {
+        _deviceModel = info.deviceModel;
+      }
+      if (info.osVersion.isNotEmpty) {
+        _osVersion = info.osVersion;
+      }
+    } catch (_) {}
+
+    try {
+      final savedId = (await _storage.read(key: _kDeviceIdKey)) ?? '';
+      if (_deviceId.isEmpty && savedId.isNotEmpty) {
+        _deviceId = savedId;
+      } else if (_deviceId.isNotEmpty && _deviceId != savedId) {
+        await _safeWrite(_kDeviceIdKey, _deviceId);
+      }
       final rawTelemetry = await _storage.read(key: _kConsentTelemetryKey);
       final rawDns = await _storage.read(key: _kConsentDnsKey);
       // Enabled by default per product policy unless user explicitly turns off or deletes.
@@ -216,10 +264,12 @@ class TelemetryController extends ChangeNotifier {
       _consentDnsAnalytics = false;
       _consentedAt = null;
       _revokedByServer = false;
-      _deviceId = _generateRandomDeviceId();
+      if (_deviceId.startsWith('m2h-')) {
+        _deviceId = _generateRandomDeviceId();
+        await _safeWrite(_kDeviceIdKey, _deviceId);
+      }
       await _safeWrite(_kConsentTelemetryKey, 'false');
       await _safeWrite(_kConsentDnsKey, 'false');
-      await _safeWrite(_kDeviceIdKey, _deviceId);
       _syncTimersAndDnsSubscription();
     } finally {
       _busy = false;
@@ -340,8 +390,8 @@ class TelemetryController extends ChangeNotifier {
       'kind': 'device_heartbeat',
       'device_id': _deviceId,
       'platform': !kIsWeb && Platform.isWindows ? 'windows' : 'android',
-      'device_model': _safeDeviceModel(),
-      'os_version': _safeOsVersion(),
+      'device_model': _truncate(_deviceModel, 120) ?? _fallbackDeviceModel(),
+      'os_version': _truncate(_osVersion, 36) ?? _fallbackOsVersion(),
       'app_version': AppConfig.version,
       'vpn_status': vpnStatus,
       'dns_status': dnsShield.isConnected ? 'connected' : 'disconnected',
@@ -374,6 +424,7 @@ class TelemetryController extends ChangeNotifier {
       return false;
     }
     if (res.statusCode >= 200 && res.statusCode < 300) {
+      _revokedByServer = false;
       _lastSyncedAt = DateTime.now();
       _lastSyncError = null;
       notifyListeners();
@@ -552,14 +603,53 @@ class TelemetryController extends ChangeNotifier {
     return 'm2h-$hex';
   }
 
-  static String _safeDeviceModel() {
+  static Future<TelemetryDeviceInfo> _defaultDeviceInfoLoader() async {
+    if (kIsWeb) {
+      return const TelemetryDeviceInfo(
+        deviceId: '',
+        deviceModel: 'Web Browser',
+        osVersion: 'Web',
+      );
+    }
+    if (Platform.isAndroid) {
+      try {
+        final map = await AndroidVpnBridge().getDeviceInfo();
+        final id = (map['deviceId'] ?? '').trim();
+        final model = (map['deviceModel'] ?? '').trim();
+        final os = (map['osVersion'] ?? '').trim();
+        if (id.isNotEmpty || model.isNotEmpty) {
+          return TelemetryDeviceInfo(
+            deviceId: id,
+            deviceModel: model.isNotEmpty ? model : _fallbackDeviceModel(),
+            osVersion: os.isNotEmpty ? os : _fallbackOsVersion(),
+          );
+        }
+      } catch (_) {}
+    }
+    if (Platform.isWindows) {
+      final host = Platform.localHostname.trim();
+      final cleanHost = host.toLowerCase().replaceAll(RegExp(r'[^a-z0-9-]'), '-');
+      return TelemetryDeviceInfo(
+        deviceId: cleanHost.isNotEmpty ? 'win-$cleanHost' : '',
+        deviceModel: host.isNotEmpty ? 'Windows · $host' : 'Windows PC',
+        osVersion: _fallbackOsVersion(),
+      );
+    }
+    return TelemetryDeviceInfo(
+      deviceId: '',
+      deviceModel: _fallbackDeviceModel(),
+      osVersion: _fallbackOsVersion(),
+    );
+  }
+
+  static String _fallbackDeviceModel() {
     if (kIsWeb) return 'Web';
     if (Platform.isAndroid) return 'Android Device';
     if (Platform.isWindows) return 'Windows PC';
     return Platform.operatingSystem;
   }
 
-  static String _safeOsVersion() {
+  static String _fallbackOsVersion() {
     if (kIsWeb) return 'Web';
     final raw = Platform.operatingSystemVersion;
     return raw.length > 36 ? raw.substring(0, 36) : raw;

@@ -259,7 +259,7 @@ export function AdminShell({
     <div className="flex min-h-screen bg-[var(--bg)] text-[var(--text)]">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-elevated)] transition-all duration-200 lg:flex ${
+        className={`hidden shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-elevated)] transition-[width] duration-200 ease-out lg:sticky lg:top-0 lg:flex lg:h-screen lg:overflow-hidden ${
           collapsed ? "w-16" : "w-64"
         }`}
       >
@@ -378,7 +378,9 @@ export function AdminShell({
         </header>
 
         <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
-          {children}
+          <div key={pathname} className="saas-page-enter">
+            {children}
+          </div>
         </main>
       </div>
     </div>

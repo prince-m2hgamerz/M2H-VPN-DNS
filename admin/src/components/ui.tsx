@@ -78,7 +78,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           return (
             <div
               key={item.id}
-              className="panel flex items-start gap-3 p-3.5 shadow-xl"
+              className="panel saas-toast-enter flex items-start gap-3 p-3.5 shadow-xl"
             >
               <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${badgeClass}`} />
               <div className="min-w-0 flex-1">
@@ -158,7 +158,7 @@ export function MetricCard({
             ? "text-[var(--accent)]"
             : "text-[var(--text-secondary)]";
   return (
-    <div className="panel p-4 transition-colors hover:border-[var(--border-strong)]">
+    <div className="panel saas-card p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-[var(--text-secondary)]">
           {label}
@@ -238,7 +238,7 @@ export function ConfirmActionModal({
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
     >
-      <div className="panel w-full max-w-md p-5 shadow-2xl">
+      <div className="panel saas-modal-enter w-full max-w-md p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-[var(--text)]">

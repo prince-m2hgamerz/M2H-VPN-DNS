@@ -9,19 +9,21 @@ import 'app_config.dart';
 import 'directory_controller.dart';
 import 'dns_shield_controller.dart';
 import 'preferences_controller.dart';
+import 'telemetry_controller.dart';
 import 'tunnel_controller.dart';
 
 typedef PolicyHttpGet = Future<String?> Function(Uri uri);
 
 /// Polls `/api/client/policy` from the Admin Console in real time and applies
-/// VPN server availability, DNS Shield allowlist/blocklist overrides, filter
-/// policies, and maintenance notices automatically to the mobile & desktop app.
+/// VPN server availability/edits, DNS Shield resolvers/blocklists/overrides,
+/// feature flags, privacy policy version, device revocation, and maintenance notices.
 class PolicySyncController extends ChangeNotifier {
   PolicySyncController({
     required this.directory,
     required this.dnsShield,
     required this.preferences,
     required this.tunnel,
+    this.telemetry,
     FlutterSecureStorage? storage,
     PolicyHttpGet? httpGet,
   }) : _storage = storage ?? const FlutterSecureStorage(),
@@ -30,10 +32,20 @@ class PolicySyncController extends ChangeNotifier {
   static const _kAllowDefaultsMigratedKey = 'm2h.migrated.allow_default_119';
   static const _kRemoteOverridesKey = 'm2h.policy.remote_overrides';
 
+  static const Map<String, String> _resolverIdMap = {
+    'adguard': 'adguard-unfiltered',
+    'controld': 'controld-p0',
+    'cloudflare': 'cloudflare-fast',
+    'quad9': 'quad9-security',
+    'google': 'google-ecs',
+    'dns4eu': 'dns4eu-protective',
+  };
+
   final DirectoryController directory;
   final DnsShieldController dnsShield;
   final PreferencesController preferences;
   final TunnelController tunnel;
+  final TelemetryController? telemetry;
   final FlutterSecureStorage _storage;
   final PolicyHttpGet _httpGet;
 
@@ -43,12 +55,31 @@ class PolicySyncController extends ChangeNotifier {
   int _lastManifestRevision = 0;
   bool _maintenanceEnabled = false;
   String _maintenanceMessage = '';
+  bool _gamingModeAvailable = true;
+  bool _doubleHopAvailable = true;
+  bool _byosImportEnabled = true;
+  bool _deviceRevoked = false;
+  int _directoryRefreshMinutes = 15;
+  String _minSupportedVersion = '';
+  Set<String> _disabledResolverIds = <String>{};
+  bool? _lastRemoteBlocklistsEnabled;
   DateTime? _lastSyncedAt;
   bool _inFlight = false;
   Set<String> _managedRemoteDomains = <String>{};
 
   bool get maintenanceEnabled => _maintenanceEnabled;
   String get maintenanceMessage => _maintenanceMessage;
+  bool get gamingModeAvailable => _gamingModeAvailable;
+  bool get doubleHopAvailable => _doubleHopAvailable;
+  bool get byosImportEnabled => _byosImportEnabled;
+  bool get deviceRevoked => _deviceRevoked;
+  int get directoryRefreshMinutes => _directoryRefreshMinutes;
+  String get minSupportedVersion => _minSupportedVersion;
+  Set<String> get disabledResolverIds =>
+      Set<String>.unmodifiable(_disabledResolverIds);
+  bool get updateRecommended =>
+      _minSupportedVersion.isNotEmpty &&
+      _compareSemver(AppConfig.version, _minSupportedVersion) < 0;
   DateTime? get lastSyncedAt => _lastSyncedAt;
   int get lastPolicyRevision => _lastPolicyRevision;
 
@@ -98,8 +129,17 @@ class PolicySyncController extends ChangeNotifier {
 
   Future<bool> syncNow() async {
     if (_inFlight || AppConfig.adminPolicyUrl.isEmpty) return false;
-    final uri = Uri.tryParse(AppConfig.adminPolicyUrl);
-    if (uri == null || uri.scheme != 'https') return false;
+    final baseUri = Uri.tryParse(AppConfig.adminPolicyUrl);
+    if (baseUri == null || baseUri.scheme != 'https') return false;
+    final deviceId = telemetry?.deviceId ?? '';
+    final uri = deviceId.isNotEmpty
+        ? baseUri.replace(
+            queryParameters: <String, String>{
+              ...baseUri.queryParameters,
+              'device_id': deviceId,
+            },
+          )
+        : baseUri;
 
     _inFlight = true;
     try {
@@ -129,13 +169,76 @@ class PolicySyncController extends ChangeNotifier {
       _maintenanceMessage = (maint['message'] as String?) ?? '';
     }
 
-    // 1. Live VPN server exclusions (disabled + deleted in Admin Console)
+    final flags = data['feature_flags'] as Map<String, dynamic>?;
+    if (flags != null) {
+      _gamingModeAvailable = flags['gaming_mode_available'] != false;
+      _doubleHopAvailable = flags['double_hop_available'] != false;
+      _byosImportEnabled = flags['byos_import_enabled'] != false;
+    }
+
+    final sysPolicy = data['system_policy'] as Map<String, dynamic>?;
+    final allowedProtocols = <String>{};
+    if (sysPolicy != null) {
+      final refreshMins = (sysPolicy['directory_refresh_minutes'] as num?)
+          ?.toInt();
+      if (refreshMins != null && refreshMins >= 5) {
+        _directoryRefreshMinutes = refreshMins;
+      }
+      final minAndroid =
+          (sysPolicy['min_supported_android_version'] as String?)?.trim() ?? '';
+      final minWin =
+          (sysPolicy['min_supported_windows_version'] as String?)?.trim() ?? '';
+      _minSupportedVersion = !kIsWeb && Platform.isWindows ? minWin : minAndroid;
+      for (final p
+          in (sysPolicy['allowed_protocols'] as List<dynamic>? ?? const [])) {
+        if (p is String && p.trim().isNotEmpty) {
+          allowedProtocols.add(p.trim());
+        }
+      }
+    }
+
+    final privacyPolicy = data['privacy_policy'] as Map<String, dynamic>?;
+    if (privacyPolicy != null) {
+      final pv = (privacyPolicy['policy_version'] as String?)?.trim() ?? '';
+      if (pv.isNotEmpty) {
+        telemetry?.updatePolicyVersion(pv);
+      }
+    }
+
+    _deviceRevoked = data['device_revoked'] == true;
+    if (_deviceRevoked) {
+      if (tunnel.isConnected || tunnel.isBusy) {
+        unawaited(tunnel.disconnect());
+      }
+      if (dnsShield.isConnected || dnsShield.isBusy) {
+        unawaited(dnsShield.disconnect());
+      }
+    }
+
+    // 1. Live VPN server exclusions + overrides + protocol policy
     final disabled = (data['disabled_server_ids'] as List<dynamic>? ?? const [])
         .whereType<String>();
     final deleted = (data['deleted_server_ids'] as List<dynamic>? ?? const [])
         .whereType<String>();
     final excludedSet = <String>{...disabled, ...deleted};
-    directory.applyRemoteExcludedNodes(excludedSet);
+
+    final rawOverrides = data['server_overrides'] as Map<String, dynamic>?;
+    final serverOverrides = <String, Map<String, dynamic>>{};
+    if (rawOverrides != null) {
+      rawOverrides.forEach((key, value) {
+        if (value is Map<String, dynamic>) {
+          serverOverrides[key] = value;
+        } else if (value is Map) {
+          serverOverrides[key] = Map<String, dynamic>.from(value);
+        }
+      });
+    }
+
+    directory.applyRemoteServerPolicy(
+      excludedIds: excludedSet,
+      serverOverrides: serverOverrides,
+      allowedProtocols: allowedProtocols,
+    );
 
     if (tunnel.isConnected) {
       final selected = preferences.value.selectedNodeId;
@@ -152,7 +255,7 @@ class PolicySyncController extends ChangeNotifier {
       }
     }
 
-    // 2. Live DNS Shield policy & allowlist/blocklist sync
+    // 2. Live DNS Shield policy, resolver availability, blocklist & allowlist/blocklist sync
     if (dnsRev != _lastDnsRevision || _lastDnsRevision == 0) {
       _lastDnsRevision = dnsRev;
       final dnsPolicy = data['dns_policy'] as Map<String, dynamic>?;
@@ -203,14 +306,58 @@ class PolicySyncController extends ChangeNotifier {
       );
     } catch (_) {}
 
+    // Sync resolver enabled/disabled status from Admin Console
+    final rawResolvers = dnsPolicy['resolvers'] as List<dynamic>? ?? const [];
+    final disabledResolvers = <String>{};
+    String? firstEnabledId;
+    for (final item in rawResolvers) {
+      if (item is! Map) continue;
+      final rawId = (item['id'] as String?)?.trim() ?? '';
+      if (rawId.isEmpty) continue;
+      final presetId = _resolverIdMap[rawId] ?? rawId;
+      final enabled = item['enabled'] != false;
+      if (!enabled) {
+        disabledResolvers.add(presetId);
+        disabledResolvers.add(rawId);
+      } else {
+        firstEnabledId ??= presetId;
+      }
+    }
+    _disabledResolverIds = disabledResolvers;
+    if (disabledResolvers.contains(dnsShield.settings.resolverId) &&
+        firstEnabledId != null) {
+      await dnsShield.applyResolver(firstEnabledId).catchError((_) {});
+    }
+
     // Sync Admin HaGeZi blocklist toggle state (Off / Allow-all by default)
     final blocklistsEnabled = dnsPolicy['blocklists_enabled'] == true;
     final currentlyFiltered = dnsShield.filterSettings.baseTier != 'off';
-    if (blocklistsEnabled && !currentlyFiltered) {
-      await dnsShield.updateFilter('pro_mini', 'tif_mini').catchError((_) {});
-    } else if (!blocklistsEnabled && currentlyFiltered) {
-      await dnsShield.updateFilter('off', 'off').catchError((_) {});
+    if (_lastRemoteBlocklistsEnabled != blocklistsEnabled ||
+        (blocklistsEnabled && !currentlyFiltered) ||
+        (!blocklistsEnabled && currentlyFiltered && _lastRemoteBlocklistsEnabled == null)) {
+      _lastRemoteBlocklistsEnabled = blocklistsEnabled;
+      if (blocklistsEnabled && !currentlyFiltered) {
+        await dnsShield.updateFilter('pro_mini', 'tif_mini').catchError((_) {});
+      } else if (!blocklistsEnabled && currentlyFiltered) {
+        await dnsShield.updateFilter('off', 'off').catchError((_) {});
+      }
     }
+  }
+
+  static int _compareSemver(String current, String minimum) {
+    List<int> parse(String v) => v
+        .split('.')
+        .take(3)
+        .map((p) => int.tryParse(p.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0)
+        .toList(growable: false);
+    final a = parse(current);
+    final b = parse(minimum);
+    for (var i = 0; i < 3; i++) {
+      final av = i < a.length ? a[i] : 0;
+      final bv = i < b.length ? b[i] : 0;
+      if (av != bv) return av.compareTo(bv);
+    }
+    return 0;
   }
 
   static Future<String?> _defaultGet(Uri uri) async {

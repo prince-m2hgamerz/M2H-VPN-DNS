@@ -85,6 +85,17 @@ export function ReleasesModule({
         const json = (await res.json()) as ReleasesResponse & { error?: string };
         if (!res.ok) throw new Error(json.error || "Failed to load releases");
         setData(json);
+        if (!silent && json.liveFeed?.feed && view !== "windows") {
+          const live = json.liveFeed.feed;
+          setForm((prev) => ({
+            ...prev,
+            version: live.latest_version || prev.version,
+            version_code: live.latest_build || prev.version_code,
+            download_url: live.android_download_url || prev.download_url,
+            notes_en: live.notes_en || prev.notes_en,
+            deadline_utc: live.deadline_utc || prev.deadline_utc,
+          }));
+        }
       } catch (err) {
         if (!silent) {
           pushToast(
@@ -97,7 +108,7 @@ export function ReleasesModule({
         setLoading(false);
       }
     },
-    [pushToast],
+    [pushToast, view],
   );
 
   useEffect(() => {

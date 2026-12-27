@@ -6,7 +6,6 @@ import '../../l10n/v_text.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/glass_panel.dart';
-import '../../widgets/interactive_doodle_layer.dart';
 import '../../widgets/monochrome_light_field.dart';
 import '../../widgets/obsidian_backdrop.dart';
 import '../../widgets/glass_button.dart';
@@ -144,11 +143,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             state: LightFieldState.off,
             active: true,
             motion: widget.motion,
-            child: InteractiveDoodleLayer(
-              active: true,
-              motion: widget.motion,
-              compact: true,
-              child: SafeArea(
+            child: SafeArea(
               child: Center(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: widget.maxWidth),
@@ -262,7 +257,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
               ),
-            ),
             ),
           ),
         ),

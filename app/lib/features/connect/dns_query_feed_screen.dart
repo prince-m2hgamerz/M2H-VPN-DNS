@@ -11,7 +11,7 @@ import '../../widgets/obsidian_backdrop.dart';
 import '../../l10n/v_text.dart';
 import '../../l10n/app_locale.dart';
 
-enum _FeedFilter { all, blocked, cached }
+enum _FeedFilter { all, blocked, allowed }
 
 class DnsQueryFeedScreen extends StatefulWidget {
   const DnsQueryFeedScreen({super.key});
@@ -83,8 +83,9 @@ class _DnsQueryFeedScreenState extends State<DnsQueryFeedScreen>
           return switch (_filter) {
             _FeedFilter.all => true,
             _FeedFilter.blocked => entry.decision == 'blocked',
-            _FeedFilter.cached =>
-              entry.decision == 'cached' ||
+            _FeedFilter.allowed =>
+              entry.decision == 'allowed' ||
+                  entry.decision == 'cached' ||
                   entry.decision == 'allowed_override',
           };
         })
@@ -207,10 +208,10 @@ class _DnsQueryFeedScreenState extends State<DnsQueryFeedScreen>
                           ),
                           const SizedBox(width: 6),
                           _FilterChip(
-                            label: 'Cached',
-                            selected: _filter == _FeedFilter.cached,
+                            label: 'Allowed',
+                            selected: _filter == _FeedFilter.allowed,
                             onTap: () =>
-                                setState(() => _filter = _FeedFilter.cached),
+                                setState(() => _filter = _FeedFilter.allowed),
                           ),
                         ],
                       ),
@@ -329,11 +330,18 @@ class _QueryRow extends StatelessWidget {
   final VoidCallback onBlock;
 
   Color get _decisionColor => switch (entry.decision) {
-    'blocked' => AppColors.alert,
-    'cached' => AppColors.live,
+    'blocked' || 'error' => AppColors.alert,
+    'cached' || 'allowed' => AppColors.live,
     'allowed_override' => AppColors.caution,
-    'error' => AppColors.alert,
-    _ => AppColors.textSecondary,
+    _ => AppColors.live,
+  };
+
+  String get _decisionLabel => switch (entry.decision) {
+    'blocked' => 'BLOCKED',
+    'cached' => 'ALLOWED · CACHED',
+    'allowed_override' => 'ALLOWED · RULE',
+    'allowed' => 'ALLOWED',
+    _ => entry.decision.replaceAll('_', ' ').toUpperCase(),
   };
 
   @override
@@ -376,7 +384,7 @@ class _QueryRow extends StatelessWidget {
           Row(
             children: [
               _Badge(
-                label: entry.decision.replaceAll('_', ' ').toUpperCase(),
+                label: _decisionLabel,
                 color: _decisionColor,
               ),
               const SizedBox(width: 6),

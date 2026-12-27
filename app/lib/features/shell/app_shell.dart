@@ -12,6 +12,7 @@ import '../../core/desktop_bridge.dart';
 import '../../core/directory_controller.dart';
 import '../../core/dns_shield_controller.dart';
 import '../../core/fastest_controller.dart';
+import '../../core/policy_sync_controller.dart';
 import '../../core/preferences_controller.dart';
 import '../../core/private_vault_controller.dart';
 import '../../core/theme_controller.dart';
@@ -20,7 +21,6 @@ import '../../l10n/app_locale.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/glass_panel.dart';
-import '../../widgets/interactive_doodle_layer.dart';
 import '../../widgets/obsidian_backdrop.dart';
 import '../config/customize_screen.dart';
 import '../config/settings_screen.dart';
@@ -485,9 +485,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                 (defaultTargetPlatform == TargetPlatform.android ||
                     defaultTargetPlatform == TargetPlatform.iOS);
             final useRail = !mobilePlatform && constraints.maxWidth >= 820;
-            final motionEnabled = context.select<PreferencesController, bool>(
-              (p) => p.value.backgroundMotion,
-            );
+            PolicySyncController? policySync;
+            try {
+              policySync = context.watch<PolicySyncController>();
+            } catch (_) {
+              policySync = null;
+            }
+            final policyBanner = policySync == null
+                ? null
+                : _PolicyNoticeBanner(policySync: policySync);
             final screens = <Widget>[
               HomeScreen(
                 active: _index == 0,
@@ -513,13 +519,16 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   children: [
                     _SideRail(index: _index, onSelected: _select),
                     Expanded(
-                      child: InteractiveDoodleLayer(
-                        active: true,
-                        motion: motionEnabled,
-                        child: IndexedStack(
-                          index: _index,
-                          children: screens,
-                        ),
+                      child: Column(
+                        children: [
+                          ?policyBanner,
+                          Expanded(
+                            child: IndexedStack(
+                              index: _index,
+                              children: screens,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -531,21 +540,17 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               bottom: false,
               child: Column(
                 children: [
+                  ?policyBanner,
                   Expanded(
-                    child: InteractiveDoodleLayer(
-                      active: true,
-                      motion: motionEnabled,
-                      compact: true,
-                      child: IndexedStack(
-                        index: _index,
-                        children: [
-                          for (var i = 0; i < screens.length; i++)
-                            _AnimatedTabPane(
-                              active: _index == i,
-                              child: screens[i],
-                            ),
-                        ],
-                      ),
+                    child: IndexedStack(
+                      index: _index,
+                      children: [
+                        for (var i = 0; i < screens.length; i++)
+                          _AnimatedTabPane(
+                            active: _index == i,
+                            child: screens[i],
+                          ),
+                      ],
                     ),
                   ),
                   Padding(
@@ -858,6 +863,70 @@ class _RailItem extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PolicyNoticeBanner extends StatelessWidget {
+  const _PolicyNoticeBanner({required this.policySync});
+
+  final PolicySyncController policySync;
+
+  @override
+  Widget build(BuildContext context) {
+    final showRevoked = policySync.deviceRevoked;
+    final showMaintenance = policySync.maintenanceEnabled;
+    final showUpdate = policySync.updateRecommended;
+    if (!showRevoked && !showMaintenance && !showUpdate) {
+      return const SizedBox.shrink();
+    }
+
+    final Color tone = showRevoked
+        ? AppColors.alert
+        : showMaintenance
+        ? AppColors.caution
+        : AppColors.accent;
+    final IconData icon = showRevoked
+        ? Icons.gpp_bad_outlined
+        : showMaintenance
+        ? Icons.engineering_outlined
+        : Icons.system_update_outlined;
+    final String title = showRevoked
+        ? 'Device access revoked by administrator'
+        : showMaintenance
+        ? (policySync.maintenanceMessage.trim().isNotEmpty
+              ? policySync.maintenanceMessage.trim()
+              : 'Scheduled infrastructure maintenance is active')
+        : 'Update recommended (min v${policySync.minSupportedVersion})';
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: tone.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: tone.withValues(alpha: 0.36)),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 16, color: tone),
+            const SizedBox(width: 8),
+            Expanded(
+              child: VText(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.ui(
+                  11.5,
+                  FontWeight.w600,
+                  color: AppColors.ink,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

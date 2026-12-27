@@ -483,17 +483,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     if (telemetry.deviceId.isNotEmpty) ...[
                       _InfoRow(
-                        label: 'Random Device ID',
+                        label: 'Device model',
+                        value: telemetry.deviceModel,
+                      ),
+                      _InfoRow(
+                        label: 'Device ID',
                         value: telemetry.deviceId,
                         mono: true,
+                      ),
+                      _InfoRow(
+                        label: 'Operating system',
+                        value: telemetry.osVersion,
                       ),
                       _InfoRow(
                         label: 'Sync status',
                         value: telemetry.lastSyncError ??
                             (telemetry.lastSyncedAt != null
-                                ? 'Synced just now'
+                                ? 'Synced live'
                                 : (telemetry.consentTelemetry
-                                    ? 'Waiting for tunnel activity'
+                                    ? 'Ready · polling active'
                                     : 'Off')),
                       ),
                     ],

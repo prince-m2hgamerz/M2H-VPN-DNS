@@ -29,6 +29,9 @@ class DirectoryController extends ChangeNotifier {
   final Map<String, PingResult> _pings = <String, PingResult>{};
   Set<String> _quarantined = <String>{};
   Set<String> _remoteExcludedNodeIds = <String>{};
+  Map<String, Map<String, dynamic>> _remoteServerOverrides =
+      <String, Map<String, dynamic>>{};
+  Set<String> _remoteAllowedProtocols = <String>{};
   final Set<String> _pinging = <String>{};
   bool _latencyRefreshing = false;
   DateTime? _lastLatencyRefresh;
@@ -54,8 +57,10 @@ class DirectoryController extends ChangeNotifier {
                 .where(
                   (node) =>
                       !_remoteExcludedNodeIds.contains(node.id) &&
+                      _protocolAllowedByPolicy(node.protocol) &&
                       (!Platform.isAndroid || _androidProtocolSupported(node)),
                 )
+                .map(_applyNodeOverride)
                 .toList(growable: false),
           ),
         )
@@ -71,6 +76,66 @@ class DirectoryController extends ChangeNotifier {
     }
     _remoteExcludedNodeIds = Set<String>.from(excludedIds);
     notifyListeners();
+  }
+
+  void applyRemoteServerPolicy({
+    required Set<String> excludedIds,
+    Map<String, Map<String, dynamic>> serverOverrides = const {},
+    Set<String> allowedProtocols = const {},
+  }) {
+    _remoteExcludedNodeIds = Set<String>.from(excludedIds);
+    _remoteServerOverrides = Map<String, Map<String, dynamic>>.from(
+      serverOverrides,
+    );
+    _remoteAllowedProtocols = Set<String>.from(allowedProtocols);
+    notifyListeners();
+  }
+
+  EndpointNode _applyNodeOverride(EndpointNode node) {
+    final ov = _remoteServerOverrides[node.id];
+    if (ov == null) return node;
+    final rawName = (ov['name'] as String?)?.trim() ?? '';
+    if (rawName.isEmpty || rawName == node.displayName) {
+      return node;
+    }
+    return EndpointNode(
+      id: node.id,
+      host: node.host,
+      port: node.port,
+      protocol: node.protocol,
+      displayName: rawName,
+      credentialHash: node.credentialHash,
+      latencyMs: node.latencyMs,
+      ciLatencyMs: node.ciLatencyMs,
+      medianRttMs: node.medianRttMs,
+      jitterMs: node.jitterMs,
+      uptimeRatio: node.uptimeRatio,
+      packetStability: node.packetStability,
+      qualityScore: node.qualityScore,
+      throughputKbps: node.throughputKbps,
+      stealthCapable: node.stealthCapable,
+      exitIp: node.exitIp,
+      verifiedAt: node.verifiedAt,
+      config: node.config,
+      transport: node.transport,
+      asnGroup: node.asnGroup,
+      tspuThrottledAsn: node.tspuThrottledAsn,
+    );
+  }
+
+  bool _protocolAllowedByPolicy(ProtocolKind protocol) {
+    if (_remoteAllowedProtocols.isEmpty) return true;
+    final wireName = switch (protocol) {
+      ProtocolKind.masque => 'masque',
+      ProtocolKind.wireguard => 'wireguard',
+      ProtocolKind.vlessReality => 'vless_reality',
+      ProtocolKind.hysteria2 => 'hysteria2',
+      ProtocolKind.tuic => 'tuic',
+      ProtocolKind.shadowsocks => 'shadowsocks',
+      ProtocolKind.trojan => 'trojan',
+      ProtocolKind.openvpnVpngate => 'openvpn_vpngate',
+    };
+    return _remoteAllowedProtocols.contains(wireName);
   }
 
   Future<void> refreshQuarantine() async {

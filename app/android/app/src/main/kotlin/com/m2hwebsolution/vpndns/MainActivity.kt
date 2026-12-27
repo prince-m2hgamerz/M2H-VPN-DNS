@@ -221,6 +221,46 @@ class MainActivity : FlutterActivity() {
                 )
             }
 
+            "deviceInfo" -> {
+                ioExecutor.execute {
+                    @SuppressLint("HardwareIds")
+                    val androidId = runCatching {
+                        Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
+                    }.getOrNull()?.trim().orEmpty()
+                    val manufacturer = (Build.MANUFACTURER ?: "").trim()
+                    val model = (Build.MODEL ?: "").trim()
+                    val combinedModel = when {
+                        manufacturer.isEmpty() && model.isEmpty() -> Build.DEVICE ?: "Android"
+                        manufacturer.isEmpty() -> model
+                        model.isEmpty() -> manufacturer
+                        model.lowercase().startsWith(manufacturer.lowercase()) -> model
+                        else -> "${manufacturer.replaceFirstChar { it.uppercase() }} $model"
+                    }
+                    val osRelease = (Build.VERSION.RELEASE ?: "").trim()
+                    val osLabel = if (osRelease.isNotEmpty()) {
+                        "Android $osRelease (API ${Build.VERSION.SDK_INT})"
+                    } else {
+                        "Android API ${Build.VERSION.SDK_INT}"
+                    }
+                    val deviceId = if (androidId.isNotEmpty()) {
+                        "android-$androidId"
+                    } else {
+                        "android-${(Build.BOARD ?: "dev")}-${Build.MODEL ?: "device"}"
+                            .lowercase()
+                            .replace(Regex("[^a-z0-9-]"), "-")
+                    }
+                    mainHandler.post {
+                        result.success(
+                            mapOf<String, String>(
+                                "deviceId" to deviceId,
+                                "deviceModel" to combinedModel,
+                                "osVersion" to osLabel,
+                            ),
+                        )
+                    }
+                }
+            }
+
             "runProtocolDiagnostics" -> {
                 val args = arguments as? Map<*, *>
                 val configJson = args?.get("configJson") as? String ?: ""

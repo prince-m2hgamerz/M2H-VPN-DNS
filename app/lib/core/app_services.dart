@@ -92,6 +92,7 @@ class AppServices {
       dnsShield: dnsShield,
       preferences: preferences,
       tunnel: tunnel,
+      telemetry: telemetry,
     );
     final fastest = FastestController(
       directory: directory,

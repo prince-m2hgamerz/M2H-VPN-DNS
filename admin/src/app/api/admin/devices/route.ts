@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { recordAuditLog, requireAdminApi } from "@/lib/auth-server";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { bumpClientPolicyRevision } from "@/lib/policy-sync";
 
 const DeviceActionSchema = z.object({
   action: z.enum([
@@ -152,6 +153,7 @@ export async function POST(req: Request) {
           { revoked, updated_at: new Date().toISOString() },
           { merge: true },
         );
+      await bumpClientPolicyRevision({ area: "config" });
       await recordAuditLog({
         actorUid: auth.session.uid,
         actorEmail: auth.session.email,
@@ -210,6 +212,7 @@ export async function POST(req: Request) {
         updated_by: auth.session.email,
       };
       await db.collection("system_config").doc("privacy_policy").set(payload);
+      await bumpClientPolicyRevision({ area: "config" });
       await recordAuditLog({
         actorUid: auth.session.uid,
         actorEmail: auth.session.email,
