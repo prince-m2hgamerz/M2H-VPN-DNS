@@ -79,12 +79,16 @@ export async function POST(req: Request) {
     return res;
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Authentication failed.";
-    await recordSecurityEvent({
-      type: "failed_auth",
-      severity: "warning",
-      title: "Admin sign-in failed",
-      detail: msg,
-    });
+    try {
+      await recordSecurityEvent({
+        type: "failed_auth",
+        severity: "warning",
+        title: "Admin sign-in failed",
+        detail: msg,
+      });
+    } catch {
+      // Do not fail JSON error reporting if Firestore logging is unreachable
+    }
     return NextResponse.json({ error: msg }, { status: 401 });
   }
 }

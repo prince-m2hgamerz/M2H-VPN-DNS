@@ -8,6 +8,22 @@ import type { SessionClaims } from "@/lib/types";
 import { AdminShell } from "./admin-shell";
 import { useToast } from "./ui";
 
+async function readJsonSafe<T>(res: Response): Promise<T> {
+  const raw = await res.text();
+  if (!raw.trim()) {
+    throw new Error(
+      `Server returned an empty response (HTTP ${res.status}). Check server logs and Firebase Admin configuration.`,
+    );
+  }
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    throw new Error(
+      `Server returned invalid JSON (HTTP ${res.status}): ${raw.slice(0, 120)}`,
+    );
+  }
+}
+
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const { pushToast } = useToast();
   const [loading, setLoading] = useState(true);
@@ -23,11 +39,11 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   const refreshSession = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/auth/session", { cache: "no-store" });
-      const data = (await res.json()) as {
+      const data = await readJsonSafe<{
         configured: boolean;
         authenticated: boolean;
         session: SessionClaims | null;
-      };
+      }>(res);
       setConfigured(data.configured);
       setSession(data.session);
     } catch {
@@ -58,11 +74,11 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ idToken }),
       });
-      const data = (await res.json()) as {
+      const data = await readJsonSafe<{
         authenticated?: boolean;
         session?: SessionClaims;
         error?: string;
-      };
+      }>(res);
       if (!res.ok || !data.authenticated || !data.session) {
         throw new Error(data.error || "Sign-in rejected by server.");
       }
@@ -85,7 +101,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: "verify_session", code: totpCode.trim() }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = await readJsonSafe<{ ok?: boolean; error?: string }>(res);
       if (!res.ok || !data.ok) {
         throw new Error(data.error || "Invalid authenticator code.");
       }

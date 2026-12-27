@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -11,6 +12,7 @@ import {
   signEd25519WithExpectedPublicKey,
   verifyEd25519Signature,
 } from "../src/lib/crypto.ts";
+import { normalizePrivateKey } from "../src/lib/firebase-admin.ts";
 import { hasPermission } from "../src/lib/rbac.ts";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..");
@@ -104,4 +106,26 @@ test("RBAC matrix enforces strict role boundaries", () => {
   assert.equal(hasPermission("infra_admin", "servers:write"), true);
   assert.equal(hasPermission("security_admin", "security:write"), true);
   assert.equal(hasPermission("super_admin", "users:manage"), true);
+});
+
+test("normalizePrivateKey repairs quoted, double-escaped, and single-line PEM values", () => {
+  const { privateKey } = crypto.generateKeyPairSync("ec", {
+    namedCurve: "prime256v1",
+  });
+  const validPem = privateKey
+    .export({ type: "pkcs8", format: "pem" })
+    .toString();
+
+  // Case 1: Surrounded by JSON quotes with escaped \n
+  const quotedEscaped = `"${validPem.replace(/\n/g, "\\n")}"`;
+  // Case 2: JSON property line copied directly
+  const jsonLine = `"private_key": ${quotedEscaped},`;
+  // Case 3: Single-line with spaces replacing newlines
+  const singleLine = validPem.replace(/\n/g, " ");
+
+  for (const variant of [validPem, quotedEscaped, jsonLine, singleLine]) {
+    const normalized = normalizePrivateKey(variant);
+    assert.ok(normalized);
+    assert.doesNotThrow(() => crypto.createPrivateKey(normalized));
+  }
 });
