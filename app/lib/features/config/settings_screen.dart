@@ -435,8 +435,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
                       child: VText(
-                        'Off by default. VPN and DNS Shield work fully without opting in. '
-                        'No browsing URLs or device-linked DNS histories are collected.',
+                        'Enabled by default to keep live device and aggregate DNS stats updated. '
+                        'No browsing URLs or device-linked DNS histories are collected, and you can disable or delete anytime.',
                         style: AppTypography.ui(
                           10.5,
                           FontWeight.w400,

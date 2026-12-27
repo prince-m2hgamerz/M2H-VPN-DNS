@@ -9,6 +9,7 @@ import '../src/rust/models.dart';
 import 'app_config.dart';
 import 'directory_controller.dart';
 import 'firewall_controller.dart';
+import 'policy_sync_controller.dart';
 import 'preferences_controller.dart';
 import 'private_vault_controller.dart';
 import 'android_tunnel_controller.dart';
@@ -29,6 +30,7 @@ class AppServices {
     required this.privateVault,
     required this.dnsShield,
     required this.telemetry,
+    required this.policySync,
     required this.theme,
     required this.fastest,
     required this.windows,
@@ -42,6 +44,7 @@ class AppServices {
   final PrivateVaultController privateVault;
   final DnsShieldController dnsShield;
   final TelemetryController telemetry;
+  final PolicySyncController policySync;
   final ThemeController theme;
   final FastestController fastest;
   final WindowsController windows;
@@ -84,6 +87,12 @@ class AppServices {
       dnsShield: dnsShield,
       preferences: preferences,
     );
+    final policySync = PolicySyncController(
+      directory: directory,
+      dnsShield: dnsShield,
+      preferences: preferences,
+      tunnel: tunnel,
+    );
     final fastest = FastestController(
       directory: directory,
       preferences: preferences,
@@ -108,6 +117,7 @@ class AppServices {
       privateVault: privateVault,
       dnsShield: dnsShield,
       telemetry: telemetry,
+      policySync: policySync,
       theme: theme,
       fastest: fastest,
       windows: windows,
@@ -116,6 +126,7 @@ class AppServices {
     await tunnel.initialize();
     await dnsShield.initialize();
     await telemetry.initialize();
+    await policySync.initialize();
     await windows.initialize();
     await firewall.load();
     await directory.loadCached();

@@ -14,8 +14,8 @@ abstract final class AppConfig {
 
   static const String productName = 'M.2.H VPN & DNS';
   static const String shortName = 'M.2.H';
-  static const String version = '1.1.8';
-  static const String buildNumber = '10';
+  static const String version = '1.1.9';
+  static const String buildNumber = '11';
   static const String androidPackage = 'com.m2hwebsolution.vpndns';
   static const String supportEmail = 'help@m2hwebsolution.in';
   static const String tagline = 'Private DNS. Protected traffic. Yours.';
@@ -24,6 +24,11 @@ abstract final class AppConfig {
   static const String adminTelemetryUrl = String.fromEnvironment(
     'TELEMETRY_INGEST_URL',
     defaultValue: 'https://admin.m2hvpn.m2hwebsolution.in/api/telemetry/ingest',
+  );
+
+  static const String adminPolicyUrl = String.fromEnvironment(
+    'ADMIN_POLICY_URL',
+    defaultValue: 'https://admin.m2hvpn.m2hwebsolution.in/api/client/policy',
   );
 
   static const String telemetryIngestKey = String.fromEnvironment(

@@ -97,7 +97,7 @@ export const DEFAULT_DNS_CONFIG: DnsConfigDoc = {
         "https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/domains/pro.txt",
         "https://codeberg.org/hagezi/mirror2/raw/branch/main/dns-blocklists/domains/pro.txt",
       ],
-      enabled: true,
+      enabled: false,
     },
     {
       id: "hagezi_tif",
@@ -108,7 +108,7 @@ export const DEFAULT_DNS_CONFIG: DnsConfigDoc = {
       mirror_urls: [
         "https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/domains/tif.txt",
       ],
-      enabled: true,
+      enabled: false,
     },
   ],
   custom_allowlist: [],
@@ -157,7 +157,29 @@ export async function ensureFirestoreSeeded(): Promise<void> {
   ]);
 
   if (!dnsSnap.exists) {
-    await db.collection("dns_config").doc("default").set(DEFAULT_DNS_CONFIG);
+    await db
+      .collection("dns_config")
+      .doc("default")
+      .set({ ...DEFAULT_DNS_CONFIG, migrated_allow_default_119: true });
+  } else {
+    const dnsData = dnsSnap.data() as
+      | (DnsConfigDoc & { migrated_allow_default_119?: boolean })
+      | undefined;
+    if (dnsData && !dnsData.migrated_allow_default_119) {
+      await db
+        .collection("dns_config")
+        .doc("default")
+        .set(
+          {
+            blocklists: (dnsData.blocklists ?? []).map((b) => ({
+              ...b,
+              enabled: false,
+            })),
+            migrated_allow_default_119: true,
+          },
+          { merge: true },
+        );
+    }
   }
   if (!sysSnap.exists) {
     await db.collection("system_config").doc("default").set(DEFAULT_SYSTEM_CONFIG);

@@ -67,7 +67,7 @@ fn default_transport_mode() -> String {
 impl Default for Preferences {
     fn default() -> Self {
         Self {
-            ad_block_dns: true,
+            ad_block_dns: false,
             auto_stealth: true,
             kill_switch: false,
             split_tunneling: false,

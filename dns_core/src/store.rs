@@ -27,8 +27,8 @@ pub struct FilterSettings {
 impl Default for FilterSettings {
     fn default() -> Self {
         Self {
-            base_tier: "pro_mini".into(),
-            tif_tier: "tif_mini".into(),
+            base_tier: "off".into(),
+            tif_tier: "off".into(),
             active_vft: String::new(),
             compiled_count: 0,
             vft_bytes: 0,

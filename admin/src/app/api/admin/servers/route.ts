@@ -4,6 +4,7 @@ import { z } from "zod";
 import { recordAuditLog, requireAdminApi } from "@/lib/auth-server";
 import { encryptServerSecret, sha256Hex } from "@/lib/crypto";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { bumpClientPolicyRevision } from "@/lib/policy-sync";
 import { ensureFirestoreSeeded } from "@/lib/seed-defaults";
 import type { VpnServerRecord } from "@/lib/types";
 
@@ -105,6 +106,7 @@ export async function POST(req: Request) {
     };
 
     await db.collection("vpn_servers").doc(id).set(record, { merge: true });
+    await bumpClientPolicyRevision({ area: "servers", restoredServerId: id });
 
     if (body.raw_config && Object.keys(body.raw_config).length > 0) {
       await db.collection("vpn_server_configs").doc(id).set({
@@ -169,6 +171,7 @@ export async function PATCH(req: Request) {
     }
 
     await ref.update(patch);
+    await bumpClientPolicyRevision({ area: "servers" });
     await recordAuditLog({
       actorUid: auth.session.uid,
       actorEmail: auth.session.email,
@@ -205,6 +208,7 @@ export async function DELETE(req: Request) {
   const db = getAdminDb();
   await db.collection("vpn_servers").doc(id).delete();
   await db.collection("vpn_server_configs").doc(id).delete();
+  await bumpClientPolicyRevision({ area: "servers", deletedServerId: id });
 
   await recordAuditLog({
     actorUid: auth.session.uid,

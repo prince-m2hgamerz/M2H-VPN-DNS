@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { recordAuditLog, requireAdminApi } from "@/lib/auth-server";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { bumpClientPolicyRevision } from "@/lib/policy-sync";
 import { ensureFirestoreSeeded } from "@/lib/seed-defaults";
 import type { DnsConfigDoc } from "@/lib/types";
 
@@ -115,7 +116,11 @@ export async function PUT(req: Request) {
   try {
     const body = DnsConfigSchema.parse(await req.json());
     const db = getAdminDb();
-    await db.collection("dns_config").doc("default").set(body);
+    await db
+      .collection("dns_config")
+      .doc("default")
+      .set({ ...body, migrated_allow_default_119: true });
+    await bumpClientPolicyRevision({ area: "dns" });
 
     await recordAuditLog({
       actorUid: auth.session.uid,

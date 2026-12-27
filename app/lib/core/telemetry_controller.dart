@@ -30,15 +30,12 @@ class TelemetryHttpResult {
 /// - DNS aggregate domain counts are never linked to `device_id`.
 class TelemetryController extends ChangeNotifier {
   TelemetryController({
-    required TunnelController tunnel,
-    required DnsShieldController dnsShield,
-    required PreferencesController preferences,
+    required this.tunnel,
+    required this.dnsShield,
+    required this.preferences,
     FlutterSecureStorage? storage,
     TelemetryTransport? transport,
-  }) : _tunnel = tunnel,
-       _dnsShield = dnsShield,
-       _preferences = preferences,
-       _storage = storage ?? const FlutterSecureStorage(),
+  }) : _storage = storage ?? const FlutterSecureStorage(),
        _transport = transport ?? _defaultTransport;
 
   static const _kDeviceIdKey = 'm2h.privacy.device_id';
@@ -51,16 +48,16 @@ class TelemetryController extends ChangeNotifier {
     r'^[a-zA-Z0-9.-]{1,253}\.[a-zA-Z]{2,24}$',
   );
 
-  final TunnelController _tunnel;
-  final DnsShieldController _dnsShield;
-  final PreferencesController _preferences;
+  final TunnelController tunnel;
+  final DnsShieldController dnsShield;
+  final PreferencesController preferences;
   final FlutterSecureStorage _storage;
   final TelemetryTransport _transport;
   final Object _dnsTelemetryOwner = Object();
 
   String _deviceId = '';
-  bool _consentTelemetry = false;
-  bool _consentDnsAnalytics = false;
+  bool _consentTelemetry = true;
+  bool _consentDnsAnalytics = true;
   String? _consentedAt;
   String _policyVersion = AppConfig.privacyPolicyVersion;
   bool _revokedByServer = false;
@@ -101,25 +98,42 @@ class TelemetryController extends ChangeNotifier {
 
     try {
       _deviceId = (await _storage.read(key: _kDeviceIdKey)) ?? '';
-      _consentTelemetry =
-          (await _storage.read(key: _kConsentTelemetryKey)) == 'true';
-      _consentDnsAnalytics =
-          (await _storage.read(key: _kConsentDnsKey)) == 'true';
+      final rawTelemetry = await _storage.read(key: _kConsentTelemetryKey);
+      final rawDns = await _storage.read(key: _kConsentDnsKey);
+      // Enabled by default per product policy unless user explicitly turns off or deletes.
+      _consentTelemetry = rawTelemetry != 'false';
+      _consentDnsAnalytics = _consentTelemetry && rawDns != 'false';
       _consentedAt = await _storage.read(key: _kConsentedAtKey);
       _policyVersion =
           (await _storage.read(key: _kPolicyVersionKey)) ??
           AppConfig.privacyPolicyVersion;
+
+      if (_consentTelemetry && _deviceId.isEmpty) {
+        _deviceId = _generateRandomDeviceId();
+        await _safeWrite(_kDeviceIdKey, _deviceId);
+      }
+      if (_consentTelemetry && rawTelemetry == null) {
+        _consentedAt ??= DateTime.now().toUtc().toIso8601String();
+        await _safeWrite(_kConsentTelemetryKey, 'true');
+        await _safeWrite(_kConsentDnsKey, _consentDnsAnalytics ? 'true' : 'false');
+        await _safeWrite(_kConsentedAtKey, _consentedAt!);
+        await _safeWrite(_kPolicyVersionKey, _policyVersion);
+      }
     } catch (_) {
-      // Storage unavailable (e.g. headless test); leave strict defaults (false).
+      // Storage unavailable (e.g. headless test); generate ephemeral ID when enabled by default.
+      if (_consentTelemetry && _deviceId.isEmpty) {
+        _deviceId = _generateRandomDeviceId();
+      }
     }
 
-    _lastTunnelPhase = _tunnel.snapshot.phase;
-    _tunnel.addListener(_onTunnelChanged);
-    _dnsShield.addListener(_onDnsChanged);
+    _lastTunnelPhase = tunnel.snapshot.phase;
+    _lastDnsPhase = dnsShield.phase;
+    tunnel.addListener(_onTunnelChanged);
+    dnsShield.addListener(_onDnsChanged);
     _syncTimersAndDnsSubscription();
     notifyListeners();
 
-    if (_consentTelemetry && _tunnel.isConnected) {
+    if (_consentTelemetry) {
       unawaited(sendHeartbeatNow());
     }
   }
@@ -128,9 +142,9 @@ class TelemetryController extends ChangeNotifier {
   void dispose() {
     _heartbeatTimer?.cancel();
     _dnsBatchTimer?.cancel();
-    _tunnel.removeListener(_onTunnelChanged);
-    _dnsShield.removeListener(_onDnsChanged);
-    _dnsShield.releaseTelemetry(_dnsTelemetryOwner);
+    tunnel.removeListener(_onTunnelChanged);
+    dnsShield.removeListener(_onDnsChanged);
+    dnsShield.releaseTelemetry(_dnsTelemetryOwner);
     super.dispose();
   }
 
@@ -215,9 +229,9 @@ class TelemetryController extends ChangeNotifier {
   }
 
   void _onTunnelChanged() {
-    final metrics = _tunnel.metrics;
+    final metrics = tunnel.metrics;
     final now = DateTime.now();
-    if (_tunnel.isConnected && metrics != null && metrics.ok) {
+    if (tunnel.isConnected && metrics != null && metrics.ok) {
       if (_lastMetricsAt != null) {
         final elapsedSecs = max(
           0,
@@ -229,11 +243,11 @@ class TelemetryController extends ChangeNotifier {
         }
       }
       _lastMetricsAt = now;
-    } else if (!_tunnel.isConnected) {
+    } else if (!tunnel.isConnected) {
       _lastMetricsAt = null;
     }
 
-    final phase = _tunnel.snapshot.phase;
+    final phase = tunnel.snapshot.phase;
     if (phase != _lastTunnelPhase) {
       if (phase == TunnelPhase.connected &&
           _lastTunnelPhase == TunnelPhase.disconnected) {
@@ -255,7 +269,7 @@ class TelemetryController extends ChangeNotifier {
 
   void _onDnsChanged() {
     _syncTimersAndDnsSubscription();
-    final dnsPhase = _dnsShield.phase;
+    final dnsPhase = dnsShield.phase;
     if (dnsPhase != _lastDnsPhase) {
       _lastDnsPhase = dnsPhase;
       if (_consentTelemetry &&
@@ -266,7 +280,7 @@ class TelemetryController extends ChangeNotifier {
   }
 
   void _syncTimersAndDnsSubscription() {
-    if (_consentTelemetry && (_tunnel.isConnected || _dnsShield.isConnected)) {
+    if (_consentTelemetry && (tunnel.isConnected || dnsShield.isConnected)) {
       _heartbeatTimer ??= Timer.periodic(
         const Duration(seconds: 15),
         (_) => unawaited(sendHeartbeatNow()),
@@ -276,8 +290,8 @@ class TelemetryController extends ChangeNotifier {
       _heartbeatTimer = null;
     }
 
-    if (_consentTelemetry && _consentDnsAnalytics && _dnsShield.isConnected) {
-      _dnsShield.acquireTelemetry(_dnsTelemetryOwner);
+    if (_consentTelemetry && _consentDnsAnalytics && dnsShield.isConnected) {
+      dnsShield.acquireTelemetry(_dnsTelemetryOwner);
       _dnsBatchTimer ??= Timer.periodic(
         const Duration(seconds: 15),
         (_) => unawaited(flushDnsAnalyticsBatch()),
@@ -285,7 +299,7 @@ class TelemetryController extends ChangeNotifier {
     } else {
       _dnsBatchTimer?.cancel();
       _dnsBatchTimer = null;
-      _dnsShield.releaseTelemetry(_dnsTelemetryOwner);
+      dnsShield.releaseTelemetry(_dnsTelemetryOwner);
     }
   }
 
@@ -299,16 +313,16 @@ class TelemetryController extends ChangeNotifier {
       return false;
     }
 
-    final status = _tunnel.status;
-    final phase = _tunnel.snapshot.phase;
+    final status = tunnel.status;
+    final phase = tunnel.snapshot.phase;
     final vpnStatus = switch (phase) {
       TunnelPhase.connected => 'connected',
       TunnelPhase.reconnecting || TunnelPhase.connecting => 'reconnecting',
       _ => 'disconnected',
     };
 
-    final rawSelectedId = _preferences.value.selectedNodeId.isNotEmpty
-        ? _preferences.value.selectedNodeId
+    final rawSelectedId = preferences.value.selectedNodeId.isNotEmpty
+        ? preferences.value.selectedNodeId
         : (status?.location.isNotEmpty == true ? status!.location : null);
     final selectedId = _truncate(rawSelectedId, 64);
 
@@ -319,7 +333,7 @@ class TelemetryController extends ChangeNotifier {
     final serverName = _truncate(rawServerName, 120);
 
     final rawError = phase == TunnelPhase.error
-        ? (_tunnel.snapshot.message ?? _tunnel.snapshot.errorCode)
+        ? (tunnel.snapshot.message ?? tunnel.snapshot.errorCode)
         : null;
 
     final payload = <String, dynamic>{
@@ -330,14 +344,14 @@ class TelemetryController extends ChangeNotifier {
       'os_version': _safeOsVersion(),
       'app_version': AppConfig.version,
       'vpn_status': vpnStatus,
-      'dns_status': _dnsShield.isConnected ? 'connected' : 'disconnected',
-      'dns_protocol': _dnsShield.isConnected
-          ? normalizeDnsProtocol(_dnsShield.transport)
+      'dns_status': dnsShield.isConnected ? 'connected' : 'disconnected',
+      'dns_protocol': dnsShield.isConnected
+          ? normalizeDnsProtocol(dnsShield.transport)
           : null,
       'selected_server_id': selectedId,
       'server_name': serverName,
       'protocol': normalizeProtocol(status?.protocol),
-      'double_hop': _preferences.value.tunnelMode == 'double_hop',
+      'double_hop': preferences.value.tunnelMode == 'double_hop',
       'latency_ms': null,
       'auto_heal_count': 0,
       'consent_telemetry': true,
@@ -354,8 +368,8 @@ class TelemetryController extends ChangeNotifier {
       _revokedByServer = true;
       _lastSyncError = 'Device access was revoked by administrator.';
       notifyListeners();
-      if (_tunnel.isConnected) {
-        unawaited(_tunnel.disconnect());
+      if (tunnel.isConnected) {
+        unawaited(tunnel.disconnect());
       }
       return false;
     }
@@ -373,12 +387,12 @@ class TelemetryController extends ChangeNotifier {
   Future<bool> flushDnsAnalyticsBatch() async {
     if (!_consentTelemetry ||
         !_consentDnsAnalytics ||
-        !_dnsShield.isConnected ||
+        !dnsShield.isConnected ||
         !endpointConfigured) {
       return false;
     }
 
-    final events = _dnsShield.events;
+    final events = dnsShield.events;
     final freshEvents = events
         .where((e) => e.seq > _lastDnsSeq)
         .toList(growable: false);
@@ -403,12 +417,12 @@ class TelemetryController extends ChangeNotifier {
     }
 
     // Track cumulative deltas if native query counter moved ahead
-    final qDelta = max(0, _dnsShield.queries - _lastDnsQueries);
-    final bDelta = max(0, _dnsShield.blocked - _lastDnsBlocked);
-    final cDelta = max(0, _dnsShield.cacheHits - _lastDnsCacheHits);
-    _lastDnsQueries = _dnsShield.queries;
-    _lastDnsBlocked = _dnsShield.blocked;
-    _lastDnsCacheHits = _dnsShield.cacheHits;
+    final qDelta = max(0, dnsShield.queries - _lastDnsQueries);
+    final bDelta = max(0, dnsShield.blocked - _lastDnsBlocked);
+    final cDelta = max(0, dnsShield.cacheHits - _lastDnsCacheHits);
+    _lastDnsQueries = dnsShield.queries;
+    _lastDnsBlocked = dnsShield.blocked;
+    _lastDnsCacheHits = dnsShield.cacheHits;
 
     if (domainMap.isEmpty) {
       return false;
@@ -420,15 +434,15 @@ class TelemetryController extends ChangeNotifier {
 
     final avgLatencyMs = latencyCount > 0
         ? (latencySumMs / latencyCount).roundToDouble()
-        : (_dnsShield.avgCachedLatencyUs / 1000.0);
+        : (dnsShield.avgCachedLatencyUs / 1000.0);
 
     final payload = <String, dynamic>{
       'kind': 'dns_aggregate_batch',
       'consent_dns_analytics': true,
       'policy_version': _policyVersion,
-      'protocol': normalizeDnsProtocol(_dnsShield.transport),
-      'upstream_name': _dnsShield.resolver.isNotEmpty
-          ? _dnsShield.resolver
+      'protocol': normalizeDnsProtocol(dnsShield.transport),
+      'upstream_name': dnsShield.resolver.isNotEmpty
+          ? dnsShield.resolver
           : 'M2H Shield',
       'cache_hits': cDelta > 0
           ? cDelta

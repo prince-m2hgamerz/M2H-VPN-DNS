@@ -28,6 +28,7 @@ class DirectoryController extends ChangeNotifier {
   String? _syncNote;
   final Map<String, PingResult> _pings = <String, PingResult>{};
   Set<String> _quarantined = <String>{};
+  Set<String> _remoteExcludedNodeIds = <String>{};
   final Set<String> _pinging = <String>{};
   bool _latencyRefreshing = false;
   DateTime? _lastLatencyRefresh;
@@ -52,7 +53,8 @@ class DirectoryController extends ChangeNotifier {
             nodes: bucket.nodes
                 .where(
                   (node) =>
-                      !Platform.isAndroid || _androidProtocolSupported(node),
+                      !_remoteExcludedNodeIds.contains(node.id) &&
+                      (!Platform.isAndroid || _androidProtocolSupported(node)),
                 )
                 .toList(growable: false),
           ),
@@ -62,6 +64,14 @@ class DirectoryController extends ChangeNotifier {
   }
 
   Set<String> get quarantinedNodeIds => Set<String>.unmodifiable(_quarantined);
+
+  void applyRemoteExcludedNodes(Set<String> excludedIds) {
+    if (setEquals(_remoteExcludedNodeIds, excludedIds)) {
+      return;
+    }
+    _remoteExcludedNodeIds = Set<String>.from(excludedIds);
+    notifyListeners();
+  }
 
   Future<void> refreshQuarantine() async {
     try {

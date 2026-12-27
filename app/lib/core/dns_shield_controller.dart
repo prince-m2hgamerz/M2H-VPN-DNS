@@ -59,8 +59,8 @@ class DnsShieldController extends ChangeNotifier {
   List<DnsRaceResult> _raceResults = const [];
   List<DnsCustomResolver> _customResolvers = const [];
   DnsFilterSettings _filterSettings = const DnsFilterSettings(
-    baseTier: 'pro_mini',
-    tifTier: 'tif_mini',
+    baseTier: 'off',
+    tifTier: 'off',
     activeVft: '',
     compiledCount: 0,
     vftBytes: 0,

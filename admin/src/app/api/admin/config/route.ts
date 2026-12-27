@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { recordAuditLog, requireAdminApi } from "@/lib/auth-server";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { bumpClientPolicyRevision } from "@/lib/policy-sync";
 import { ensureFirestoreSeeded } from "@/lib/seed-defaults";
 import type { SystemConfigDoc } from "@/lib/types";
 
@@ -85,6 +86,7 @@ export async function PUT(req: Request) {
       .collection("system_config_history")
       .doc(`v${nextDoc.version}`)
       .set(nextDoc);
+    await bumpClientPolicyRevision({ area: "config" });
 
     await recordAuditLog({
       actorUid: auth.session.uid,
@@ -145,6 +147,7 @@ export async function POST(req: Request) {
   };
   await db.collection("system_config").doc("default").set(restored);
   await db.collection("system_config_history").doc(`v${restored.version}`).set(restored);
+  await bumpClientPolicyRevision({ area: "config" });
 
   await recordAuditLog({
     actorUid: auth.session.uid,

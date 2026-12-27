@@ -16,6 +16,7 @@ import {
   verifyEd25519Signature,
 } from "@/lib/crypto";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { bumpClientPolicyRevision } from "@/lib/policy-sync";
 import {
   probeLiveManifestMirrors,
   publishAtomicFilesToGitHub,
@@ -243,6 +244,7 @@ export async function POST(req: Request) {
       });
 
       await targetSnap.ref.update({ status: "active" });
+      await bumpClientPolicyRevision({ area: "manifest" });
       await recordAuditLog({
         actorUid: auth.session.uid,
         actorEmail: auth.session.email,
@@ -398,6 +400,7 @@ export async function POST(req: Request) {
     };
 
     await db.collection("manifest_versions").doc(histId).set(record);
+    await bumpClientPolicyRevision({ area: "manifest" });
     await recordAuditLog({
       actorUid: auth.session.uid,
       actorEmail: auth.session.email,
