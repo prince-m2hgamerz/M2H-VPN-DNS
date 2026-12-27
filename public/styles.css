@@ -407,8 +407,8 @@ pre code + code { margin-top: 14px; }
 
 .brand img {
   display: block;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
   transition: transform .38s var(--ease-out), filter .3s ease;
 }
@@ -2184,11 +2184,16 @@ html.has-motion [data-reveal-item].is-revealed {
   pointer-events: none;
 }
 
+main#main {
+  position: relative;
+  overflow: clip;
+}
+
 .ambient-doodles {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 15;
-  overflow: hidden;
+  z-index: 3;
+  overflow: clip;
   pointer-events: none;
 }
 
@@ -2249,7 +2254,7 @@ html.has-motion [data-reveal-item].is-revealed {
   --w: var(--phone-w, min(320px, 78vw));
   position: relative;
   width: var(--w);
-  aspect-ratio: 440 / 920;
+  aspect-ratio: 9 / 20;
   border-radius: calc(var(--w) * .165);
   padding: calc(var(--w) * .024);
   background: linear-gradient(160deg, #2a2b26, #16170f 60%, #2a2b26);
@@ -2266,6 +2271,20 @@ html.has-motion [data-reveal-item].is-revealed {
   container-type: size;
   background: #f6f7f4;
   background-image: linear-gradient(53deg, #b0b8b60f, #ffffff24), linear-gradient(to bottom, #f6f7f4, #edefec 14%, #f0f1ec 30%, #f3f2eb 45%, #f3f2ea 62%, #eef0e4 78%, #ebeee1 90%, #f2f4ea);
+}
+
+.screen-shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-phone-wrap + .hero-panel {
+  margin-top: clamp(24px, 3vw, 36px);
 }
 
 .ui {

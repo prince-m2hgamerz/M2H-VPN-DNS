@@ -704,25 +704,29 @@
     });
   }
 
-  /* ------------------ Site-wide draggable floating margin doodles */
+  /* ------ Document-anchored draggable floating margin doodles (scroll with page) */
   function setupAmbientDoodles() {
     if (reducedMotion.matches) return;
+    const mainEl = document.getElementById('main') || document.body;
     const host = document.createElement('div');
     host.className = 'ambient-doodles';
     host.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(host);
+    mainEl.appendChild(host);
 
     const isHome = Boolean(document.querySelector('[data-playground]'));
     const bodies = [];
     let rafId = null;
     const startTime = performance.now();
 
-    const getBounds = () => ({
-      left: 0,
-      top: 0,
-      width: window.innerWidth || 1200,
-      height: window.innerHeight || 800,
-    });
+    const getBounds = () => {
+      const rect = host.getBoundingClientRect();
+      return {
+        left: rect.left,
+        top: rect.top,
+        width: host.clientWidth || window.innerWidth || 1200,
+        height: host.clientHeight || mainEl.scrollHeight || 2000,
+      };
+    };
 
     const wake = () => {
       if (!rafId && !document.hidden) rafId = window.requestAnimationFrame(step);
@@ -731,37 +735,38 @@
     const populate = () => {
       host.textContent = '';
       bodies.length = 0;
-      const vw = window.innerWidth || 1200;
-      const vh = window.innerHeight || 800;
+      const vw = host.clientWidth || window.innerWidth || 1200;
+      const docH = Math.max(host.clientHeight, mainEl.scrollHeight, window.innerHeight || 900);
       const wide = vw >= 1220;
       const specs = wide
         ? [
-            { id: 'd-internet', nx: 0.035, ny: 0.24, size: 46 },
-            { id: 'd-vpn', nx: 0.965, ny: 0.28, size: 48 },
-            { id: 'd-dns', nx: 0.04, ny: 0.44, size: 44 },
-            { id: 'd-cloud', nx: 0.96, ny: 0.48, size: 50 },
-            { id: 'd-server', nx: 0.032, ny: 0.64, size: 44 },
-            { id: 'd-book', nx: 0.965, ny: 0.68, size: 44 },
-            { id: 'd-security', nx: 0.045, ny: 0.82, size: 44 },
-            { id: 'd-keys', nx: 0.955, ny: 0.84, size: 46 },
-            { id: 'd-laptop', nx: 0.065, ny: 0.34, size: 44 },
-            { id: 'd-mobile', nx: 0.935, ny: 0.38, size: 42 },
-            { id: 'd-shield', nx: 0.94, ny: 0.58, size: 46 },
+            { id: 'd-internet', nx: 0.035, ny: 0.14, size: 46 },
+            { id: 'd-vpn', nx: 0.965, ny: 0.17, size: 48 },
+            { id: 'd-dns', nx: 0.04, ny: 0.28, size: 44 },
+            { id: 'd-cloud', nx: 0.96, ny: 0.31, size: 50 },
+            { id: 'd-laptop', nx: 0.055, ny: 0.42, size: 44 },
+            { id: 'd-mobile', nx: 0.945, ny: 0.46, size: 42 },
+            { id: 'd-server', nx: 0.032, ny: 0.56, size: 44 },
+            { id: 'd-book', nx: 0.965, ny: 0.60, size: 44 },
+            { id: 'd-shield', nx: 0.042, ny: 0.72, size: 46 },
+            { id: 'd-security', nx: 0.958, ny: 0.76, size: 44 },
+            { id: 'd-keys', nx: 0.048, ny: 0.88, size: 46 },
+            { id: 'd-internet', nx: 0.952, ny: 0.91, size: 44 },
           ]
         : [
-            { id: 'd-internet', nx: 0.06, ny: 0.22, size: 36 },
-            { id: 'd-vpn', nx: 0.94, ny: 0.26, size: 36 },
-            { id: 'd-dns', nx: 0.06, ny: 0.52, size: 36 },
-            { id: 'd-keys', nx: 0.94, ny: 0.56, size: 36 },
-            { id: 'd-laptop', nx: 0.07, ny: 0.82, size: 36 },
-            { id: 'd-cloud', nx: 0.93, ny: 0.80, size: 38 },
+            { id: 'd-internet', nx: 0.055, ny: 0.18, size: 36 },
+            { id: 'd-vpn', nx: 0.945, ny: 0.24, size: 36 },
+            { id: 'd-dns', nx: 0.055, ny: 0.44, size: 36 },
+            { id: 'd-keys', nx: 0.945, ny: 0.50, size: 36 },
+            { id: 'd-laptop', nx: 0.06, ny: 0.70, size: 36 },
+            { id: 'd-cloud', nx: 0.94, ny: 0.78, size: 38 },
           ];
 
-      const chosen = isHome && !wide ? specs.slice(2) : specs;
-      chosen.forEach((s, i) => {
+      const minY = isHome ? Math.min(docH * 0.25, 760) : 140;
+      specs.forEach((s, i) => {
         const r = s.size / 2;
         const hx = clamp(vw * s.nx, r + 6, vw - r - 6);
-        const hy = clamp(vh * s.ny, 88 + r, vh - r - 18);
+        const hy = clamp(docH * s.ny, minY + r, Math.max(minY + r, docH - r - 24));
         const el = createDoodleElement(PROJECT_DOODLES[PROJECT_DOODLES.indexOf(s.id)] || s.id, s.size, 'ambient-toy');
         host.appendChild(el);
         const b = {
@@ -779,7 +784,6 @@
           phase: i * 1.15,
           bobAmp: 5 + (i % 3) * 1.8,
           bobSpeed: 0.00095 + (i % 4) * 0.0002,
-          scrollFactor: ((i % 2 === 0 ? -1 : 1) * (0.04 + (i % 3) * 0.015)),
           dragging: false,
           pointerId: null,
         };
@@ -793,14 +797,13 @@
     function step(now) {
       rafId = null;
       const elapsed = now - startTime;
-      const vw = window.innerWidth || 1200;
-      const vh = window.innerHeight || 800;
-      const scrollDrift = Math.sin((window.scrollY || 0) * 0.004) * 14;
+      const vw = host.clientWidth || window.innerWidth || 1200;
+      const docH = Math.max(host.clientHeight, mainEl.scrollHeight, window.innerHeight || 900);
 
       for (let i = 0; i < bodies.length; i += 1) {
         const b = bodies[i];
         const fx = Math.cos(elapsed * b.bobSpeed * 0.78 + b.phase) * 4.5;
-        const fy = Math.sin(elapsed * b.bobSpeed + b.phase) * b.bobAmp + scrollDrift * b.scrollFactor;
+        const fy = Math.sin(elapsed * b.bobSpeed + b.phase) * b.bobAmp;
         const frot = Math.sin(elapsed * b.bobSpeed * 0.9 + b.phase) * 0.11;
 
         if (!b.dragging) {
@@ -822,12 +825,12 @@
             b.homeX = b.x;
             b.vx = -Math.abs(b.vx) * 0.55;
           }
-          if (b.y < 76 + b.r) {
-            b.y = 76 + b.r;
+          if (b.y < b.r + 8) {
+            b.y = b.r + 8;
             b.homeY = b.y;
             b.vy = Math.abs(b.vy) * 0.55;
-          } else if (b.y > vh - b.r - 8) {
-            b.y = vh - b.r - 8;
+          } else if (b.y > docH - b.r - 8) {
+            b.y = docH - b.r - 8;
             b.homeY = b.y;
             b.vy = -Math.abs(b.vy) * 0.55;
           }
