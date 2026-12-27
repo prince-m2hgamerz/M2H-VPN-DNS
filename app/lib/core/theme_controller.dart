@@ -6,7 +6,7 @@ import '../src/rust/api.dart' as rust;
 import '../theme/app_colors.dart';
 
 class ThemeController extends ChangeNotifier {
-  bool _light = false;
+  bool _light = true;
 
   bool get light => _light;
 
@@ -16,8 +16,8 @@ class ThemeController extends ChangeNotifier {
       AppColors.setLight(_light);
     } catch (error) {
       debugPrint('Theme load failed: $error');
-      _light = false;
-      AppColors.setLight(false);
+      _light = true;
+      AppColors.setLight(true);
     }
   }
 

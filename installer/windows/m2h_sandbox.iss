@@ -10,7 +10,7 @@
 AppId={{0B9E1C74-2D6A-4B3F-8A51-7F3D9C2E5A11}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppPublisher=M.2.H Web Solution
+AppPublisher=M2H Web Solution
 DefaultDirName={localappdata}\M2HVPN-DNS-Sandbox
 DefaultGroupName=M.2.H VPN & DNS Sandbox
 DisableProgramGroupPage=yes

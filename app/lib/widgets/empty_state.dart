@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/v_text.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import 'glass_panel.dart';
-import '../l10n/v_text.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
@@ -27,12 +27,12 @@ class EmptyState extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 46,
-            height: 46,
+            width: 50,
+            height: 50,
             decoration: BoxDecoration(
-              color: AppColors.activeFill.withValues(alpha: 0.22),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.hairline),
+              color: AppColors.lemon.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.activeHairline),
             ),
             child: Icon(icon, size: 22, color: AppColors.ink),
           ),
@@ -49,7 +49,7 @@ class EmptyState extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: AppTypography.ui(
-                13,
+                13.5,
                 FontWeight.w400,
                 color: AppColors.textSecondary,
                 height: 1.5,

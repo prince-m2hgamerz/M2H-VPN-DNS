@@ -524,7 +524,16 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               child: Column(
                 children: [
                   Expanded(
-                    child: IndexedStack(index: _index, children: screens),
+                    child: IndexedStack(
+                      index: _index,
+                      children: [
+                        for (var i = 0; i < screens.length; i++)
+                          _AnimatedTabPane(
+                            active: _index == i,
+                            child: screens[i],
+                          ),
+                      ],
+                    ),
                   ),
                   Padding(
                     padding: EdgeInsets.fromLTRB(16, 4, 16, 10 + bottomInset),
@@ -539,6 +548,33 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+class _AnimatedTabPane extends StatelessWidget {
+  const _AnimatedTabPane({required this.active, required this.child});
+
+  final bool active;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final disableAnimations =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final duration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 240);
+    return AnimatedOpacity(
+      opacity: active ? 1.0 : 0.0,
+      duration: duration,
+      curve: const Cubic(0.16, 1.0, 0.3, 1.0),
+      child: AnimatedScale(
+        scale: active ? 1.0 : 0.988,
+        duration: duration,
+        curve: const Cubic(0.16, 1.0, 0.3, 1.0),
+        child: child,
       ),
     );
   }
@@ -566,8 +602,8 @@ class _FloatingDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassChrome(
-      radius: 24,
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+      radius: 999,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
       child: SizedBox(
         height: 54,
         child: Row(
@@ -605,33 +641,31 @@ class _DockItem extends StatelessWidget {
       button: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        splashColor: AppColors.ink.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(999),
+        splashColor: AppColors.accent.withValues(alpha: 0.22),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: selected ? 18 : 0,
-              height: 2,
+              duration: const Duration(milliseconds: 240),
+              curve: const Cubic(0.16, 1.0, 0.3, 1.0),
+              width: 36,
+              height: 28,
               decoration: BoxDecoration(
-                color: AppColors.ink,
-                borderRadius: BorderRadius.circular(2),
-                boxShadow: selected
-                    ? [
-                        BoxShadow(
-                          color: AppColors.glow.withValues(alpha: 0.55),
-                          blurRadius: 7,
-                        ),
-                      ]
+                color: selected ? AppColors.lemon : Colors.transparent,
+                borderRadius: BorderRadius.circular(999),
+                border: selected
+                    ? Border.all(
+                        color: AppColors.night.withValues(alpha: 0.16),
+                        width: 1,
+                      )
                     : null,
               ),
-            ),
-            const SizedBox(height: 5),
-            Icon(
-              selected ? destination.activeIcon : destination.icon,
-              size: 19,
-              color: selected ? AppColors.ink : AppColors.textMuted,
+              child: Icon(
+                selected ? destination.activeIcon : destination.icon,
+                size: 18,
+                color: selected ? AppColors.night : AppColors.textMuted,
+              ),
             ),
             const SizedBox(height: 3),
             VText(
@@ -639,8 +673,8 @@ class _DockItem extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.ui(
-                8.5,
-                selected ? FontWeight.w600 : FontWeight.w400,
+                9,
+                selected ? FontWeight.w600 : FontWeight.w500,
                 color: selected ? AppColors.ink : AppColors.textMuted,
                 letterSpacing: 0.1,
               ),
@@ -661,7 +695,7 @@ class _SideRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 212,
+      width: 218,
       child: GlassPanel(
         radius: 0,
         padding: const EdgeInsetsDirectional.fromSTEB(14, 22, 14, 18),
@@ -671,9 +705,25 @@ class _SideRail extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            VText(
-              'M.2.H',
-              style: AppTypography.ui(15, FontWeight.w600, letterSpacing: 3.6),
+            Row(
+              children: [
+                Image.asset(
+                  'assets/branding/m2h_shield.png',
+                  width: 26,
+                  height: 26,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                ),
+                const SizedBox(width: 10),
+                VText(
+                  'M.2.H',
+                  style: AppTypography.display(
+                    18,
+                    FontWeight.w700,
+                    letterSpacing: -0.4,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 26),
             for (
@@ -686,7 +736,7 @@ class _SideRail extends StatelessWidget {
                 selected: item == index,
                 onTap: () => onSelected(item),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 4),
             ],
             const Spacer(),
             _RailFollow(onTap: () => showSocialsSheet(context)),
@@ -768,12 +818,12 @@ class _RailItem extends StatelessWidget {
             height: 42,
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
-              color: selected
-                  ? AppColors.ink.withValues(alpha: 0.05)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(10),
+              color: selected ? AppColors.lemon : Colors.transparent,
+              borderRadius: BorderRadius.circular(999),
               border: Border.all(
-                color: selected ? AppColors.hairline : Colors.transparent,
+                color: selected
+                    ? AppColors.night.withValues(alpha: 0.16)
+                    : Colors.transparent,
               ),
             ),
             child: Row(
@@ -781,15 +831,15 @@ class _RailItem extends StatelessWidget {
                 Icon(
                   selected ? destination.activeIcon : destination.icon,
                   size: 17,
-                  color: selected ? AppColors.ink : AppColors.textSecondary,
+                  color: selected ? AppColors.night : AppColors.textSecondary,
                 ),
                 const SizedBox(width: 10),
                 VText(
                   destination.label,
                   style: AppTypography.ui(
-                    12.5,
-                    selected ? FontWeight.w600 : FontWeight.w400,
-                    color: selected ? AppColors.ink : AppColors.textSecondary,
+                    13,
+                    selected ? FontWeight.w600 : FontWeight.w500,
+                    color: selected ? AppColors.night : AppColors.textSecondary,
                   ),
                 ),
               ],

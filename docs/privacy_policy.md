@@ -2,13 +2,13 @@
 
 **Effective date:** 26 December 2026
 **App:** M.2.H VPN & DNS (`com.m2hwebsolution.vpndns`)
-**Developer:** M.2.H Web Solution
+**Developer:** M2H Web Solution
 **Contact:** help@m2hwebsolution.in
 **Public URL:** https://m2hvpn.m2hwebsolution.in/privacy
 
 ## Summary
 
-M.2.H VPN & DNS is a VPN and encrypted-DNS client. **We do not collect, sell, rent, or share personal data.** There is no account, no analytics SDK, no crash reporter, no advertising SDK, and no tracking code in the app. The app does not send accounts, identifiers, analytics, or telemetry to M.2.H Web Solution. Its only requests to M.2.H infrastructure are the signed directory refresh and diagnostic metadata checks described below.
+M.2.H VPN & DNS is a VPN and encrypted-DNS client. **We do not collect, sell, rent, or share personal data.** There is no account, no analytics SDK, no crash reporter, no advertising SDK, and no tracking code in the app. The app does not send accounts, identifiers, analytics, or telemetry to M2H Web Solution. Its only requests to M.2.H infrastructure are the signed directory refresh and diagnostic metadata checks described below.
 
 ## Information the app handles on your device
 
@@ -34,7 +34,7 @@ To provide the service you request, the app connects to:
 6. **Custom signed directory URL** — if you configure a different HTTPS manifest URL in Settings (or the builder supplies one at build time), the app contacts that URL and its sibling `manifest.sig` (loopback HTTP is accepted only for local testing; redirects must stay on HTTPS or loopback). The manifest must verify against the embedded M.2.H Ed25519 public key. The URL you enter is the only directory host contacted for a custom source; no built-in mirrors are used for it.
 7. **Social links** — only when you tap a social link, the app opens your browser or email app for the official M.2.H channels; the app itself does not contact those services.
 
-These requests necessarily reveal your IP address to the respective endpoint operator, as any internet connection does. M.2.H Web Solution does not receive, log, or have access to your VPN traffic, DNS queries, or WARP credentials.
+These requests necessarily reveal your IP address to the respective endpoint operator, as any internet connection does. M2H Web Solution does not receive, log, or have access to your VPN traffic, DNS queries, or WARP credentials.
 
 ## Permissions and why they are used
 
@@ -57,7 +57,7 @@ The app does **not** request location, contacts, SMS, call logs, storage/media, 
 - **DNS providers** — the resolver you choose in DNS Shield (for example AdGuard, Control D, Cloudflare, Quad9, Google Public DNS or DNS4EU) receives your DNS queries under its own privacy policy.
 - **HaGeZi filter lists** — hosted on jsDelivr, GitLab and Codeberg; contacted only when you manually update blocklists. Their hosts' privacy policies apply to those downloads.
 - **GitHub** — if you tap the GitHub social link or a release link, it opens your browser. The app itself does not contact GitHub.
-- **Vercel** — the static website and signed metadata at `m2hvpn.m2hwebsolution.in` are hosted on Vercel. Vercel processes standard web request logs (such as IP address, user agent, requested path, and timestamp) to deliver and secure the site under Vercel's privacy policy. M.2.H Web Solution does not build user profiles or run analytics on those logs.
+- **Vercel** — the static website and signed metadata at `m2hvpn.m2hwebsolution.in` are hosted on Vercel. Vercel processes standard web request logs (such as IP address, user agent, requested path, and timestamp) to deliver and secure the site under Vercel's privacy policy. M2H Web Solution does not build user profiles or run analytics on those logs.
 - The app contains no Google Play Services, Firebase, analytics, crash reporting, or advertising components.
 
 ## Children's privacy

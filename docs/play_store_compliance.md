@@ -63,7 +63,7 @@ Google Play's VPN policy requires VPN apps to use `VpnService` and not to inject
 
 ## Signing and Play App Signing — critical
 
-The Rust Android gate (`M2hGateNative`) reads the **installed APK's** signing certificate SHA-256 via `PackageManager.GET_SIGNING_CERTIFICATES` and compares it with the digest injected at build time from `app/android/key.properties` (`b8e94055d6dbad2d9b14a411bff74febef1e65b682db64d8ac11eeba0e55df76` for the M.2.H release keystore `app/android/m2h-release.jks`, alias `m2h-release`, certificate `CN=M.2.H VPN and DNS, OU=M.2.H, O=M.2.H Web Solution, L=Private, ST=Private, C=IN`).
+The Rust Android gate (`M2hGateNative`) reads the **installed APK's** signing certificate SHA-256 via `PackageManager.GET_SIGNING_CERTIFICATES` and compares it with the digest injected at build time from `app/android/key.properties` (`b8e94055d6dbad2d9b14a411bff74febef1e65b682db64d8ac11eeba0e55df76` for the M.2.H release keystore `app/android/m2h-release.jks`, alias `m2h-release`, certificate `CN=M.2.H VPN and DNS, OU=M.2.H, O=M2H Web Solution, L=Private, ST=Private, C=IN`).
 
 The legacy Vesper keystore from the pre-rebrand build is retired, is not used by this release and was moved out of `app/android/` to the gitignored backup under `dist/keys/legacy-vesper/`.
 

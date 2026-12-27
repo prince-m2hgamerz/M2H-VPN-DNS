@@ -462,4 +462,37 @@ void main() {
       }
     }
   }
+
+  testWidgets('HomeScreen scroll triggers night verification and popout card', (
+    tester,
+  ) async {
+    final harness = _Harness();
+    addTearDown(harness.dispose);
+    await _pumpSized(
+      tester,
+      const Size(412, 915),
+      harness.wrap(
+        MaterialApp(
+          theme: buildAppTheme(),
+          home: Scaffold(
+            body: HomeScreen(
+              active: true,
+              onOpenLocations: () {},
+              onOpenCustomize: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final scrollable = find.byType(Scrollable).first;
+    await tester.drag(scrollable, const Offset(0, -680));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('TRUST FACTS'), findsOneWidget);
+    expect(find.text('ON-DEVICE CHECK'), findsOneWidget);
+    expect(find.text('Browse locations'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

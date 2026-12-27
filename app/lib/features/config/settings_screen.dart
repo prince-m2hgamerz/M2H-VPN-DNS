@@ -22,6 +22,7 @@ import '../../theme/app_typography.dart';
 import '../../widgets/glass_button.dart';
 import '../../widgets/mono_controls.dart';
 import '../../widgets/socials_sheet.dart';
+import '../../widgets/website_motion.dart';
 import 'diagnostics_screen.dart';
 import '../../l10n/v_text.dart';
 
@@ -68,19 +69,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 24),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const WebsiteEyebrow('Preferences & trust'),
+            const SizedBox(height: 8),
             VText(
               'Settings',
-              style: AppTypography.ui(30, FontWeight.w600, letterSpacing: -0.9),
+              style: AppTypography.display(
+                30,
+                FontWeight.w500,
+                letterSpacing: -1.05,
+              ),
             ),
             const SizedBox(height: 4),
             VText(
               'Appearance, servers, and diagnostics.',
               style: AppTypography.ui(
-                11,
+                12,
                 FontWeight.w400,
                 color: AppColors.textMuted,
               ),
@@ -101,15 +108,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 4),
                   MonoSegmented(
                     values: const [
-                      ('dark', 'Obsidian Black'),
-                      ('light', 'Studio White'),
+                      ('light', 'Daylight Paper'),
+                      ('dark', 'Night Olive'),
                     ],
                     selected: theme.light ? 'light' : 'dark',
                     onSelected: (value) => theme.setLight(value == 'light'),
                   ),
                   const SizedBox(height: 4),
                   MonoSwitchRow(
-                    title: 'Background light motion',
+                    title: 'Background motion',
                     subtitle: 'Turn off to save power on older devices',
                     value: preferences.value.backgroundMotion,
                     onChanged: preferences.setBackgroundMotion,
@@ -136,28 +143,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          color: AppColors.hairline,
-                          width: 0.5,
-                        ),
-                      ),
+                      color: AppColors.isLight
+                          ? AppColors.heroSurface.withValues(alpha: 0.72)
+                          : AppColors.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AppColors.hairline),
                     ),
                     child: Row(
                       children: [
                         Container(
-                          width: 6,
-                          height: 6,
+                          width: 9,
+                          height: 9,
                           decoration: BoxDecoration(
                             color: directory.isVerified
-                                ? AppColors.ink
+                                ? AppColors.lemon
                                 : AppColors.textMuted,
                             shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.night.withValues(alpha: 0.4),
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: VText(
                             load == null
@@ -167,7 +179,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       'updated ${formatRelative(load.manifest.generatedAt)}',
                             style: AppTypography.ui(
                               11.5,
-                              FontWeight.w400,
+                              FontWeight.w500,
                               color: AppColors.textSecondary,
                             ),
                           ),

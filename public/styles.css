@@ -517,7 +517,7 @@ pre code + code { margin-top: 14px; }
 .site-header.is-night .site-nav a[aria-current="page"] { background: rgba(242, 242, 237, .12); }
 .site-header.is-night .brand-text { color: var(--cream); }
 .site-header.is-night .brand-text span { color: rgba(242, 242, 237, .55); }
-.site-header.is-night .brand img { border-radius: 10px; box-shadow: 0 0 0 1px rgba(242, 242, 237, .22); }
+.site-header.is-night .brand img { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28)); }
 .site-header.is-night .nav-toggle {
   border-color: rgba(242, 242, 237, .26);
   background: rgba(29, 29, 27, .32);
@@ -944,11 +944,8 @@ html:not(.js) .nav-toggle { display: none; }
   flex: none;
   width: 50px;
   height: 50px;
-  padding: 3px;
   object-fit: contain;
-  border-radius: 14px;
-  background: rgba(246, 247, 244, .7);
-  border: 1px solid var(--border);
+  background: transparent;
 }
 
 .panel-title {
@@ -1890,7 +1887,7 @@ html:not(.js) .nav-toggle { display: none; }
 .footer-brand .brand { margin-bottom: 16px; }
 .site-footer .brand-text { color: var(--cream); }
 .site-footer .brand-text span { color: rgba(242, 242, 237, .52); }
-.site-footer .brand img { border-radius: 10px; box-shadow: 0 0 0 1px rgba(242, 242, 237, .2); }
+.site-footer .brand img { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28)); }
 
 .footer-brand p {
   max-width: 330px;

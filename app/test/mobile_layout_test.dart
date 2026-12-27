@@ -307,25 +307,27 @@ void main() {
     );
   }
 
-  testWidgets('strict monochrome palette in both themes', (tester) async {
+  testWidgets('website sage, olive and lemon palette in both themes', (tester) async {
     for (final light in [false, true]) {
       AppColors.setLight(light);
       for (final color in AppColors.corePalette) {
-        final r = (color.r * 255).round();
-        final g = (color.g * 255).round();
-        final b = (color.b * 255).round();
+        final hsl = HSLColor.fromColor(color);
+        if (hsl.saturation < 0.18) {
+          continue;
+        }
+        // Only warm yellow/olive/sage hues (40..105 deg) are permitted.
         expect(
-          (r - g).abs() <= 12 && (g - b).abs() <= 12,
+          hsl.hue >= 40 && hsl.hue <= 105,
           isTrue,
-          reason: 'palette color $color is not monochrome',
+          reason: 'palette color $color hue=${hsl.hue} outside sage/olive/lemon',
         );
       }
     }
   });
 
-  test('no chromatic colors exist in app/lib', () {
+  test('no banned chromatic Material colors or non-brand hues exist in app/lib', () {
     final banned = RegExp(
-      r'(?<![A-Za-z_])Colors\.(red|pink|purple|deepPurple|indigo|cyan|teal|green|lime|amber|orange|deepOrange|brown)',
+      r'(?<![A-Za-z_])Colors\.(red|pink|purple|deepPurple|indigo|cyan|teal|blue|lightBlue|orange|deepOrange|brown)',
     );
     final hex = RegExp(r'0x([0-9A-Fa-f]{6,8})');
     final files = Directory('lib')
@@ -350,16 +352,17 @@ void main() {
       for (final match in hex.allMatches(source)) {
         final value = match.group(1)!;
         final rgb = value.length == 8 ? value.substring(2) : value;
-        final r = rgb.substring(0, 2);
-        final g = rgb.substring(2, 4);
-        final b = rgb.substring(4, 6);
-        final rv = int.parse(r, radix: 16);
-        final gv = int.parse(g, radix: 16);
-        final bv = int.parse(b, radix: 16);
+        final r = int.parse(rgb.substring(0, 2), radix: 16);
+        final g = int.parse(rgb.substring(2, 4), radix: 16);
+        final b = int.parse(rgb.substring(4, 6), radix: 16);
+        final hsl = HSLColor.fromColor(Color.fromARGB(255, r, g, b));
+        if (hsl.saturation < 0.18) {
+          continue;
+        }
         expect(
-          (rv - gv).abs() <= 12 && (gv - bv).abs() <= 12,
+          hsl.hue >= 40 && hsl.hue <= 105,
           isTrue,
-          reason: '${file.path} has non-monochrome 0x$value',
+          reason: '${file.path} has off-brand hue ${hsl.hue} in 0x$value',
         );
       }
     }

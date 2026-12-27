@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/v_text.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import 'glass_panel.dart';
-import '../l10n/v_text.dart';
 
 enum StatusTone { success, warning, danger, neutral }
 
@@ -26,8 +26,8 @@ class StatusBanner extends StatelessWidget {
   Color get _toneColor {
     return switch (tone) {
       StatusTone.success => AppColors.live,
-      StatusTone.warning => AppColors.caution,
-      StatusTone.danger => AppColors.alert,
+      StatusTone.warning => AppColors.lemon,
+      StatusTone.danger => AppColors.ink,
       StatusTone.neutral => AppColors.textSecondary,
     };
   }
@@ -41,18 +41,22 @@ class StatusBanner extends StatelessWidget {
           horizontal: 14,
           vertical: dense ? 10 : 14,
         ),
-        radius: 14,
+        radius: 18,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 5),
               child: Container(
-                width: 7,
-                height: 7,
+                width: 8,
+                height: 8,
                 decoration: BoxDecoration(
                   color: _toneColor,
                   shape: BoxShape.circle,
+                  border: Border.all(
+                    color: AppColors.ink.withValues(alpha: 0.4),
+                    width: 1,
+                  ),
                 ),
               ),
             ),

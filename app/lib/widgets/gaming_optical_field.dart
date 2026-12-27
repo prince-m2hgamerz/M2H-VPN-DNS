@@ -160,8 +160,8 @@ class _GamingFieldPainter extends CustomPainter {
     if (size.isEmpty || weight <= 0.001) {
       return;
     }
-    final tone = light ? const Color(0xFF16161A) : const Color(0xFFE9E9EE);
-    final silver = light ? const Color(0xFF3F3F46) : const Color(0xFFA1A1AA);
+    final tone = light ? const Color(0xFF45502B) : const Color(0xFFF2F2ED);
+    final silver = light ? const Color(0xFF5A5B48) : const Color(0xFFFEE951);
     final live = anchor?.value;
     final center =
         live?.center ?? Offset(size.width * 0.5, size.height * 0.52);

@@ -29,7 +29,7 @@ Runtime behaviour (`rust_core/src/directory_registry.rs`, `rust_core/src/integri
 
 ## Signed release feed
 
-`version.json` and `version.sig` at the repository root, `public/`, `public/m2h/`, `public/data/` and `public/updates/` are byte-identical copies. Current feed: version `1.1.3`, build `5`, `release_utc` `2026-12-27T05:09:14Z`, `deadline_utc` `2027-12-31T23:59:59Z`, Android download URL `https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/download/v1.1.3/m2h-vpndns-v1.1.3-arm64-v8a.apk` (the `v1.1.3` GitHub Release).
+`version.json` and `version.sig` at the repository root, `public/`, `public/m2h/`, `public/data/` and `public/updates/` are byte-identical copies. Current feed: version `1.1.4`, build `6`, `release_utc` `2026-12-27T07:05:49Z`, `deadline_utc` `2027-12-31T23:59:59Z`, Android download URL `https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/download/v1.1.4/m2h-vpndns-v1.1.4-arm64-v8a.apk` (the `v1.1.4` GitHub Release).
 
 To regenerate, re-sign, verify and stage every mirror:
 
@@ -89,17 +89,17 @@ If Git deployments ever serve 404s for clean URLs (`/privacy`, `/releases`) or o
 
 ## Android release
 
-Verified release artifact: `dist/releases/v1.1.3/android/m2h-vpndns-v1.1.3-arm64-v8a.apk`  
-Published on GitHub Releases: `https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/tag/v1.1.3` (signed APK + `SHA256SUMS-android.txt`).
+Verified release artifact: `dist/releases/v1.1.4/android/m2h-vpndns-v1.1.4-arm64-v8a.apk`  
+Published on GitHub Releases: `https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/tag/v1.1.4` (signed APK + `SHA256SUMS-android.txt`).
 
 | Field | Value |
 | --- | --- |
-| Size | 93,577,935 bytes (89.2 MB) |
-| SHA-256 | `ccb4e7334094839321deb2e45bed1a118568de3148c2bddab364a913d1376b92` |
-| Package / version | `com.m2hwebsolution.vpndns` / `1.1.3` (versionCode 5) |
+| Size | 93,977,219 bytes (89.6 MB) |
+| SHA-256 | `7401600676cd766cc5c127805137967c70e87b0d25df788f901fca360724a265` |
+| Package / version | `com.m2hwebsolution.vpndns` / `1.1.4` (versionCode 6) |
 | SDK | minSdk 24, targetSdk 36, compileSdk 37 |
 | Native ABI | `arm64-v8a` only (7 native `.so` files, all 16 KB ELF LOAD-aligned and `zipalign -P 16` verified) |
-| Signing cert | `app/android/m2h-release.jks`, alias `m2h-release`, `CN=M.2.H VPN and DNS, OU=M.2.H, O=M.2.H Web Solution, L=Private, ST=Private, C=IN` |
+| Signing cert | `app/android/m2h-release.jks`, alias `m2h-release`, `CN=M.2.H VPN and DNS, OU=M.2.H, O=M2H Web Solution, L=Private, ST=Private, C=IN` |
 | Cert SHA-256 | `b8e94055d6dbad2d9b14a411bff74febef1e65b682db64d8ac11eeba0e55df76` |
 | Signature scheme | APK Signature Scheme v2 (single RSA-4096 signer; v1/v3 schemes absent) |
 
@@ -128,7 +128,7 @@ Use `-SkipBuild` to verify the artifact already present in `dist/releases/v1.1.3
 
 Post-build verification for this artifact:
 
-- `apksigner verify --verbose --print-certs` → `Verifies`; APK Signature Scheme v2 true (v1/v3 false), one signer, RSA 4096 key, DN `CN=M.2.H VPN and DNS, OU=M.2.H, O=M.2.H Web Solution, L=Private, ST=Private, C=IN`, certificate SHA-256 `b8e94055d6dbad2d9b14a411bff74febef1e65b682db64d8ac11eeba0e55df76` (matches the pin).
+- `apksigner verify --verbose --print-certs` → `Verifies`; APK Signature Scheme v2 true (v1/v3 false), one signer, RSA 4096 key, DN `CN=M.2.H VPN and DNS, OU=M.2.H, O=M2H Web Solution, L=Private, ST=Private, C=IN`, certificate SHA-256 `b8e94055d6dbad2d9b14a411bff74febef1e65b682db64d8ac11eeba0e55df76` (matches the pin).
 - `zipalign -c -P 16 -v 4` → `Verification successful`.
 - `aapt2 dump badging` → `package: name='com.m2hwebsolution.vpndns' versionCode='5' versionName='1.1.3'`, minSdk 24, targetSdk 36, compileSdk 37, label `M.2.H VPN & DNS`, `native-code: 'arm64-v8a'`.
 - `lib/arm64-v8a/` contains 7 native libraries — `libapp.so`, `libdartjni.so`, `libflutter.so`, `libgojni.so`, `libimage_processing_util_jni.so`, `libsurface_util_jni.so`, `libvpn_core.so` — all 16 KB-compatible ELF LOAD-aligned (`0x4000` or `0x10000`).

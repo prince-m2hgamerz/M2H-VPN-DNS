@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_locale.dart';
+import '../l10n/v_text.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
-import '../l10n/v_text.dart';
-import '../l10n/app_locale.dart';
+import 'website_motion.dart';
 
 class EngineSwitch extends StatelessWidget {
   const EngineSwitch({
@@ -23,7 +24,7 @@ class EngineSwitch extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: AppColors.glassTint,
+          color: AppColors.subtle,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: AppColors.hairline),
         ),
@@ -72,51 +73,73 @@ class _EngineOption extends StatelessWidget {
       button: true,
       selected: selected,
       label: label,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(999),
-          splashColor: AppColors.activeFill.withValues(alpha: 0.18),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: selected ? AppColors.activeFill : Colors.transparent,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: selected
-                    ? AppColors.active.withValues(alpha: 0.75)
-                    : Colors.transparent,
+      child: TactileScale(
+        pressedScale: 0.98,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(999),
+            splashColor: AppColors.accent.withValues(alpha: 0.22),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: kWebsiteEaseOut,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: selected ? AppColors.activeFill : Colors.transparent,
+                borderRadius: BorderRadius.circular(999),
+                boxShadow: selected
+                    ? [
+                        BoxShadow(
+                          color: AppColors.night.withValues(
+                            alpha: AppColors.isLight ? 0.14 : 0.28,
+                          ),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ]
+                    : null,
               ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 15,
-                  color: selected
-                      ? AppColors.onActive
-                      : AppColors.textSecondary,
-                ),
-                const SizedBox(width: 7),
-                Flexible(
-                  child: VText(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.ui(
-                      12,
-                      FontWeight.w600,
-                      color: selected
-                          ? AppColors.onActive
-                          : AppColors.textSecondary,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    size: 15,
+                    color: selected
+                        ? AppColors.onActive
+                        : AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 7),
+                  Flexible(
+                    child: VText(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.ui(
+                        12.5,
+                        FontWeight.w600,
+                        color: selected
+                            ? AppColors.onActive
+                            : AppColors.textSecondary,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  if (selected) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.isLight
+                            ? AppColors.lemon
+                            : AppColors.night,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         ),

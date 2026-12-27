@@ -446,15 +446,16 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('core palette stays strictly monochrome', () {
+  test('core palette stays within website sage, olive and lemon tones', () {
     for (final color in AppColors.corePalette) {
-      final r = (color.r * 255).round();
-      final g = (color.g * 255).round();
-      final b = (color.b * 255).round();
+      final hsl = HSLColor.fromColor(color);
+      if (hsl.saturation < 0.18) {
+        continue;
+      }
       expect(
-        (r - g).abs() <= 2 && (b - g).abs() <= 12 && (b - g) >= -2,
+        hsl.hue >= 40 && hsl.hue <= 105,
         isTrue,
-        reason: 'non-monochrome color rgb($r,$g,$b)',
+        reason: 'off-brand color hue=${hsl.hue} in $color',
       );
     }
   });

@@ -473,7 +473,7 @@ pub fn ui_theme_light() -> bool {
         .ok()
         .and_then(|store| store.kv_get(UI_THEME_KEY).ok().flatten())
         .map(|value| value == "true" || value == "1" || value == "light")
-        .unwrap_or(false)
+        .unwrap_or(true)
 }
 
 pub fn set_ui_theme_light(light: bool) -> Result<bool> {

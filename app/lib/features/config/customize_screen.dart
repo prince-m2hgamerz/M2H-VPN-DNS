@@ -19,6 +19,7 @@ import '../../src/rust/models.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/mono_controls.dart';
+import '../../widgets/website_motion.dart';
 import '../connect/dns_custom_resolver_sheet.dart';
 import '../connect/dns_query_feed_screen.dart';
 import '../connect/dns_racer_sheet.dart';
@@ -53,16 +54,18 @@ class _CustomizeScreenState extends State<CustomizeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 10),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const WebsiteEyebrow('Engine & filters'),
+                const SizedBox(height: 8),
                 VText(
                   'Customize',
-                  style: AppTypography.ui(
+                  style: AppTypography.display(
                     30,
-                    FontWeight.w600,
-                    letterSpacing: -0.9,
+                    FontWeight.w500,
+                    letterSpacing: -1.05,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -71,7 +74,7 @@ class _CustomizeScreenState extends State<CustomizeScreen> {
                       ? 'Tune how M.2.H VPN & DNS connects and protects.'
                       : 'Choose your encrypted DNS and filters.',
                   style: AppTypography.ui(
-                    11,
+                    12,
                     FontWeight.w400,
                     color: AppColors.textMuted,
                   ),
@@ -88,9 +91,29 @@ class _CustomizeScreenState extends State<CustomizeScreen> {
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 22),
-              child: _mode == 'vpn'
-                  ? _vpn(context, preferences, tunnel, vault, firewall)
-                  : _dns(context, dns, preferences),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 240),
+                switchInCurve: kWebsiteEaseOut,
+                switchOutCurve: Curves.easeOut,
+                transitionBuilder: (child, animation) {
+                  return FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.02),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  );
+                },
+                child: KeyedSubtree(
+                  key: ValueKey<String>(_mode),
+                  child: _mode == 'vpn'
+                      ? _vpn(context, preferences, tunnel, vault, firewall)
+                      : _dns(context, dns, preferences),
+                ),
+              ),
             ),
           ),
         ],

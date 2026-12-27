@@ -9,6 +9,8 @@ import '../../widgets/glass_panel.dart';
 import '../../widgets/monochrome_light_field.dart';
 import '../../widgets/obsidian_backdrop.dart';
 import '../../widgets/glass_button.dart';
+import '../../widgets/website_doodles.dart';
+import '../../widgets/website_motion.dart';
 
 typedef OnboardingPermissionRequest = Future<bool> Function();
 
@@ -136,11 +138,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       },
       child: Scaffold(
         backgroundColor: AppColors.canvas,
-        body: MonochromeLightField(
-          state: LightFieldState.off,
-          active: true,
-          motion: widget.motion,
-          child: ObsidianBackdrop(
+        body: ObsidianBackdrop(
+          child: MonochromeLightField(
+            state: LightFieldState.off,
+            active: true,
+            motion: widget.motion,
             child: SafeArea(
               child: Center(
                 child: ConstrainedBox(
@@ -154,18 +156,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           children: [
                             Image.asset(
                               'assets/branding/m2h_shield.png',
-                              width: 22,
-                              height: 26,
+                              width: 28,
+                              height: 28,
                               fit: BoxFit.contain,
                               filterQuality: FilterQuality.high,
                             ),
                             const SizedBox(width: 9),
                             VText(
                               'M.2.H',
-                              style: AppTypography.ui(
-                                14,
-                                FontWeight.w600,
-                                letterSpacing: 14 * 0.28,
+                              style: AppTypography.display(
+                                17,
+                                FontWeight.w700,
+                                letterSpacing: -0.3,
                               ),
                             ),
                           ],
@@ -174,7 +176,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         _StepIndicator(step: _step),
                         const SizedBox(height: 16),
                         AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 220),
+                          duration: const Duration(milliseconds: 260),
+                          switchInCurve: kWebsiteEaseOut,
+                          transitionBuilder: (child, animation) =>
+                              FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.03),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
+                              ),
                           child: switch (_step) {
                             0 => _WelcomeStep(
                               key: ValueKey('welcome-$_language'),
@@ -264,11 +278,14 @@ class _StepIndicator extends StatelessWidget {
           if (index > 0) const SizedBox(width: 6),
           Expanded(
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              height: 2,
+              duration: const Duration(milliseconds: 240),
+              curve: kWebsiteEaseOut,
+              height: 4,
               decoration: BoxDecoration(
-                color: index <= step ? AppColors.ink : AppColors.hairline,
-                borderRadius: BorderRadius.circular(2),
+                color: index <= step
+                    ? (AppColors.isLight ? AppColors.ink : AppColors.lemon)
+                    : AppColors.hairline,
+                borderRadius: BorderRadius.circular(999),
               ),
             ),
           ),
@@ -288,66 +305,70 @@ class _WelcomeStep extends StatelessWidget {
       children: [
         Center(
           child: Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.glow.withValues(alpha: 0.16),
-                  blurRadius: 28,
-                  spreadRadius: 3,
+                  color: AppColors.lemon.withValues(alpha: 0.35),
+                  blurRadius: 34,
+                  spreadRadius: 4,
                 ),
               ],
             ),
             child: Image.asset(
               'assets/branding/m2h_shield.png',
-              width: 54,
+              width: 62,
               height: 62,
               fit: BoxFit.contain,
               filterQuality: FilterQuality.high,
             ),
           ),
         ),
-        const SizedBox(height: 18),
-        VText(
-          'Welcome to M.2.H VPN & DNS',
-          textAlign: TextAlign.center,
-          style: AppTypography.ui(
-            26,
-            FontWeight.w600,
-            height: 1.12,
-            letterSpacing: -0.5,
+        const SizedBox(height: 16),
+        Center(
+          child: VText(
+            'Welcome to M.2.H VPN & DNS',
+            textAlign: TextAlign.center,
+            style: AppTypography.display(
+              27,
+              FontWeight.w500,
+              height: 1.08,
+              letterSpacing: -0.9,
+            ),
           ),
         ),
         const SizedBox(height: 6),
-        VText(
-          'Private DNS. Protected traffic. Yours.',
-          textAlign: TextAlign.center,
-          style: AppTypography.ui(
-            12,
-            FontWeight.w400,
-            color: AppColors.textSecondary,
+        Center(
+          child: VText(
+            'Private DNS. Protected traffic. Yours.',
+            textAlign: TextAlign.center,
+            style: AppTypography.ui(
+              12.5,
+              FontWeight.w400,
+              color: AppColors.textSecondary,
+            ),
           ),
         ),
         const SizedBox(height: 20),
         _FeatureRow(
-          icon: Icons.bolt_rounded,
+          doodle: WebsiteDoodleKind.shield,
           title: 'Fastest Encrypted VPN',
           body:
               'Connects automatically to the fastest verified server or '
               'Cloudflare WARP with zero-leak protection.',
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         _FeatureRow(
-          icon: Icons.dns_outlined,
+          doodle: WebsiteDoodleKind.globe,
           title: 'Zero-Overhead DNS Shield & Gaming Mode',
           body:
               'Blocks ads and trackers locally and pre-warms gaming servers '
               'without routing game traffic through the tunnel.',
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         _FeatureRow(
-          icon: Icons.lock_outline_rounded,
+          doodle: WebsiteDoodleKind.lock,
           title: 'Local-First Privacy',
           body:
               'Zero accounts, zero ads, zero tracking. Credentials stay '
@@ -360,33 +381,24 @@ class _WelcomeStep extends StatelessWidget {
 
 class _FeatureRow extends StatelessWidget {
   const _FeatureRow({
-    required this.icon,
+    required this.doodle,
     required this.title,
     required this.body,
   });
 
-  final IconData icon;
+  final WebsiteDoodleKind doodle;
   final String title;
   final String body;
 
   @override
   Widget build(BuildContext context) {
     return GlassPanel(
-      radius: 16,
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
+      radius: 22,
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.hairline),
-              color: AppColors.glassTint.withValues(alpha: 0.6),
-            ),
-            child: Icon(icon, size: 17, color: AppColors.ink),
-          ),
+          WebsiteCardIcon(doodle: doodle, size: 42),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -394,13 +406,13 @@ class _FeatureRow extends StatelessWidget {
               children: [
                 VText(
                   title,
-                  style: AppTypography.ui(13, FontWeight.w600, height: 1.3),
+                  style: AppTypography.ui(13.5, FontWeight.w600, height: 1.3),
                 ),
                 const SizedBox(height: 3),
                 VText(
                   body,
                   style: AppTypography.ui(
-                    11,
+                    11.5,
                     FontWeight.w400,
                     color: AppColors.textSecondary,
                     height: 1.5,
@@ -484,26 +496,22 @@ class _AgreementStep extends StatelessWidget {
                 child: Row(
                   children: [
                     AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      width: 18,
-                      height: 18,
+                      duration: const Duration(milliseconds: 180),
+                      width: 20,
+                      height: 20,
                       decoration: BoxDecoration(
-                        color: agreed
-                            ? AppColors.activeFill
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(5),
+                        color: agreed ? AppColors.lemon : Colors.transparent,
+                        shape: BoxShape.circle,
                         border: Border.all(
-                          color: agreed
-                              ? AppColors.activeFill
-                              : AppColors.textMuted,
-                          width: 1.2,
+                          color: agreed ? AppColors.night : AppColors.textMuted,
+                          width: 1.5,
                         ),
                       ),
                       child: agreed
-                          ? Icon(
+                          ? const Icon(
                               Icons.check_rounded,
                               size: 13,
-                              color: AppColors.onActive,
+                              color: AppColors.night,
                             )
                           : null,
                     ),

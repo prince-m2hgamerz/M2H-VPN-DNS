@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppColors {
-  static bool _light = false;
+  static bool _light = true;
 
   static void setLight(bool light) {
     _light = light;
@@ -9,49 +9,76 @@ abstract final class AppColors {
 
   static bool get isLight => _light;
 
+  // Website daylight gradient stops (#F6F7F4 -> #EBEEE1) & night (#1D1D1B -> #2B2C22)
   static Color get canvas =>
-      _light ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
-  static Color get surface =>
-      _light ? const Color(0xFFF4F4F6) : const Color(0xFF0B0B0D);
-  static Color get subtle =>
-      _light ? const Color(0xFFEAEAEF) : const Color(0xFF141418);
-  static Color get glassTint =>
-      _light ? const Color(0xFFEAEAEF) : const Color(0xFF1A1A20);
-  static Color get hairline =>
-      _light ? const Color(0x1A000000) : const Color(0x17FFFFFF);
-  static Color get activeHairline =>
-      _light ? const Color(0x2E000000) : const Color(0x3DFFFFFF);
-  static Color get specular =>
-      _light ? const Color(0x14000000) : const Color(0x24FFFFFF);
+      _light ? const Color(0xFFF6F7F4) : const Color(0xFF1D1D1B);
+  static Color get canvasMid =>
+      _light ? const Color(0xFFF0F1EC) : const Color(0xFF22221C);
+  static Color get canvasBottom =>
+      _light ? const Color(0xFFEBEEE1) : const Color(0xFF2B2C22);
 
+  static Color get surface =>
+      _light ? const Color(0xFFEDEFEC) : const Color(0xFF262720);
+  static Color get heroSurface =>
+      _light ? const Color(0xFFDBDBCF) : const Color(0xFF2E2F26);
+  static Color get subtle =>
+      _light ? const Color(0xFFE3E5D8) : const Color(0xFF323329);
+  static Color get glassTint =>
+      _light ? const Color(0xFFE3E5D8) : const Color(0xFF2B2C22);
+
+  static Color get hairline =>
+      _light ? const Color(0x1F686E4E) : const Color(0x24F2F2ED);
+  static Color get activeHairline =>
+      _light ? const Color(0x47686E4E) : const Color(0x47F2F2ED);
+  static Color get rule =>
+      _light ? const Color(0x121D1D1B) : const Color(0x1AF2F2ED);
+  static Color get specular =>
+      _light ? const Color(0x88FFFFFF) : const Color(0x20F2F2ED);
+
+  // Primary CTA fill: #1D1D1B ink in daylight, #FEE951 lemon in night
   static Color get activeFill =>
-      _light ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
+      _light ? const Color(0xFF1D1D1B) : const Color(0xFFFEE951);
   static Color get active =>
-      _light ? const Color(0xFF1A1A1E) : const Color(0xFFF4F4F5);
+      _light ? const Color(0xFF2B2C22) : const Color(0xFFFFEF7A);
   static Color get activePressed =>
-      _light ? const Color(0xFF27272A) : const Color(0xFFE4E4E7);
+      _light ? const Color(0xFF45502B) : const Color(0xFFEBD438);
 
   static Color get ink =>
-      _light ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
+      _light ? const Color(0xFF1D1D1B) : const Color(0xFFF2F2ED);
   static Color get textSecondary =>
-      _light ? const Color(0xFF52525B) : const Color(0xFFA1A1AA);
+      _light ? const Color(0xFF5A5B48) : const Color(0xB8F2F2ED);
   static Color get textMuted =>
-      _light ? const Color(0xFF6B6B72) : const Color(0xFF52525B);
+      _light ? const Color(0xFF76785E) : const Color(0x8CF2F2ED);
 
-  static Color get live => ink;
-  static Color get glow =>
-      _light ? const Color(0xFF000000) : const Color(0xFFE4E4E7);
+  // Signature website tokens
+  static const Color paper = Color(0xFFF6F7F4);
+  static const Color cream = Color(0xFFF2F2ED);
+  static const Color night = Color(0xFF1D1D1B);
+  static const Color nightSoft = Color(0xFF2B2C22);
+  static const Color sage = Color(0xFFDBDBCF);
+  static const Color sunken = Color(0xFFE3E5D8);
+  static const Color olive = Color(0xFF45502B);
+  static const Color lemon = Color(0xFFFEE951);
+
+  static Color get action => _light ? olive : lemon;
+  static Color get accent => lemon;
+
+  static Color get live => _light ? olive : lemon;
+  static Color get glow => lemon;
   static Color get caution =>
-      _light ? const Color(0xFF52525B) : const Color(0xFFA1A1AA);
+      _light ? const Color(0xFF76785E) : const Color(0xB8F2F2ED);
   static Color get alert => ink;
   static Color get alertBright => ink;
 
   static Color get onActive =>
-      _light ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+      _light ? const Color(0xFFF2F2ED) : const Color(0xFF1D1D1B);
 
   static List<Color> get corePalette => [
     canvas,
+    canvasMid,
+    canvasBottom,
     surface,
+    heroSurface,
     subtle,
     glassTint,
     hairline,
@@ -62,6 +89,8 @@ abstract final class AppColors {
     ink,
     textSecondary,
     textMuted,
+    action,
+    accent,
     live,
     glow,
     caution,

@@ -38,7 +38,7 @@ if (Test-Path $KeyStore) {
     -validity 10000 `
     -storepass $StorePassword `
     -keypass $KeyPassword `
-    -dname "CN=M.2.H VPN and DNS, OU=M.2.H, O=M.2.H Web Solution, L=Private, ST=Private, C=IN" | Out-Null
+    -dname "CN=M.2.H VPN and DNS, OU=M.2.H, O=M2H Web Solution, L=Private, ST=Private, C=IN" | Out-Null
 
 $Lines = @(
     "storeFile=m2h-release.jks",

@@ -147,7 +147,7 @@ class _OnboardingSplash extends StatelessWidget {
             children: [
               Image.asset(
                 'assets/branding/m2h_shield.png',
-                width: 44,
+                width: 52,
                 height: 52,
                 fit: BoxFit.contain,
                 filterQuality: FilterQuality.high,
@@ -155,10 +155,10 @@ class _OnboardingSplash extends StatelessWidget {
               const SizedBox(height: 14),
               VText(
                 'M.2.H',
-                style: AppTypography.ui(
-                  14,
-                  FontWeight.w600,
-                  letterSpacing: 4,
+                style: AppTypography.display(
+                  18,
+                  FontWeight.w700,
+                  letterSpacing: -0.3,
                 ),
               ),
             ],

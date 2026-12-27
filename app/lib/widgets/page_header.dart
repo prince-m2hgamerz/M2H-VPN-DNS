@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/v_text.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
-import '../l10n/v_text.dart';
+import 'website_motion.dart';
 
 class PageHeader extends StatelessWidget {
   const PageHeader({
@@ -27,19 +28,28 @@ class PageHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              WebsiteEyebrow(eyebrow),
+              const SizedBox(height: 12),
               VText(
-                eyebrow.toUpperCase(),
-                style: AppTypography.ui(
-                  10,
-                  FontWeight.w600,
-                  color: AppColors.textMuted,
-                  letterSpacing: 1.8,
+                title,
+                style: AppTypography.display(
+                  30,
+                  FontWeight.w500,
+                  color: AppColors.ink,
+                  height: 1.04,
+                  letterSpacing: -1.05,
                 ),
               ),
-              const SizedBox(height: 10),
-              VText(title, style: Theme.of(context).textTheme.headlineLarge),
               const SizedBox(height: 8),
-              VText(subtitle, style: Theme.of(context).textTheme.bodyMedium),
+              VText(
+                subtitle,
+                style: AppTypography.ui(
+                  13.5,
+                  FontWeight.w400,
+                  color: AppColors.textSecondary,
+                  height: 1.5,
+                ),
+              ),
             ],
           ),
         ),

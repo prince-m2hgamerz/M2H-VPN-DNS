@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../core/app_lifecycle.dart';
 import '../theme/app_colors.dart';
 import 'gaming_optical_field.dart';
+import 'website_doodles.dart';
 
 enum LightFieldState { off, connecting, on, gaming }
 
@@ -40,7 +41,7 @@ class _MonochromeLightFieldState extends State<MonochromeLightField>
   );
   late final AnimationController _blend = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 700),
+    duration: const Duration(milliseconds: 650),
   );
   AppLifecycleManager? _lifecycle;
   late double _from;
@@ -111,6 +112,11 @@ class _MonochromeLightFieldState extends State<MonochromeLightField>
       child: AnimatedBuilder(
         animation: Listenable.merge([_pulse, _blend]),
         builder: (context, child) {
+          final breath = math.sin(_pulse.value * math.pi * 2);
+          final light = AppColors.isLight;
+          final doodleInk = light
+              ? AppColors.olive.withValues(alpha: 0.14)
+              : AppColors.cream.withValues(alpha: 0.10);
           return Stack(
             fit: StackFit.passthrough,
             children: [
@@ -119,9 +125,43 @@ class _MonochromeLightFieldState extends State<MonochromeLightField>
                   phase: _pulse.value,
                   intensity: _current,
                   state: widget.state,
-                  light: AppColors.isLight,
+                  light: light,
                 ),
-                child: child,
+                child: const SizedBox.expand(),
+              ),
+              Positioned(
+                left: -12,
+                top: 96 + (widget.motion ? breath * 5 : 0),
+                child: IgnorePointer(
+                  child: Transform.rotate(
+                    angle: -0.22,
+                    child: WebsiteDoodle(
+                      kind: WebsiteDoodleKind.shieldKey,
+                      size: 62,
+                      inkColor: doodleInk,
+                      accentColor: AppColors.lemon.withValues(
+                        alpha: light ? 0.35 : 0.22,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: -10,
+                top: 148 - (widget.motion ? breath * 5 : 0),
+                child: IgnorePointer(
+                  child: Transform.rotate(
+                    angle: 0.18,
+                    child: WebsiteDoodle(
+                      kind: WebsiteDoodleKind.globe,
+                      size: 56,
+                      inkColor: doodleInk,
+                      accentColor: AppColors.lemon.withValues(
+                        alpha: light ? 0.35 : 0.22,
+                      ),
+                    ),
+                  ),
+                ),
               ),
               Positioned.fill(
                 child: IgnorePointer(
@@ -131,11 +171,12 @@ class _MonochromeLightFieldState extends State<MonochromeLightField>
                         widget.active &&
                         (_lifecycle?.foreground ?? true),
                     motion: widget.motion,
-                    light: AppColors.isLight,
+                    light: light,
                     anchor: widget.anchor,
                   ),
                 ),
               ),
+              ?child,
             ],
           );
         },
@@ -163,94 +204,63 @@ class _LightFieldPainter extends CustomPainter {
     if (size.isEmpty) {
       return;
     }
-    final tone = light ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
+    final oliveTone = light ? AppColors.olive : AppColors.cream;
+    final lemonTone = AppColors.lemon;
     final breath = 0.5 + 0.5 * math.sin(phase * math.pi * 2 - math.pi / 2);
-    final center = Offset(size.width * 0.5, size.height * 0.30);
+    final center = Offset(size.width * 0.5, size.height * 0.32);
 
     if (state == LightFieldState.on) {
       final crown = Rect.fromCircle(
         center: center,
-        radius: size.shortestSide * (0.92 + breath * 0.04),
+        radius: size.shortestSide * (0.90 + breath * 0.05),
       );
       canvas.drawRect(
         Offset.zero & size,
         Paint()
           ..shader = RadialGradient(
             colors: [
-              tone.withValues(
-                alpha: light ? 0.10 * intensity : 0.17 * intensity,
+              lemonTone.withValues(
+                alpha: light ? 0.16 * intensity : 0.12 * intensity,
               ),
-              tone.withValues(alpha: light ? 0.035 : 0.06),
-              tone.withValues(alpha: 0),
+              oliveTone.withValues(alpha: light ? 0.04 : 0.06),
+              oliveTone.withValues(alpha: 0),
             ],
             stops: const [0, 0.45, 1],
           ).createShader(crown),
       );
-      final under = Rect.fromCircle(
-        center: Offset(size.width * 0.5, size.height * 0.92),
-        radius: size.width * 0.9,
-      );
-      canvas.drawRect(
-        Offset.zero & size,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [
-              tone.withValues(alpha: light ? 0.04 : 0.028),
-              tone.withValues(alpha: 0),
-            ],
-          ).createShader(under),
-      );
     } else if (state == LightFieldState.connecting) {
-      final radius = size.shortestSide * (0.36 + breath * 0.06);
+      final radius = size.shortestSide * (0.38 + breath * 0.07);
       final focus = Rect.fromCircle(center: center, radius: radius);
       canvas.drawRect(
         Offset.zero & size,
         Paint()
           ..shader = RadialGradient(
             colors: [
-              tone.withValues(alpha: light ? 0.06 : 0.10 * intensity),
-              tone.withValues(alpha: 0),
+              lemonTone.withValues(
+                alpha: light ? 0.14 * intensity : 0.10 * intensity,
+              ),
+              lemonTone.withValues(alpha: 0),
             ],
           ).createShader(focus),
-      );
-    } else {
-      final mist = Rect.fromCircle(
-        center: Offset(size.width * 0.5, size.height * 0.82),
-        radius: size.width * 0.85,
-      );
-      canvas.drawRect(
-        Offset.zero & size,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [
-              tone.withValues(alpha: light ? 0.025 : 0.045),
-              tone.withValues(alpha: 0),
-            ],
-          ).createShader(mist),
       );
     }
 
     final waveStrength = ((intensity - 0.18) / 0.82).clamp(0.0, 1.0);
     final lineAlpha = light
-        ? 0.030 + 0.110 * waveStrength
-        : 0.055 + 0.250 * waveStrength;
-    final glowPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 8
-      ..strokeCap = StrokeCap.round
-      ..color = tone.withValues(alpha: lineAlpha * 0.26);
+        ? 0.045 + 0.095 * waveStrength
+        : 0.055 + 0.160 * waveStrength;
     final wavePaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.15
+      ..strokeWidth = 1.25
       ..strokeCap = StrokeCap.round
-      ..color = tone.withValues(alpha: lineAlpha);
+      ..color = oliveTone.withValues(alpha: lineAlpha);
     final cycle = phase * math.pi * 2;
-    for (var band = 0; band < 4; band++) {
-      final baseY = size.height * (0.52 + band * 0.088);
-      final amplitude = (light ? 10.0 : 17.0) * (band.isOdd ? 1.3 : 1);
-      final offset = band * 0.9;
+    for (var band = 0; band < 3; band++) {
+      final baseY = size.height * (0.50 + band * 0.11);
+      final amplitude = (light ? 9.0 : 14.0) * (band.isOdd ? 1.25 : 1);
+      final offset = band * 1.1;
       final points = <Offset>[];
-      for (var x = 0.0; x <= size.width + 24; x += 12) {
+      for (var x = 0.0; x <= size.width + 24; x += 14) {
         final angle = x / size.width * math.pi * 2;
         final y =
             baseY +
@@ -260,14 +270,9 @@ class _LightFieldPainter extends CustomPainter {
         points.add(Offset(x, y));
       }
       final path = _smoothPath(points);
-      final bandAlpha = band == 1
-          ? 1.35
-          : band == 2
-          ? 1.0
-          : 0.68;
-      glowPaint.color = tone.withValues(alpha: lineAlpha * 0.26 * bandAlpha);
-      wavePaint.color = tone.withValues(alpha: lineAlpha * bandAlpha);
-      canvas.drawPath(path, glowPaint);
+      wavePaint.color = (band == 1 && state == LightFieldState.on)
+          ? lemonTone.withValues(alpha: light ? 0.34 : 0.22)
+          : oliveTone.withValues(alpha: lineAlpha * (band == 1 ? 1.25 : 0.85));
       canvas.drawPath(path, wavePaint);
     }
   }
@@ -278,9 +283,6 @@ class _LightFieldPainter extends CustomPainter {
       return path;
     }
     path.moveTo(points.first.dx, points.first.dy);
-    if (points.length == 1) {
-      return path;
-    }
     for (var index = 0; index < points.length - 1; index++) {
       final p0 = index == 0 ? points[index] : points[index - 1];
       final p1 = points[index];

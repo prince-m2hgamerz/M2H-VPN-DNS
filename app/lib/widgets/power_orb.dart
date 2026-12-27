@@ -1,10 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_locale.dart';
+import '../l10n/v_text.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
-import '../l10n/v_text.dart';
-import '../l10n/app_locale.dart';
+import 'website_motion.dart';
 
 enum PowerOrbState { idle, connecting, connected, error, paused }
 
@@ -30,23 +31,32 @@ class _PowerOrbState extends State<PowerOrb> {
   bool _pressed = false;
 
   bool get _active => widget.state == PowerOrbState.connected;
+  bool get _connecting => widget.state == PowerOrbState.connecting;
 
   @override
   Widget build(BuildContext context) {
+    final light = AppColors.isLight;
     final halo = _active
         ? [
             BoxShadow(
-              color: AppColors.glow.withValues(alpha: 0.12),
-              blurRadius: 72,
-              spreadRadius: 12,
+              color: AppColors.lemon.withValues(alpha: light ? 0.45 : 0.28),
+              blurRadius: 56,
+              spreadRadius: 8,
             ),
             BoxShadow(
-              color: AppColors.glow.withValues(alpha: 0.10),
-              blurRadius: 24,
-              spreadRadius: 2,
+              color: AppColors.night.withValues(alpha: light ? 0.16 : 0.42),
+              blurRadius: 28,
+              offset: const Offset(0, 12),
             ),
           ]
-        : const <BoxShadow>[];
+        : [
+            BoxShadow(
+              color: AppColors.night.withValues(alpha: light ? 0.08 : 0.34),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ];
+
     return Semantics(
       button: true,
       enabled: widget.interactive,
@@ -66,77 +76,98 @@ class _PowerOrbState extends State<PowerOrb> {
             : null,
         child: RepaintBoundary(
           child: AnimatedScale(
-            scale: _pressed ? 0.96 : 1,
-            duration: const Duration(milliseconds: 110),
-            curve: Curves.easeOutCubic,
+            scale: _pressed ? 0.95 : 1.0,
+            duration: const Duration(milliseconds: 120),
+            curve: kWebsiteEaseOut,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 700),
-              curve: Curves.easeOutCubic,
+              duration: const Duration(milliseconds: 520),
+              curve: kWebsiteEaseOut,
               width: 184,
               height: 184,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: _active ? AppColors.activeFill : AppColors.surface,
+                color: _active ? AppColors.lemon : AppColors.heroSurface,
                 border: Border.all(
                   color: _active
-                      ? AppColors.activeFill
+                      ? (light ? AppColors.night : AppColors.lemon)
+                      : _connecting
+                      ? AppColors.lemon
                       : AppColors.activeHairline,
+                  width: _active || _connecting ? 1.8 : 1.2,
                 ),
                 boxShadow: halo,
               ),
-              padding: const EdgeInsets.all(5),
-              child: Container(
+              padding: const EdgeInsets.all(6),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 520),
+                curve: kWebsiteEaseOut,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: _active ? AppColors.activeFill : AppColors.subtle,
+                  color: _active
+                      ? AppColors.activeFill
+                      : light
+                      ? AppColors.paper
+                      : AppColors.surface,
                   border: Border.all(
                     color: _active
-                        ? AppColors.onActive.withValues(alpha: 0.10)
+                        ? AppColors.onActive.withValues(alpha: 0.14)
                         : AppColors.hairline,
                   ),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (widget.state == PowerOrbState.connecting)
+                    if (_connecting)
                       SizedBox(
-                        width: 26,
-                        height: 26,
+                        width: 28,
+                        height: 28,
                         child: CircularProgressIndicator(
-                          strokeWidth: 1.5,
-                          color: AppColors.ink,
+                          strokeWidth: 2.0,
+                          color: AppColors.action,
                         ),
                       )
                     else
-                      Icon(
-                        Icons.power_settings_new_rounded,
-                        size: 38,
-                        color: _active ? AppColors.onActive : AppColors.ink,
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _active
+                              ? (light
+                                    ? AppColors.lemon
+                                    : AppColors.night.withValues(alpha: 0.14))
+                              : AppColors.subtle,
+                        ),
+                        child: Icon(
+                          Icons.power_settings_new_rounded,
+                          size: 30,
+                          color: _active ? AppColors.night : AppColors.ink,
+                        ),
                       ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 13),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (_active) ...[
                           Container(
-                            width: 5,
-                            height: 5,
+                            width: 6,
+                            height: 6,
                             decoration: BoxDecoration(
-                              color: AppColors.onActive,
+                              color: light ? AppColors.lemon : AppColors.night,
                               shape: BoxShape.circle,
                             ),
                           ),
                           const SizedBox(width: 7),
                         ],
                         AnimatedDefaultTextStyle(
-                          duration: const Duration(milliseconds: 700),
+                          duration: const Duration(milliseconds: 420),
                           style: AppTypography.ui(
                             10,
-                            FontWeight.w600,
+                            FontWeight.w700,
                             color: _active
-                                ? AppColors.onActive.withValues(alpha: 0.72)
+                                ? AppColors.onActive
                                 : AppColors.textSecondary,
-                            letterSpacing: 2.2,
+                            letterSpacing: 2.0,
                           ),
                           child: VText(widget.stateLabel.toUpperCase()),
                         ),

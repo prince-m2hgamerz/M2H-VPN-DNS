@@ -1,7 +1,7 @@
 name: m2h_vpn_dns
 description: "M.2.H VPN & DNS - privacy-first, multi-hop VPN client and DNS shield for Android, Windows and macOS."
 publish_to: 'none'
-version: 1.1.3+5
+version: 1.1.4+6
 
 environment:
   sdk: ^3.14.0
@@ -34,6 +34,8 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/fonts/OFL-Figtree.txt
+    - assets/fonts/OFL-Inter.txt
     - assets/fonts/OFL-SpaceGrotesk.txt
     - assets/fonts/OFL-JetBrainsMono.txt
     - assets/fonts/OFL-Vazirmatn.txt
@@ -45,6 +47,12 @@ flutter:
     - assets/rulesets/direct-ir.srs
     - assets/branding/m2h_shield.png
   fonts:
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
     - family: SpaceGrotesk
       fonts:
         - asset: assets/fonts/SpaceGrotesk.ttf

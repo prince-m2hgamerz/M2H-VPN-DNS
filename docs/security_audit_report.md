@@ -44,7 +44,7 @@ The custom subdomain `https://m2hvpn.m2hwebsolution.in` is live on Vercel (`conf
 | App label | `M.2.H VPN & DNS` (all reviewed locales) |
 | Signing keystore | `app/android/m2h-release.jks` (PKCS12, RSA 4096, SHA384withRSA) |
 | Key alias | `m2h-release` |
-| Signer DN | `CN=M.2.H VPN and DNS, OU=M.2.H, O=M.2.H Web Solution, L=Private, ST=Private, C=IN` |
+| Signer DN | `CN=M.2.H VPN and DNS, OU=M.2.H, O=M2H Web Solution, L=Private, ST=Private, C=IN` |
 | Signer certificate SHA-256 | `b8e94055d6dbad2d9b14a411bff74febef1e65b682db64d8ac11eeba0e55df76` |
 | AAB signature entries | `META-INF/M2H-RELE.SF`, `META-INF/M2H-RELE.RSA` (plus `MANIFEST.MF`) |
 | Embedded Rust cert pin | `b8e94055d6dbad2d9b14a411bff74febef1e65b682db64d8ac11eeba0e55df76` |
@@ -145,7 +145,7 @@ All commands below were executed on 26 December 2026 against the final tree/arti
 - Source AAB and dist AAB SHA-256 both: `749531d905a5cec917b0fcf1ddafd281f69311c7ffe7257f92e766080cbc9812` (AAB written 2026-12-26 14:09:28 UTC, immediately before the signed `version.json` release time `2026-12-26T14:10:00Z`).
 - Dist AAB size: 71,560,411 bytes; `SHA256SUMS-android.txt` matches (`749531d905a5cec917b0fcf1ddafd281f69311c7ffe7257f92e766080cbc9812  m2h-vpndns-v1.1.2-arm64-v8a.aab`).
 - AAB `jarsigner -verify`: exit 0, `jar verified.`; normal warning only for `BUNDLE-METADATA/...` entries not signed via `JarInputStream`; signature entries are `M2H-RELE.SF`/`M2H-RELE.RSA`, no old `VESPER-R` metadata.
-- `keytool -printcert -jarfile`: `Owner: CN=M.2.H VPN and DNS, OU=M.2.H, O=M.2.H Web Solution, L=Private, ST=Private, C=IN`; `SHA256: B8:E9:40:55:D6:DB:AD:2D:9B:14:A4:11:BF:F7:4F:EB:EF:1E:65:B6:82:DB:64:D8:AC:11:EE:BA:0E:55:DF:76`.
+- `keytool -printcert -jarfile`: `Owner: CN=M.2.H VPN and DNS, OU=M.2.H, O=M2H Web Solution, L=Private, ST=Private, C=IN`; `SHA256: B8:E9:40:55:D6:DB:AD:2D:9B:14:A4:11:BF:F7:4F:EB:EF:1E:65:B6:82:DB:64:D8:AC:11:EE:BA:0E:55:DF:76`.
 - `bundletool` 1.18.3 `validate --bundle=...` → exit 0.
 
 ### Manifest, strings and payload

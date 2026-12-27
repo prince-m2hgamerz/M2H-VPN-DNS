@@ -3,7 +3,7 @@
 #endif
 
 #define AppName "M.2.H VPN & DNS"
-#define AppPublisher "M.2.H Web Solution"
+#define AppPublisher "M2H Web Solution"
 #define AppExeName "m2h-vpndns.exe"
 #define SourceDir "..\..\app\build\windows\x64\runner\Release"
 
@@ -13,7 +13,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppPublisher}
-AppCopyright=Copyright (C) 2026 M.2.H Web Solution
+AppCopyright=Copyright (C) 2026 M2H Web Solution
 DefaultDirName={autopf}\M2H VPN & DNS
 DefaultGroupName=M.2.H VPN & DNS
 DisableProgramGroupPage=yes
