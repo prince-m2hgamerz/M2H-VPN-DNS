@@ -1,0 +1,11 @@
+# Signed release feed: keep LF in every checkout so committed bytes match the signed bytes.
+version.json text eol=lf
+version.sig text eol=lf
+public/version.json text eol=lf
+public/version.sig text eol=lf
+public/m2h/version.json text eol=lf
+public/m2h/version.sig text eol=lf
+public/data/version.json text eol=lf
+public/data/version.sig text eol=lf
+public/updates/version.json text eol=lf
+public/updates/version.sig text eol=lf

@@ -1,6 +1,7 @@
 param(
   [Parameter(Mandatory = $true)][string]$Version,
   [string]$LatestBuild = '',
+  [string]$ReleaseUtc = '',
   [string]$ReleaseUrl = 'https://m2hvpn.m2hwebsolution.in/releases',
   [string]$AndroidUrl = '',
   [string]$WindowsUrl = '',
@@ -17,14 +18,18 @@ $RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 Push-Location $RepoRoot
 try {
   $now = [DateTime]::UtcNow
-  $releaseUtc = $now.ToString('yyyy-MM-ddTHH:mm:ssZ')
+  if ([string]::IsNullOrWhiteSpace($ReleaseUtc)) {
+    $releaseUtc = $now.ToString('yyyy-MM-ddTHH:mm:ssZ')
+  } else {
+    $releaseUtc = ([DateTime]::Parse($ReleaseUtc, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AdjustToUniversal)).ToString('yyyy-MM-ddTHH:mm:ssZ')
+  }
   if ([string]::IsNullOrWhiteSpace($DeadlineUtc)) {
     $deadlineUtc = $now.AddDays(7).ToString('yyyy-MM-ddTHH:mm:ssZ')
   } else {
     $deadlineUtc = ([DateTime]::Parse($DeadlineUtc, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AdjustToUniversal)).ToString('yyyy-MM-ddTHH:mm:ssZ')
   }
   if ([string]::IsNullOrWhiteSpace($AndroidUrl)) {
-    $AndroidUrl = "https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/download/v$Version/m2h-vpndns-v$Version-arm64-v8a.aab"
+    $AndroidUrl = "https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/download/v$Version/m2h-vpndns-v$Version-arm64-v8a.apk"
   }
 
   $manifest = [ordered]@{
@@ -45,11 +50,13 @@ try {
     $manifest['notes_fa_af'] = $NotesFaAf
   }
 
-  $json = $manifest | ConvertTo-Json -Depth 4
+  # ConvertTo-Json on Windows PowerShell emits CRLF; the signed bytes and every
+  # published mirror must use LF so the signature verifies from git/Vercel too.
+  $json = (($manifest | ConvertTo-Json -Depth 4) -replace "`r`n", "`n").TrimEnd("`r", "`n") + "`n"
   $utf8 = New-Object System.Text.UTF8Encoding($false)
   New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
   $manifestPath = Join-Path $OutDir 'version.json'
-  [System.IO.File]::WriteAllText((Join-Path $RepoRoot $manifestPath), $json + "`n", $utf8)
+  [System.IO.File]::WriteAllText((Join-Path $RepoRoot $manifestPath), $json, $utf8)
 
   & cargo run -q -p node_aggregator --bin m2h-sign-release -- sign $manifestPath --key $Key
   if ($LASTEXITCODE -ne 0) { throw "m2h-sign-release failed with exit code $LASTEXITCODE" }

@@ -40,6 +40,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File app/tool/sign_version_manife
   -NotesEn 'M.2.H VPN & DNS 1.1.3 ...'
 ```
 
+`version.json` is written with LF line endings (`.gitattributes` keeps it LF in every checkout) and `version.sig` is the Ed25519 signature over those exact committed bytes, so it verifies identically in the working tree, on GitHub and on the deployed site.
+
 The script writes `public/version.json` + `version.sig`, verifies the signature with `m2h-sign-release`, then copies the pair to `public/m2h/`, `public/data/`, `public/updates/` and the repository root. The equivalent manual commands are:
 
 ```powershell
