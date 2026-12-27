@@ -156,9 +156,9 @@ class _OnboardingSplash extends StatelessWidget {
               VText(
                 'M.2.H',
                 style: AppTypography.display(
-                  18,
-                  FontWeight.w700,
-                  letterSpacing: -0.3,
+                  19,
+                  FontWeight.w800,
+                  letterSpacing: -0.65,
                 ),
               ),
             ],

@@ -1,151 +1,221 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-  <!-- Hand-drawn outline doodles for M.2.H VPN & DNS. Ink strokes use currentColor;
-       selective fills use the lemon accent token. -->
-  <symbol id="d-shield" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M32 6.5c6.8 4.6 13.5 6.3 21 6.8.6 16.4-4.1 31.7-21 43.7C15.1 45 10.4 29.7 11 13.3c7.5-.5 14.2-2.2 21-6.8Z"/>
-      <path d="M22.5 31.5c3 3.2 5.2 5.4 8 8.3 3.7-5.2 7.4-9.4 12-15" stroke-width="3.2"/>
-      <circle cx="46.5" cy="17.5" r="3.2" fill="var(--accent, #FEE951)" stroke-width="2"/>
+  <!-- Hand-drawn sticker doodles inspired by ink + lemon sketchbook art.
+       Paper interior fill keeps doodles clear across both light & dark themes. -->
+
+  <symbol id="d-internet" viewBox="0 0 64 64">
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="32" cy="32" r="21" fill="var(--doodle-paper, #F6F7F4)"/>
+      <path d="M12.5 25c11.5 4.4 27.5 4.6 39-.5M11.5 39c12-4 28.5-3.6 41 .6" fill="none"/>
+      <path d="M32 11c-7.5 6-9.2 13.8-9.2 21s1.7 15 9.2 21c7.5-6 9.2-13.8 9.2-21S39.5 17 32 11Z" fill="none"/>
+      <path d="M9 19c14-10 34-9 46 3" fill="none" stroke-width="2" stroke-dasharray="3 5" opacity=".7"/>
+      <circle cx="46" cy="18" r="4.2" fill="var(--accent, #FEE951)" stroke-width="2"/>
     </g>
   </symbol>
-  <symbol id="d-key" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="19.5" cy="22.5" r="10.5" fill="var(--accent, #FEE951)"/>
-      <circle cx="19.5" cy="22.5" r="4.2"/>
-      <path d="M27.5 30.5 52 55M44 47l6-6.2M50 53l5.5-5.6"/>
-      <path d="M12 43.5c4.5 2 9 2.1 13.5 0" stroke-width="2" opacity=".55"/>
+
+  <symbol id="d-vpn" viewBox="0 0 64 64">
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 23h36c6 0 9 4.5 9 9s-3 9-9 9H14c-6 0-9-4.5-9-9s3-9 9-9Z" fill="var(--doodle-paper, #F6F7F4)"/>
+      <circle cx="15" cy="32" r="7.5" fill="var(--accent, #FEE951)"/>
+      <circle cx="49" cy="32" r="7.5" fill="var(--doodle-paper, #F6F7F4)"/>
+      <path d="M25.5 32h13M34.5 27.5 39 32l-4.5 4.5" fill="none" stroke-width="2.6"/>
+      <path d="M32 11.5l3.5 3.5-3.5 3.5M14 48.5h12M38 48.5h12" fill="none" stroke-width="2" opacity=".7"/>
     </g>
   </symbol>
-  <symbol id="d-lock" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="14" y="28" width="36" height="27" rx="8"/>
-      <path d="M21.5 28v-7.5c0-6.2 4.4-10.5 10.5-10.5s10.5 4.3 10.5 10.5V28"/>
-      <circle cx="32" cy="39" r="4.2" fill="var(--accent, #FEE951)"/>
-      <path d="M32 43v6"/>
+
+  <symbol id="d-dns" viewBox="0 0 64 64">
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="8" y="13" width="44" height="32" rx="8" fill="var(--doodle-paper, #F6F7F4)"/>
+      <path d="M8 22.5h44" fill="none"/>
+      <circle cx="14.5" cy="17.8" r="1.8" fill="var(--accent, #FEE951)" stroke-width="1.6"/>
+      <circle cx="21" cy="17.8" r="1.8" fill="var(--accent, #FEE951)" stroke-width="1.6"/>
+      <path d="M16 31.5h13M16 37.5h9" fill="none"/>
+      <circle cx="42" cy="40" r="10.5" fill="var(--accent, #FEE951)"/>
+      <path d="M49.5 47.5 56.5 54.5" fill="none" stroke-width="3"/>
+      <path d="M38 40l2.8 2.8 5.2-5.4" fill="none" stroke-width="2.3"/>
     </g>
   </symbol>
-  <symbol id="d-globe" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="32" cy="32" r="23"/>
-      <path d="M10.5 25.5c12 4.5 30.5 4.8 43-1M9.5 39c12.5-4 31-3.6 45 .6"/>
-      <path d="M32 9c-8 6.5-9.8 15-9.8 23s1.8 16.5 9.8 23c8-6.5 9.8-15 9.8-23S40 15.5 32 9Z"/>
-      <circle cx="43" cy="20" r="3.2" fill="var(--accent, #FEE951)" stroke-width="2"/>
-    </g>
-  </symbol>
-  <symbol id="d-wifi" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M8 25c13.5-12.8 34.5-12.8 48 0"/>
-      <path d="M16 34.5c9.2-8.8 22.8-8.8 32 0"/>
-      <path d="M24 43.5c4.8-4.6 11.2-4.6 16 0"/>
-      <circle cx="32" cy="52" r="4" fill="var(--accent, #FEE951)"/>
-    </g>
-  </symbol>
-  <symbol id="d-server" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="11" y="11" width="42" height="18" rx="5.5"/>
-      <rect x="11" y="35" width="42" height="18" rx="5.5"/>
-      <circle cx="20" cy="20" r="2.6" fill="var(--accent, #FEE951)"/>
-      <circle cx="20" cy="44" r="2.6" fill="var(--accent, #FEE951)"/>
-      <path d="M29 20h15M29 44h15"/>
-    </g>
-  </symbol>
-  <symbol id="d-search" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="27" cy="27" r="15.5"/>
-      <path d="M38.5 38.5 54 54"/>
-      <path d="M20.5 27.5c2 2.2 3.6 4 5.5 5.8 2.6-3.8 5.4-7 8.8-10.8" stroke-width="2.8"/>
-      <circle cx="48" cy="16" r="3.4" fill="var(--accent, #FEE951)" stroke-width="2"/>
-    </g>
-  </symbol>
-  <symbol id="d-zap" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M36.5 5.5 15.5 35h13.2l-2.7 23.5 21.5-32.3H34.8l1.7-20.7Z" fill="var(--accent, #FEE951)"/>
-      <path d="M8 15.5c3-3 5.2-3.4 8-1.5M47 47.5c3.5 1.6 6 1 8-1.5" stroke-width="2.2" opacity=".6"/>
-    </g>
-  </symbol>
+
   <symbol id="d-cloud" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M19 47.5c-6.7 0-11-4.4-11-10.3 0-5.8 4.2-10 9.8-10.5C20 18.8 25.8 14 33 14c8.3 0 14.6 5.6 15.8 13.6C55 27.9 59 32.5 59 38c0 5.6-4.6 9.5-11.2 9.5H19Z"/>
-      <path d="M25.5 35.5c3 3 5.2 5.4 7.5 8 3.6-4.8 7.3-8.8 11.5-13.4" stroke-width="3"/>
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 48c-6.8 0-11.5-4.3-11.5-10.3 0-5.8 4.2-10 9.8-10.6C19.6 18.7 25.5 14 33 14c8.4 0 14.7 5.7 15.9 13.7 6.2.4 10.1 5 10.1 10.5 0 5.7-4.6 9.8-11.4 9.8H19Z" fill="var(--doodle-paper, #F6F7F4)"/>
+      <circle cx="45" cy="21.5" r="5" fill="var(--accent, #FEE951)" stroke-width="2"/>
+      <path d="M24.5 34.5c3 3 5.2 5.4 7.5 8 3.6-4.8 7.3-8.8 11.5-13.4" fill="none" stroke-width="3"/>
     </g>
   </symbol>
-  <symbol id="d-phone" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="19" y="6" width="26" height="52" rx="7"/>
-      <path d="M28 12h8M29.5 51.5h5"/>
-      <circle cx="32" cy="31" r="7" fill="var(--accent, #FEE951)"/>
-      <path d="M32 27.5v7M28.5 31h7" stroke-width="2.2"/>
+
+  <symbol id="d-server" viewBox="0 0 64 64">
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="10" y="10" width="44" height="19" rx="6" fill="var(--doodle-paper, #F6F7F4)"/>
+      <rect x="10" y="35" width="44" height="19" rx="6" fill="var(--doodle-paper, #F6F7F4)"/>
+      <circle cx="19.5" cy="19.5" r="3" fill="var(--accent, #FEE951)"/>
+      <circle cx="19.5" cy="44.5" r="3" fill="var(--accent, #FEE951)"/>
+      <path d="M28 19.5h17M28 44.5h17M32 29v6" fill="none"/>
     </g>
   </symbol>
+
+  <symbol id="d-book" viewBox="0 0 64 64">
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 15c7.5-2.5 16-1.8 23 3.2 7-5 15.5-5.7 23-3.2v34c-7.5-2.5-16-1.8-23 3.2-7-5-15.5-5.7-23-3.2V15Z" fill="var(--doodle-paper, #F6F7F4)"/>
+      <path d="M32 18.2v34M15 24c4-1 8-.5 11.5 1.5M15 32.5c4-1 8-.5 11.5 1.5M37.5 25.5c3.5-2 7.5-2.5 11.5-1.5" fill="none"/>
+      <path d="M40 14.5v17.5l4-3.5 4 3.5V14.8" fill="var(--accent, #FEE951)"/>
+    </g>
+  </symbol>
+
+  <symbol id="d-security" viewBox="0 0 64 64">
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 28v-7.5C21 13.8 25.6 9.5 32 9.5s11 4.3 11 11V28" fill="none" stroke-width="2.8"/>
+      <rect x="14" y="27.5" width="36" height="27" rx="8" fill="var(--doodle-paper, #F6F7F4)"/>
+      <circle cx="32" cy="39" r="4.6" fill="var(--accent, #FEE951)"/>
+      <path d="M32 43.5v5.8" fill="none" stroke-width="2.8"/>
+      <path d="M9 14l3 2.5M55 14l-3 2.5M32 4v2.5" fill="none" stroke-width="2" opacity=".7"/>
+    </g>
+  </symbol>
+
+  <symbol id="d-keys" viewBox="0 0 64 64">
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="20" cy="22" r="10.5" fill="var(--accent, #FEE951)"/>
+      <circle cx="20" cy="22" r="4" fill="var(--doodle-paper, #F6F7F4)"/>
+      <path d="M28 30 52 54M44 46l5.8-5.8M49.5 51.5l5.5-5.5" fill="none" stroke-width="2.8"/>
+      <path d="M12.5 36.5c-3 4.8-2.5 11.2 1.8 14.5 4.2 3.2 10 2.5 13.5-1.5" fill="none" stroke-width="2.2" opacity=".8"/>
+      <circle cx="44" cy="18" r="5.5" fill="var(--doodle-paper, #F6F7F4)"/>
+      <path d="M40.5 22.5 31 32" fill="none" stroke-width="2.2"/>
+    </g>
+  </symbol>
+
+  <symbol id="d-shield" viewBox="0 0 64 64">
+    <g stroke="#1D1D1B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M32 6.5c6.8 4.6 13.5 6.3 21 6.8.6 16.4-4.1 31.7-21 43.7C15.1 45 10.4 29.7 11 13.3c7.5-.5 14.2-2.2 21-6.8Z" fill="var(--doodle-paper, #F6F7F4)"/>
+      <path d="M22.5 31.5c3 3.2 5.2 5.4 8 8.3 3.7-5.2 7.4-9.4 12-15" fill="none" stroke-width="3.2"/>
+      <circle cx="46.5" cy="17.5" r="3.6" fill="var(--accent, #FEE951)" stroke-width="2"/>
+    </g>
+  </symbol>
+
+  <symbol id="d-mobile" viewBox="0 0 64 64">
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="18" y="6" width="28" height="52" rx="7.5" fill="var(--doodle-paper, #F6F7F4)"/>
+      <path d="M27.5 11.5h9M29.5 51.5h5" fill="none"/>
+      <circle cx="32" cy="31" r="8" fill="var(--accent, #FEE951)"/>
+      <path d="M28.5 31.2l2.4 2.4 4.8-5" fill="none" stroke-width="2.4"/>
+      <path d="M49.5 17c3 2.5 4 5.5 3.5 9.5" fill="none" stroke-width="2" opacity=".75"/>
+    </g>
+  </symbol>
+
+  <symbol id="d-laptop" viewBox="0 0 64 64">
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="13" y="13" width="38" height="26" rx="4.5" fill="var(--doodle-paper, #F6F7F4)"/>
+      <path d="M6.5 46h51c-2 4.2-4.8 6-9.5 6H16c-4.7 0-7.5-1.8-9.5-6Z" fill="var(--doodle-paper, #F6F7F4)"/>
+      <circle cx="32" cy="26" r="6" fill="var(--accent, #FEE951)" stroke-width="2"/>
+      <path d="M29.5 26l2 2 3.8-4.2" fill="none" stroke-width="2.2"/>
+    </g>
+  </symbol>
+
+  <!-- Backward-compatible symbol aliases -->
+  <symbol id="d-key" viewBox="0 0 64 64"><use href="#d-keys"/></symbol>
+  <symbol id="d-lock" viewBox="0 0 64 64"><use href="#d-security"/></symbol>
+  <symbol id="d-globe" viewBox="0 0 64 64"><use href="#d-internet"/></symbol>
+  <symbol id="d-phone" viewBox="0 0 64 64"><use href="#d-mobile"/></symbol>
+
+  <symbol id="d-wifi" viewBox="0 0 64 64">
+    <g stroke="#1D1D1B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 25c13.5-12.8 34.5-12.8 48 0" fill="none"/>
+      <path d="M16 34.5c9.2-8.8 22.8-8.8 32 0" fill="none"/>
+      <path d="M24 43.5c4.8-4.6 11.2-4.6 16 0" fill="none"/>
+      <circle cx="32" cy="52" r="4.2" fill="var(--accent, #FEE951)"/>
+    </g>
+  </symbol>
+
+  <symbol id="d-search" viewBox="0 0 64 64">
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="27" cy="27" r="15.5" fill="var(--doodle-paper, #F6F7F4)"/>
+      <path d="M38.5 38.5 54 54" fill="none" stroke-width="3"/>
+      <path d="M20.5 27.5c2 2.2 3.6 4 5.5 5.8 2.6-3.8 5.4-7 8.8-10.8" fill="none" stroke-width="2.8"/>
+      <circle cx="48" cy="16" r="3.6" fill="var(--accent, #FEE951)" stroke-width="2"/>
+    </g>
+  </symbol>
+
+  <symbol id="d-zap" viewBox="0 0 64 64">
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M36.5 5.5 15.5 35h13.2l-2.7 23.5 21.5-32.3H34.8l1.7-20.7Z" fill="var(--accent, #FEE951)"/>
+      <path d="M8 15.5c3-3 5.2-3.4 8-1.5M47 47.5c3.5 1.6 6 1 8-1.5" fill="none" stroke-width="2.2" opacity=".6"/>
+    </g>
+  </symbol>
+
   <symbol id="d-layers" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M32 7.5 55 20 32 32.5 9 20 32 7.5Z" fill="var(--accent, #FEE951)"/>
-      <path d="M9 32.5 32 45l23-12.5M9 44 32 56.5 55 44"/>
+      <path d="M9 32.5 32 45l23-12.5M9 44 32 56.5 55 44" fill="none"/>
     </g>
   </symbol>
+
   <symbol id="d-route" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="14" cy="47" r="7" fill="var(--accent, #FEE951)"/>
-      <circle cx="50" cy="16" r="7"/>
-      <path d="M21 44c13-1 8-21 22-25" stroke-dasharray="1 8" stroke-width="3.2"/>
-      <path d="M38 14.5 41.5 12M37.5 24c1.8 1.6 3 2.6 4.5 4" stroke-width="2" opacity=".6"/>
+      <circle cx="50" cy="16" r="7" fill="var(--doodle-paper, #F6F7F4)"/>
+      <path d="M21 44c13-1 8-21 22-25" fill="none" stroke-dasharray="1 8" stroke-width="3.2"/>
     </g>
   </symbol>
+
   <symbol id="d-terminal" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="7" y="11" width="50" height="42" rx="9"/>
-      <path d="M18 25.5c3.2 2.4 5.8 4.6 8 7-2.2 2.4-4.8 4.6-8 7M31 39.5h14"/>
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="7" y="11" width="50" height="42" rx="9" fill="var(--doodle-paper, #F6F7F4)"/>
+      <path d="M18 25.5c3.2 2.4 5.8 4.6 8 7-2.2 2.4-4.8 4.6-8 7M31 39.5h14" fill="none"/>
       <circle cx="46" cy="21" r="3" fill="var(--accent, #FEE951)" stroke-width="2"/>
     </g>
   </symbol>
+
   <symbol id="d-seal" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M22 40 16.5 58l10-5 5.5 4.5L38 39M42 40l5.5 18-10-5L32 57.5 26 39" fill="var(--accent, #FEE951)"/>
-      <circle cx="32" cy="26" r="17.5"/>
-      <circle cx="32" cy="26" r="12" stroke-width="2" opacity=".55"/>
-      <path d="M25 26.5c2.2 2.4 4 4.2 6 6.2 3-3.8 5.8-7.2 9.5-11" stroke-width="2.8"/>
+      <circle cx="32" cy="26" r="17.5" fill="var(--doodle-paper, #F6F7F4)"/>
+      <circle cx="32" cy="26" r="12" fill="none" stroke-width="2" opacity=".55"/>
+      <path d="M25 26.5c2.2 2.4 4 4.2 6 6.2 3-3.8 5.8-7.2 9.5-11" fill="none" stroke-width="2.8"/>
     </g>
   </symbol>
+
   <symbol id="d-eye-off" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M6.5 32c7-11.5 15.5-17 25.5-17s18.5 5.5 25.5 17c-7 11.5-15.5 17-25.5 17S13.5 43.5 6.5 32Z"/>
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6.5 32c7-11.5 15.5-17 25.5-17s18.5 5.5 25.5 17c-7 11.5-15.5 17-25.5 17S13.5 43.5 6.5 32Z" fill="var(--doodle-paper, #F6F7F4)"/>
       <circle cx="32" cy="32" r="7.5" fill="var(--accent, #FEE951)"/>
-      <path d="M11 9.5c14 15 28 30 42 45" stroke-width="3.2"/>
+      <path d="M11 9.5c14 15 28 30 42 45" fill="none" stroke-width="3.2"/>
     </g>
   </symbol>
+
   <symbol id="d-shield-key" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M32 5.5c6.4 4.3 12.8 5.9 20 6.4.6 15.6-3.9 30.2-20 41.6C15.9 42.1 11.4 27.5 12 11.9c7.2-.5 13.6-2.1 20-6.4Z"/>
+    <g stroke="#1D1D1B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M32 5.5c6.4 4.3 12.8 5.9 20 6.4.6 15.6-3.9 30.2-20 41.6C15.9 42.1 11.4 27.5 12 11.9c7.2-.5 13.6-2.1 20-6.4Z" fill="var(--doodle-paper, #F6F7F4)"/>
       <circle cx="32" cy="27.5" r="8.5" fill="var(--accent, #FEE951)"/>
-      <path d="M32 26v11.5M32 26.5v4"/>
-      <path d="M8.5 52.5c4.8-1.3 9.6-1.2 14.5.5M42 55.5c4.4-2 8.8-2.2 13.5-.5" stroke-width="2" opacity=".65"/>
+      <path d="M32 26v11.5M32 26.5v4" fill="none"/>
+      <path d="M8.5 52.5c4.8-1.3 9.6-1.2 14.5.5M42 55.5c4.4-2 8.8-2.2 13.5-.5" fill="none" stroke-width="2" opacity=".65"/>
     </g>
   </symbol>
+
   <symbol id="d-star" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#1D1D1B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
       <path d="M32 6.5c2.3 12.8 6.8 19.4 21.5 23.2-14.7 3.8-19.2 10.4-21.5 23.2-2.3-12.8-6.8-19.4-21.5-23.2C25.2 25.9 29.7 19.3 32 6.5Z" fill="var(--accent, #FEE951)"/>
-      <path d="M51 9.5c.6 3.4 1.8 5.2 5.2 6.2-3.4.9-4.6 2.7-5.2 6.1-.6-3.4-1.8-5.2-5.2-6.1 3.4-1 4.6-2.8 5.2-6.2ZM12 44c.5 2.8 1.5 4.2 4.3 5.1-2.8.8-3.8 2.3-4.3 5-.5-2.7-1.5-4.2-4.3-5 2.8-.9 3.8-2.3 4.3-5.1Z" stroke-width="2"/>
+      <path d="M51 9.5c.6 3.4 1.8 5.2 5.2 6.2-3.4.9-4.6 2.7-5.2 6.1-.6-3.4-1.8-5.2-5.2-6.1 3.4-1 4.6-2.8 5.2-6.2ZM12 44c.5 2.8 1.5 4.2 4.3 5.1-2.8.8-3.8 2.3-4.3 5-.5-2.7-1.5-4.2-4.3-5 2.8-.9 3.8-2.3 4.3-5.1Z" fill="none" stroke-width="2"/>
     </g>
   </symbol>
+
   <symbol id="d-clock" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="32" cy="32" r="22.5"/>
-      <path d="M32 17v15l9.5 6"/>
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="32" cy="32" r="22.5" fill="var(--doodle-paper, #F6F7F4)"/>
+      <path d="M32 17v15l9.5 6" fill="none"/>
       <circle cx="32" cy="32" r="4" fill="var(--accent, #FEE951)"/>
-      <path d="M32 12.5v2M51.5 32h-2M32 51.5v-2M12.5 32h2" stroke-width="2.2"/>
     </g>
   </symbol>
+
   <symbol id="d-plug" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M25 9v13M39 9v13"/>
-      <path d="M17.5 22h29v7c0 9-5.8 15-14.5 15S17.5 38 17.5 29v-7Z"/>
-      <path d="M32 44v11M32 55c0 4.5 4 5.5 9.5 5.5"/>
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M25 9v13M39 9v13" fill="none"/>
+      <path d="M17.5 22h29v7c0 9-5.8 15-14.5 15S17.5 38 17.5 29v-7Z" fill="var(--doodle-paper, #F6F7F4)"/>
+      <path d="M32 44v11M32 55c0 4.5 4 5.5 9.5 5.5" fill="none"/>
       <circle cx="32" cy="31" r="3.4" fill="var(--accent, #FEE951)" stroke-width="2"/>
     </g>
   </symbol>
+
   <symbol id="d-sun-moon" viewBox="0 0 64 64">
-    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M41.5 9.5c-11 2.2-18 10-18 20.5 0 11.8 8.7 20.5 20.5 20.5 3 0 6-.6 8.5-1.8-2.8 5.3-8.5 8.8-15 8.8-10.8 0-19.5-8.7-19.5-19.5 0-10.2 8.2-18.7 18.5-19.5 1.7-.1 3.4-.1 5 0Z" transform="translate(2 -2)"/>
+    <g stroke="#1D1D1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M41.5 9.5c-11 2.2-18 10-18 20.5 0 11.8 8.7 20.5 20.5 20.5 3 0 6-.6 8.5-1.8-2.8 5.3-8.5 8.8-15 8.8-10.8 0-19.5-8.7-19.5-19.5 0-10.2 8.2-18.7 18.5-19.5 1.7-.1 3.4-.1 5 0Z" transform="translate(2 -2)" fill="var(--doodle-paper, #F6F7F4)"/>
       <path d="M47 13c.8 4.2 2.3 6.4 6.5 7.6-4.2 1.1-5.7 3.3-6.5 7.4-.8-4.1-2.3-6.3-6.5-7.4 4.2-1.2 5.7-3.4 6.5-7.6Z" fill="var(--accent, #FEE951)" stroke-width="2.2"/>
     </g>
   </symbol>

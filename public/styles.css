@@ -530,7 +530,7 @@ pre code + code { margin-top: 14px; }
 .site-header.is-night .site-nav a[aria-current="page"] { background: rgba(244, 243, 234, .14); }
 .site-header.is-night .brand-text { color: #f4f3ea; }
 .site-header.is-night .brand-text span { color: rgba(244, 243, 234, .65); }
-.site-header.is-night .brand img { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28)); }
+.site-header.is-night .brand img { filter: drop-shadow(0 1px 6px rgba(246, 247, 244, .22)); }
 .site-header.is-night .nav-toggle {
   border-color: rgba(242, 242, 237, .26);
   background: rgba(29, 29, 27, .32);
@@ -1899,7 +1899,7 @@ html:not(.js) .nav-toggle { display: none; }
 .footer-brand .brand { margin-bottom: 16px; }
 .site-footer .brand-text { color: var(--cream); }
 .site-footer .brand-text span { color: rgba(242, 242, 237, .52); }
-.site-footer .brand img { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28)); }
+.site-footer .brand img { filter: drop-shadow(0 1px 6px rgba(246, 247, 244, .20)); }
 
 .footer-brand p {
   max-width: 330px;
@@ -2175,29 +2175,66 @@ html.has-motion [data-reveal-item].is-revealed {
   will-change: transform;
 }
 
-/* Interactive physics doodle playground around hero */
+/* Interactive physics doodle playground around hero + site-wide ambient layer */
 .hero-toys {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 3;
   overflow: hidden;
   pointer-events: none;
 }
 
-.hero-toys .toy-body {
+.ambient-doodles {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-toys .toy-body,
+.ambient-doodles .ambient-toy {
   position: absolute;
   left: 0;
   top: 0;
   pointer-events: auto;
   cursor: grab;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   will-change: transform;
   color: var(--ink);
+  filter: drop-shadow(0 2px 6px rgba(29, 29, 27, .10));
+  transition: filter .18s var(--ease-out);
 }
 
-.hero-toys .toy-body:active { cursor: grabbing; }
-.hero-toys .toy-body svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+.ambient-doodles .ambient-toy {
+  opacity: .84;
+}
+
+.hero-toys .toy-body:hover,
+.ambient-doodles .ambient-toy:hover {
+  opacity: 1;
+  filter: drop-shadow(0 6px 12px rgba(29, 29, 27, .18));
+}
+
+.hero-toys .toy-body.is-dragging,
+.ambient-doodles .ambient-toy.is-dragging,
+.hero-toys .toy-body:active,
+.ambient-doodles .ambient-toy:active {
+  cursor: grabbing;
+  opacity: 1;
+  z-index: 25;
+  filter: drop-shadow(0 12px 22px rgba(29, 29, 27, .24));
+}
+
+.hero-toys .toy-body svg,
+.ambient-doodles .ambient-toy svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 
 /* Gaia realistic device phone frame in hero */
 .hero-phone-wrap {
@@ -2465,6 +2502,8 @@ html.has-motion [data-reveal-item].is-revealed {
   }
   .art-hold svg,
   .night__doodle { animation: none !important; }
+  .ambient-doodles .ambient-toy,
+  .hero-toys .toy-body { transition: none !important; }
   [data-depth-phone],
   [data-depth-pull] { transform: none !important; }
 

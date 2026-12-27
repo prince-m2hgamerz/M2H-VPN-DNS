@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 import '../core/app_lifecycle.dart';
 import '../theme/app_colors.dart';
 import 'gaming_optical_field.dart';
-import 'website_doodles.dart';
 
 enum LightFieldState { off, connecting, on, gaming }
 
@@ -112,11 +111,7 @@ class _MonochromeLightFieldState extends State<MonochromeLightField>
       child: AnimatedBuilder(
         animation: Listenable.merge([_pulse, _blend]),
         builder: (context, child) {
-          final breath = math.sin(_pulse.value * math.pi * 2);
           final light = AppColors.isLight;
-          final doodleInk = light
-              ? AppColors.olive.withValues(alpha: 0.14)
-              : AppColors.cream.withValues(alpha: 0.10);
           return Stack(
             fit: StackFit.passthrough,
             children: [
@@ -128,40 +123,6 @@ class _MonochromeLightFieldState extends State<MonochromeLightField>
                   light: light,
                 ),
                 child: const SizedBox.expand(),
-              ),
-              Positioned(
-                left: -12,
-                top: 96 + (widget.motion ? breath * 5 : 0),
-                child: IgnorePointer(
-                  child: Transform.rotate(
-                    angle: -0.22,
-                    child: WebsiteDoodle(
-                      kind: WebsiteDoodleKind.shieldKey,
-                      size: 62,
-                      inkColor: doodleInk,
-                      accentColor: AppColors.lemon.withValues(
-                        alpha: light ? 0.35 : 0.22,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                right: -10,
-                top: 148 - (widget.motion ? breath * 5 : 0),
-                child: IgnorePointer(
-                  child: Transform.rotate(
-                    angle: 0.18,
-                    child: WebsiteDoodle(
-                      kind: WebsiteDoodleKind.globe,
-                      size: 56,
-                      inkColor: doodleInk,
-                      accentColor: AppColors.lemon.withValues(
-                        alpha: light ? 0.35 : 0.22,
-                      ),
-                    ),
-                  ),
-                ),
               ),
               Positioned.fill(
                 child: IgnorePointer(

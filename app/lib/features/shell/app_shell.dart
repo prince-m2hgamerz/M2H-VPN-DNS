@@ -20,6 +20,7 @@ import '../../l10n/app_locale.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/glass_panel.dart';
+import '../../widgets/interactive_doodle_layer.dart';
 import '../../widgets/obsidian_backdrop.dart';
 import '../config/customize_screen.dart';
 import '../config/settings_screen.dart';
@@ -484,6 +485,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                 (defaultTargetPlatform == TargetPlatform.android ||
                     defaultTargetPlatform == TargetPlatform.iOS);
             final useRail = !mobilePlatform && constraints.maxWidth >= 820;
+            final motionEnabled = context.select<PreferencesController, bool>(
+              (p) => p.value.backgroundMotion,
+            );
             final screens = <Widget>[
               HomeScreen(
                 active: _index == 0,
@@ -509,9 +513,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   children: [
                     _SideRail(index: _index, onSelected: _select),
                     Expanded(
-                      child: IndexedStack(
-                        index: _index,
-                        children: screens,
+                      child: InteractiveDoodleLayer(
+                        active: true,
+                        motion: motionEnabled,
+                        child: IndexedStack(
+                          index: _index,
+                          children: screens,
+                        ),
                       ),
                     ),
                   ],
@@ -524,15 +532,20 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               child: Column(
                 children: [
                   Expanded(
-                    child: IndexedStack(
-                      index: _index,
-                      children: [
-                        for (var i = 0; i < screens.length; i++)
-                          _AnimatedTabPane(
-                            active: _index == i,
-                            child: screens[i],
-                          ),
-                      ],
+                    child: InteractiveDoodleLayer(
+                      active: true,
+                      motion: motionEnabled,
+                      compact: true,
+                      child: IndexedStack(
+                        index: _index,
+                        children: [
+                          for (var i = 0; i < screens.length; i++)
+                            _AnimatedTabPane(
+                              active: _index == i,
+                              child: screens[i],
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                   Padding(

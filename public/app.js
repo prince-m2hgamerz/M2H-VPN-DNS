@@ -414,22 +414,113 @@
     });
   }
 
-  /* --------------------------------------- Gaia hero doodle physics pile */
+  /* --------------------------- Hero & site-wide draggable doodle physics */
+  const PROJECT_DOODLES = [
+    'd-shield', 'd-internet', 'd-vpn', 'd-dns', 'd-cloud', 'd-server',
+    'd-book', 'd-security', 'd-keys', 'd-mobile', 'd-laptop',
+    'd-wifi', 'd-route', 'd-star', 'd-terminal', 'd-zap', 'd-seal',
+  ];
+
+  function createDoodleElement(symbolId, size, className) {
+    const el = document.createElement('div');
+    el.className = className;
+    el.style.width = `${size}px`;
+    el.style.height = `${size}px`;
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#${symbolId}" width="64" height="64"></use></svg>`;
+    return el;
+  }
+
+  function attachDraggablePhysics(b, getBounds, onActive) {
+    const el = b.el;
+    let grabDx = 0;
+    let grabDy = 0;
+    let lastPx = 0;
+    let lastPy = 0;
+
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      e.stopPropagation();
+      if (el.setPointerCapture) {
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      const bounds = getBounds();
+      const px = e.clientX - bounds.left;
+      const py = e.clientY - bounds.top;
+      grabDx = b.x - px;
+      grabDy = b.y - py;
+      lastPx = px;
+      lastPy = py;
+      b.dragging = true;
+      b.pointerId = e.pointerId;
+      b.vx = 0;
+      b.vy = 0;
+      b.squash = -0.10;
+      el.classList.add('is-dragging');
+      onActive();
+    });
+
+    el.addEventListener('pointermove', (e) => {
+      if (!b.dragging || b.pointerId !== e.pointerId) return;
+      e.stopPropagation();
+      const bounds = getBounds();
+      const px = e.clientX - bounds.left;
+      const py = e.clientY - bounds.top;
+      const nx = clamp(px + grabDx, b.r + 6, Math.max(b.r + 6, bounds.width - b.r - 6));
+      const ny = clamp(py + grabDy, b.r + 6, Math.max(b.r + 6, bounds.height - b.r - 6));
+      b.vx = (px - lastPx) * 0.72;
+      b.vy = (py - lastPy) * 0.72;
+      b.va = clamp(b.vx * 0.014, -0.16, 0.16);
+      b.x = nx;
+      b.y = ny;
+      b.homeX = nx;
+      b.homeY = ny;
+      lastPx = px;
+      lastPy = py;
+      onActive();
+    });
+
+    const release = (e) => {
+      if (!b.dragging || (e.pointerId !== undefined && b.pointerId !== e.pointerId)) return;
+      if (el.releasePointerCapture && e.pointerId !== undefined) {
+        try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      b.dragging = false;
+      b.pointerId = null;
+      b.homeX = b.x;
+      b.homeY = b.y;
+      b.squash = 0.14;
+      el.classList.remove('is-dragging');
+      onActive();
+    };
+
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+  }
+
   function setupHeroToys() {
     const stage = document.querySelector('[data-playground]');
     const phone = document.querySelector('.hero-phone');
     if (!stage || reducedMotion.matches) return;
 
     const icons = [
-      'd-shield', 'd-key', 'd-lock', 'd-globe', 'd-wifi', 'd-server',
-      'd-search', 'd-zap', 'd-cloud', 'd-phone', 'd-layers', 'd-route',
-      'd-terminal', 'd-seal', 'd-eye-off', 'd-shield-key', 'd-star',
-      'd-clock', 'd-plug', 'd-sun-moon', 'd-shield', 'd-key', 'd-star', 'd-lock',
+      'd-internet', 'd-vpn', 'd-dns', 'd-cloud', 'd-server', 'd-book',
+      'd-security', 'd-keys', 'd-shield', 'd-mobile', 'd-laptop', 'd-wifi',
+      'd-route', 'd-star', 'd-terminal', 'd-zap', 'd-seal',
+      'd-internet', 'd-vpn', 'd-shield', 'd-keys', 'd-cloud',
     ];
 
     const bodies = [];
     let W = stage.clientWidth || 1200;
     let H = stage.clientHeight || 720;
+    let rafId = null;
+    let startTime = performance.now();
+
+    const getBounds = () => stage.getBoundingClientRect();
+    const wake = () => {
+      if (!rafId && !document.hidden) rafId = window.requestAnimationFrame(step);
+    };
 
     const createBodies = () => {
       stage.textContent = '';
@@ -438,39 +529,42 @@
       H = stage.clientHeight || 720;
       const mobile = W < 760;
       const count = mobile ? 10 : icons.length;
-      const centerW = phone ? phone.offsetWidth + 70 : 380;
+      const centerW = phone ? phone.offsetWidth + 72 : 380;
 
       for (let i = 0; i < count; i += 1) {
-        const size = mobile ? 38 + (i % 3) * 8 : 48 + (i % 4) * 10;
+        const size = mobile ? 40 + (i % 3) * 8 : 50 + (i % 4) * 10;
         const r = size / 2;
         const side = i % 2 === 0 ? -1 : 1;
-        const laneW = Math.max(80, (W - centerW) / 2 - r);
+        const laneW = Math.max(76, (W - centerW) / 2 - r);
         const startX =
           side < 0
             ? Math.max(r + 12, W / 2 - centerW / 2 - r - ((i * 53) % laneW))
             : Math.min(W - r - 12, W / 2 + centerW / 2 + r + ((i * 59) % laneW));
-        const targetY = H - r - 16 - ((i * 41) % Math.max(60, H * 0.44));
+        const targetY = H - r - 18 - ((i * 43) % Math.max(70, H * 0.48));
 
-        const el = document.createElement('div');
-        el.className = 'toy-body';
-        el.style.width = `${size}px`;
-        el.style.height = `${size}px`;
-        el.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#${icons[i % icons.length]}" width="64" height="64"></use></svg>`;
+        const el = createDoodleElement(icons[i % icons.length], size, 'toy-body');
         stage.appendChild(el);
 
-        bodies.push({
+        const body = {
           el,
           r,
-          x: W * 0.5 + side * 40,
-          y: H * 0.6,
-          vx: side * (3.5 + (i % 5) * 1.4),
-          vy: -7 - (i % 4) * 2.2,
+          x: startX,
+          y: Math.max(r + 24, targetY - 120),
+          vx: side * (1.8 + (i % 4) * 0.8),
+          vy: -3.2 - (i % 3) * 1.4,
           angle: ((i % 7) - 3) * 0.14,
-          va: side * 0.02,
+          va: 0,
           homeX: startX,
           homeY: targetY,
           squash: 0,
-        });
+          phase: i * 0.85,
+          bobAmp: 4.5 + (i % 3) * 2.0,
+          bobSpeed: 0.0011 + (i % 4) * 0.00022,
+          dragging: false,
+          pointerId: null,
+        };
+        attachDraggablePhysics(body, getBounds, wake);
+        bodies.push(body);
       }
     };
 
@@ -478,13 +572,6 @@
 
     let pointerX = -9999;
     let pointerY = -9999;
-    let rafId = null;
-    let awakeTicks = 220;
-
-    const wake = (ticks = 140) => {
-      awakeTicks = Math.max(awakeTicks, ticks);
-      if (!rafId) rafId = window.requestAnimationFrame(step);
-    };
 
     window.addEventListener(
       'pointermove',
@@ -495,7 +582,6 @@
         if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
           pointerX = x;
           pointerY = y;
-          wake(90);
         } else {
           pointerX = -9999;
           pointerY = -9999;
@@ -505,28 +591,30 @@
     );
 
     stage.addEventListener('pointerdown', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.toy-body')) return;
       const rect = stage.getBoundingClientRect();
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
       bodies.forEach((b) => {
+        if (b.dragging) return;
         const dx = b.x - px;
         const dy = b.y - py;
         const dist = Math.hypot(dx, dy);
         if (dist < 180) {
-          const f = (1 - dist / 180) * 10;
+          const f = (1 - dist / 180) * 9;
           const nx = dist > 1 ? dx / dist : 0.4;
           const ny = dist > 1 ? dy / dist : -1;
           b.vx += nx * f;
           b.vy += (ny * 0.5 - 0.8) * f;
-          b.va += nx * 0.12;
-          b.squash = 0.22;
+          b.va += nx * 0.10;
+          b.squash = 0.2;
         }
       });
-      wake(160);
     });
 
-    function step() {
+    function step(now) {
       rafId = null;
+      const elapsed = now - startTime;
       const phoneRect = phone ? phone.getBoundingClientRect() : null;
       const stageRect = stage.getBoundingClientRect();
       const phoneBox = phoneRect
@@ -539,69 +627,230 @@
 
       for (let i = 0; i < bodies.length; i += 1) {
         const b = bodies[i];
-        // Gentle spring toward home x/y + gravity floor settle
-        b.vx += (b.homeX - b.x) * 0.012;
-        b.vy += 0.34;
+        const floatX = Math.cos(elapsed * b.bobSpeed * 0.72 + b.phase) * 3.5;
+        const floatY = Math.sin(elapsed * b.bobSpeed + b.phase) * b.bobAmp;
+        const floatRot = Math.sin(elapsed * b.bobSpeed * 0.9 + b.phase) * 0.08;
 
-        // Pointer repulsion (Gaia mouse force)
-        if (pointerX > -5000) {
-          const dx = b.x - pointerX;
-          const dy = b.y - pointerY;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 140 && dist > 1) {
-            const push = ((1 - dist / 140) ** 2) * 2.2;
-            b.vx += (dx / dist) * push;
-            b.vy += (dy / dist) * push;
-            b.va += (dx / dist) * 0.02;
+        if (!b.dragging) {
+          // Gentle attraction to current home + buoyant float
+          b.vx += (b.homeX + floatX - b.x) * 0.032;
+          b.vy += (b.homeY + floatY - b.y) * 0.032;
+
+          if (pointerX > -5000) {
+            const dx = b.x - pointerX;
+            const dy = b.y - pointerY;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 120 && dist > 1) {
+              const push = ((1 - dist / 120) ** 2) * 1.4;
+              b.vx += (dx / dist) * push;
+              b.vy += (dy / dist) * push;
+              b.va += (dx / dist) * 0.012;
+            }
+          }
+
+          if (phoneBox && b.x > phoneBox.left && b.x < phoneBox.right && b.y > phoneBox.top) {
+            const mid = (phoneBox.left + phoneBox.right) / 2;
+            b.vx += b.x < mid ? -1.4 : 1.4;
+          }
+
+          b.vx *= 0.88;
+          b.vy *= 0.88;
+          b.va *= 0.90;
+
+          b.x += b.vx;
+          b.y += b.vy;
+          b.angle += b.va;
+          b.angle += (floatRot - b.angle) * 0.03;
+
+          if (b.x < b.r + 8) {
+            b.x = b.r + 8;
+            b.homeX = b.x;
+            b.vx = Math.abs(b.vx) * 0.6;
+          } else if (b.x > W - b.r - 8) {
+            b.x = W - b.r - 8;
+            b.homeX = b.x;
+            b.vx = -Math.abs(b.vx) * 0.6;
+          }
+
+          if (b.y < b.r + 8) {
+            b.y = b.r + 8;
+            b.homeY = b.y;
+            b.vy = Math.abs(b.vy) * 0.6;
+          } else if (b.y > H - b.r - 8) {
+            b.y = H - b.r - 8;
+            b.homeY = b.y;
+            b.vy = -Math.abs(b.vy) * 0.55;
           }
         }
 
-        // Keep out of center phone silhouette
-        if (phoneBox && b.x > phoneBox.left && b.x < phoneBox.right && b.y > phoneBox.top) {
-          const mid = (phoneBox.left + phoneBox.right) / 2;
-          b.vx += b.x < mid ? -1.4 : 1.4;
-        }
-
-        b.vx *= 0.91;
-        b.vy *= 0.94;
-        b.va *= 0.93;
-
-        b.x += b.vx;
-        b.y += b.vy;
-        b.angle += b.va;
-
-        if (b.x < b.r + 8) {
-          b.x = b.r + 8;
-          b.vx = Math.abs(b.vx) * 0.65;
-        } else if (b.x > W - b.r - 8) {
-          b.x = W - b.r - 8;
-          b.vx = -Math.abs(b.vx) * 0.65;
-        }
-
-        const floorY = Math.min(H - b.r - 10, b.homeY + 42);
-        if (b.y > floorY) {
-          if (b.vy > 2.2) b.squash = Math.min(0.24, b.vy * 0.025);
-          b.y = floorY;
-          b.vy = -Math.abs(b.vy) * 0.42;
-        }
-
-        b.squash *= 0.85;
+        b.squash *= 0.84;
         if (b.squash < 0.002) b.squash = 0;
-        const sx = (1 + b.squash).toFixed(3);
-        const sy = (1 - b.squash).toFixed(3);
-        b.el.style.transform = `translate(${(b.x - b.r).toFixed(1)}px, ${(b.y - b.r).toFixed(1)}px) rotate(${b.angle.toFixed(3)}rad) scale(${sx}, ${sy})`;
+        const scaleDrag = b.dragging ? 1.12 : 1;
+        const sx = (scaleDrag * (1 + b.squash)).toFixed(3);
+        const sy = (scaleDrag * (1 - b.squash)).toFixed(3);
+        b.el.style.transform = `translate3d(${(b.x - b.r).toFixed(1)}px, ${(b.y - b.r).toFixed(1)}px, 0) rotate(${b.angle.toFixed(3)}rad) scale(${sx}, ${sy})`;
       }
 
-      awakeTicks -= 1;
-      if (awakeTicks > 0 && !document.hidden) {
+      if (!document.hidden) {
         rafId = window.requestAnimationFrame(step);
       }
     }
 
-    wake(220);
+    wake();
+    document.addEventListener('visibilitychange', wake);
     window.addEventListener('resize', () => {
       createBodies();
-      wake(180);
+      wake();
+    });
+  }
+
+  /* ------------------ Site-wide draggable floating margin doodles */
+  function setupAmbientDoodles() {
+    if (reducedMotion.matches) return;
+    const host = document.createElement('div');
+    host.className = 'ambient-doodles';
+    host.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(host);
+
+    const isHome = Boolean(document.querySelector('[data-playground]'));
+    const bodies = [];
+    let rafId = null;
+    const startTime = performance.now();
+
+    const getBounds = () => ({
+      left: 0,
+      top: 0,
+      width: window.innerWidth || 1200,
+      height: window.innerHeight || 800,
+    });
+
+    const wake = () => {
+      if (!rafId && !document.hidden) rafId = window.requestAnimationFrame(step);
+    };
+
+    const populate = () => {
+      host.textContent = '';
+      bodies.length = 0;
+      const vw = window.innerWidth || 1200;
+      const vh = window.innerHeight || 800;
+      const wide = vw >= 1220;
+      const specs = wide
+        ? [
+            { id: 'd-internet', nx: 0.035, ny: 0.24, size: 46 },
+            { id: 'd-vpn', nx: 0.965, ny: 0.28, size: 48 },
+            { id: 'd-dns', nx: 0.04, ny: 0.44, size: 44 },
+            { id: 'd-cloud', nx: 0.96, ny: 0.48, size: 50 },
+            { id: 'd-server', nx: 0.032, ny: 0.64, size: 44 },
+            { id: 'd-book', nx: 0.965, ny: 0.68, size: 44 },
+            { id: 'd-security', nx: 0.045, ny: 0.82, size: 44 },
+            { id: 'd-keys', nx: 0.955, ny: 0.84, size: 46 },
+            { id: 'd-laptop', nx: 0.065, ny: 0.34, size: 44 },
+            { id: 'd-mobile', nx: 0.935, ny: 0.38, size: 42 },
+            { id: 'd-shield', nx: 0.94, ny: 0.58, size: 46 },
+          ]
+        : [
+            { id: 'd-internet', nx: 0.06, ny: 0.22, size: 36 },
+            { id: 'd-vpn', nx: 0.94, ny: 0.26, size: 36 },
+            { id: 'd-dns', nx: 0.06, ny: 0.52, size: 36 },
+            { id: 'd-keys', nx: 0.94, ny: 0.56, size: 36 },
+            { id: 'd-laptop', nx: 0.07, ny: 0.82, size: 36 },
+            { id: 'd-cloud', nx: 0.93, ny: 0.80, size: 38 },
+          ];
+
+      const chosen = isHome && !wide ? specs.slice(2) : specs;
+      chosen.forEach((s, i) => {
+        const r = s.size / 2;
+        const hx = clamp(vw * s.nx, r + 6, vw - r - 6);
+        const hy = clamp(vh * s.ny, 88 + r, vh - r - 18);
+        const el = createDoodleElement(PROJECT_DOODLES[PROJECT_DOODLES.indexOf(s.id)] || s.id, s.size, 'ambient-toy');
+        host.appendChild(el);
+        const b = {
+          el,
+          r,
+          x: hx,
+          y: hy,
+          homeX: hx,
+          homeY: hy,
+          vx: 0,
+          vy: 0,
+          angle: ((i % 5) - 2) * 0.08,
+          va: 0,
+          squash: 0,
+          phase: i * 1.15,
+          bobAmp: 5 + (i % 3) * 1.8,
+          bobSpeed: 0.00095 + (i % 4) * 0.0002,
+          scrollFactor: ((i % 2 === 0 ? -1 : 1) * (0.04 + (i % 3) * 0.015)),
+          dragging: false,
+          pointerId: null,
+        };
+        attachDraggablePhysics(b, getBounds, wake);
+        bodies.push(b);
+      });
+    };
+
+    populate();
+
+    function step(now) {
+      rafId = null;
+      const elapsed = now - startTime;
+      const vw = window.innerWidth || 1200;
+      const vh = window.innerHeight || 800;
+      const scrollDrift = Math.sin((window.scrollY || 0) * 0.004) * 14;
+
+      for (let i = 0; i < bodies.length; i += 1) {
+        const b = bodies[i];
+        const fx = Math.cos(elapsed * b.bobSpeed * 0.78 + b.phase) * 4.5;
+        const fy = Math.sin(elapsed * b.bobSpeed + b.phase) * b.bobAmp + scrollDrift * b.scrollFactor;
+        const frot = Math.sin(elapsed * b.bobSpeed * 0.9 + b.phase) * 0.11;
+
+        if (!b.dragging) {
+          b.vx += (b.homeX + fx - b.x) * 0.036;
+          b.vy += (b.homeY + fy - b.y) * 0.036;
+          b.vx *= 0.87;
+          b.vy *= 0.87;
+          b.va *= 0.89;
+          b.x += b.vx;
+          b.y += b.vy;
+          b.angle += b.va + (frot - b.angle) * 0.03;
+
+          if (b.x < b.r + 4) {
+            b.x = b.r + 4;
+            b.homeX = b.x;
+            b.vx = Math.abs(b.vx) * 0.55;
+          } else if (b.x > vw - b.r - 4) {
+            b.x = vw - b.r - 4;
+            b.homeX = b.x;
+            b.vx = -Math.abs(b.vx) * 0.55;
+          }
+          if (b.y < 76 + b.r) {
+            b.y = 76 + b.r;
+            b.homeY = b.y;
+            b.vy = Math.abs(b.vy) * 0.55;
+          } else if (b.y > vh - b.r - 8) {
+            b.y = vh - b.r - 8;
+            b.homeY = b.y;
+            b.vy = -Math.abs(b.vy) * 0.55;
+          }
+        }
+
+        b.squash *= 0.84;
+        if (b.squash < 0.002) b.squash = 0;
+        const scaleDrag = b.dragging ? 1.15 : 1;
+        const sx = (scaleDrag * (1 + b.squash)).toFixed(3);
+        const sy = (scaleDrag * (1 - b.squash)).toFixed(3);
+        b.el.style.transform = `translate3d(${(b.x - b.r).toFixed(1)}px, ${(b.y - b.r).toFixed(1)}px, 0) rotate(${b.angle.toFixed(3)}rad) scale(${sx}, ${sy})`;
+      }
+
+      if (!document.hidden) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    }
+
+    wake();
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('resize', () => {
+      populate();
+      wake();
     });
   }
 
@@ -872,6 +1121,7 @@
 
   setupGaiaReveals();
   setupHeroToys();
+  setupAmbientDoodles();
   setupHeroPhoneParallax();
   if (night) {
     setupPopout();
