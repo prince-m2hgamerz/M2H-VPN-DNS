@@ -718,9 +718,9 @@ class _SideRail extends StatelessWidget {
                 VText(
                   'M.2.H',
                   style: AppTypography.display(
-                    18,
-                    FontWeight.w700,
-                    letterSpacing: -0.4,
+                    19,
+                    FontWeight.w800,
+                    letterSpacing: -0.6,
                   ),
                 ),
               ],

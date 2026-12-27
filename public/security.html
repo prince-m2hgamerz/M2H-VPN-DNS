@@ -54,9 +54,9 @@
     <section class="page-hero">
       <div class="container">
         <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Security</span></nav>
-        <span class="eyebrow">Security model</span>
-        <h1>Trust roots you can verify.</h1>
-        <p class="lead">M.2.H VPN &amp; DNS treats the directory, the release feed and the Android signing certificate as explicit trust roots. Here is what is pinned, what is verified and what was removed during the security audit.</p>
+        <span class="eyebrow" data-reveal>Security model</span>
+        <h1 data-motion-text>Trust roots<br>you can verify.</h1>
+        <p class="lead" data-reveal data-reveal-delay="0.16">M.2.H VPN &amp; DNS treats the directory, the release feed and the Android signing certificate as explicit trust roots. Here is what is pinned, what is verified and what was removed during the security audit.</p>
       
         <div class="hero-doodles" aria-hidden="true">
           <svg class="doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-shield-key" width="64" height="64"></use></svg>
@@ -68,43 +68,43 @@
 
     <section class="section">
       <div class="container">
-        <div class="grid grid-3">
-          <article class="card">
+        <div class="grid grid-3" data-reveal-group>
+          <article class="card" data-reveal-item>
             <span class="card-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-2.9 8.3-7 10-4.1-1.7-7-5.4-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
             </span>
             <h3>Ed25519 directory root</h3>
             <p>Every manifest is verified against an Ed25519 public key compiled into the Rust core. Invalid signatures, wrong key IDs and malformed payloads are rejected before parsing.</p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M5 7h14v12H5z"/><path d="M8 7V5a4 4 0 018 0v2"/><path d="M9 12h6"/></svg>
             </span>
             <h3>Signed release feed</h3>
             <p><code>version.json</code> and <code>version.sig</code> are signed with a separate M.2.H Ed25519 release key. Diagnostics can fetch and verify the feed across same-origin mirrors.</p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
             </span>
             <h3>Android certificate pin</h3>
             <p>Release builds compile the signing certificate SHA-256 into the native gate. The engine guard refuses to start if the installed APK certificate does not match the pinned digest.</p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M12 3v18M5 8l7-5 7 5v8l-7 5-7-5z"/></svg>
             </span>
             <h3>Fail-closed integrity gate</h3>
             <p>Manifest structure, social-link seal and local integrity state are checked before engines launch. Tampering latches an integrity error instead of silently continuing.</p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z"/><path d="M8 11h3M14 11h2M8 14h8"/></svg>
             </span>
             <h3>Hardened directory fetch</h3>
             <p>HTTPS is required (loopback HTTP only for local testing). Redirects are capped at five and cannot downgrade to cleartext or leave the allowed scheme. Manifest size is bounded at 4 MiB.</p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0110 0v3"/><rect x="5" y="11" width="14" height="9" rx="2"/></svg>
             </span>
@@ -117,10 +117,10 @@
 
     <section class="section section-alt">
       <div class="container">
-        <div class="split">
+        <div class="split" data-reveal>
           <div>
             <span class="eyebrow">What the audit changed</span>
-            <h2>Old origins removed. New roots generated.</h2>
+            <h2 data-motion-text>Old origins removed.<br>New roots generated.</h2>
             <p>The original build contained remote directory mirrors, update feeds and social links tied to the previous project identity. The M.2.H rebrand replaced all of them:</p>
             <ul class="check-list">
               <li>All built-in directory and release endpoints now point only to <code>https://m2hvpn.m2hwebsolution.in</code>.</li>
@@ -163,24 +163,24 @@
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Android signing</span>
-          <h2>Play App Signing and certificate pinning.</h2>
-          <p>The shipped Rust gate pins the installed APK signing certificate. Choose the Play option that matches the certificate you embed before submission.</p>
+          <span class="eyebrow" data-reveal>Android signing</span>
+          <h2 data-motion-text>Play App Signing<br>and certificate pinning.</h2>
+          <p data-reveal data-reveal-delay="0.14">The shipped Rust gate pins the installed APK signing certificate. Choose the Play option that matches the certificate you embed before submission.</p>
         </div>
-        <div class="grid grid-2">
-          <article class="card">
+        <div class="grid grid-2" data-reveal-group>
+          <article class="card" data-reveal-item>
             <span class="card-kicker">Option A — simplest</span>
             <h3>Use the M.2.H key as Play's app signing key</h3>
             <p>Enroll with the existing <code>m2h-release</code> upload key and let Google use the same certificate for app signing. The compiled pin already matches this certificate (SHA-256 <code>b8e94055…e55df76</code>).</p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-kicker">Option B — Google-generated key</span>
             <h3>Rebuild with Play's app signing certificate</h3>
             <p>If Play Console generates a new app signing key, rebuild the release with <code>M2H_ANDROID_CERT_SHA256</code> set to that certificate's SHA-256 (colons accepted). The release stays signed with the <code>m2h-release</code> upload key, and the Rust gate pins Play's app signing certificate instead.</p>
           </article>
         </div>
         <pre class="mt-24"><code># Verify the downloaded APK with the public toolchain
-apksigner verify --verbose --print-certs m2h-vpndns-v1.1.4-arm64-v8a.apk
+apksigner verify --verbose --print-certs m2h-vpndns-v1.1.5-arm64-v8a.apk
 sha256sum -c SHA256SUMS-android.txt</code></pre>
       </div>
     </section>
@@ -188,8 +188,8 @@ sha256sum -c SHA256SUMS-android.txt</code></pre>
     <section class="section section-alt">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Permissions</span>
-          <h2>What the Android app asks for — and why.</h2>
+          <span class="eyebrow" data-reveal>Permissions</span>
+          <h2 data-motion-text>What the Android app asks for<br>— and why.</h2>
         </div>
         <div class="table-wrap">
           <table>
@@ -210,10 +210,10 @@ sha256sum -c SHA256SUMS-android.txt</code></pre>
 
     <section class="section">
       <div class="container">
-        <div class="split">
+        <div class="split" data-reveal>
           <div>
             <span class="eyebrow">Privacy engineering</span>
-            <h2>No telemetry. No ads. No accounts.</h2>
+            <h2 data-motion-text>No telemetry. No ads.<br>No accounts.</h2>
             <ul class="check-list">
               <li>No analytics, crash reporting, Firebase, advertising or tracking libraries in the app.</li>
               <li>Diagnostic reports mask client IPs and redact credentials before export.</li>

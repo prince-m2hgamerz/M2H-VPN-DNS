@@ -54,10 +54,10 @@
     <section class="page-hero">
       <div class="container">
         <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Support</span></nav>
-        <span class="eyebrow">Support &amp; FAQ</span>
-        <h1>Help, verification and direct contact.</h1>
-        <p class="lead">Answers to common questions about installation, directory verification, privacy and custom server profiles.</p>
-        <div class="anchor-links">
+        <span class="eyebrow" data-reveal>Support &amp; FAQ</span>
+        <h1 data-motion-text>Help, verification<br>and direct contact.</h1>
+        <p class="lead" data-reveal data-reveal-delay="0.16">Answers to common questions about installation, directory verification, privacy and custom server profiles.</p>
+        <div class="anchor-links" data-reveal data-reveal-delay="0.24">
           <a href="#faq">FAQ</a>
           <a href="#install">Install &amp; verify</a>
           <a href="#contact">Contact</a>
@@ -74,10 +74,10 @@
     <section class="section" id="faq">
       <div class="container narrow">
         <div class="section-head">
-          <span class="eyebrow">Frequently asked</span>
-          <h2>Common questions</h2>
+          <span class="eyebrow" data-reveal>Frequently asked</span>
+          <h2 data-motion-text>Common questions</h2>
         </div>
-        <div class="faq">
+        <div class="faq" data-reveal>
           <details open>
             <summary>Is M.2.H VPN &amp; DNS free? Do I need an account?</summary>
             <div class="faq-body">
@@ -144,12 +144,12 @@
 
     <section class="section section-alt" id="install">
       <div class="container">
-        <div class="split">
+        <div class="split" data-reveal>
           <div>
             <span class="eyebrow">Install &amp; verify</span>
-            <h2>From download to verified install.</h2>
+            <h2 data-motion-text>From download<br>to verified install.</h2>
             <ul class="check-list">
-              <li>Download the signed APK and <code>SHA256SUMS-android.txt</code> from <a href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/tag/v1.1.4">the v1.1.4 GitHub Release</a>.</li>
+              <li>Download the signed APK and <code>SHA256SUMS-android.txt</code> from <a href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/tag/v1.1.5">the v1.1.5 GitHub Release</a>.</li>
               <li>Run <code>sha256sum -c SHA256SUMS-android.txt</code> in the download folder.</li>
               <li>Verify the signer with <code>apksigner verify --verbose --print-certs</code> and compare the certificate SHA-256 with the value on the <a href="/releases">Releases</a> page.</li>
               <li>For Play submission, choose Play App Signing Option A or rebuild for Option B as described in <a href="/security">Security</a>.</li>
@@ -164,11 +164,11 @@ sha256sum -c SHA256SUMS-android.txt
 
 # 2. Verify the APK Signature Scheme v2 signer
 apksigner verify --verbose --print-certs \
-  m2h-vpndns-v1.1.4-arm64-v8a.apk</code></pre>
+  m2h-vpndns-v1.1.5-arm64-v8a.apk</code></pre>
               <div class="panel-rows">
                 <div class="panel-row"><span>Artifact</span><strong>arm64-v8a APK</strong></div>
                 <div class="panel-row"><span>Package</span><strong>com.m2hwebsolution.vpndns</strong></div>
-                <div class="panel-row"><span>Version</span><strong>1.1.4 (build 6)</strong></div>
+                <div class="panel-row"><span>Version</span><strong>1.1.5 (build 7)</strong></div>
               </div>
             </div>
           </div>
@@ -178,20 +178,20 @@ apksigner verify --verbose --print-certs \
 
     <section class="section" id="contact">
       <div class="container">
-        <div class="grid grid-3">
-          <article class="card">
+        <div class="grid grid-3" data-reveal-group>
+          <article class="card" data-reveal-item>
             <span class="card-kicker">Email</span>
             <h3>Support &amp; security</h3>
             <p>Questions, bug reports and coordinated vulnerability reports.</p>
             <p><a class="btn btn-small btn-secondary" href="mailto:help@m2hwebsolution.in">help@m2hwebsolution.in</a></p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-kicker">GitHub</span>
             <h3>Source &amp; issues</h3>
             <p>Read the code, audit report and release notes, or open an issue.</p>
             <p><a class="btn btn-small btn-secondary" href="https://github.com/prince-m2hgamerz/M2H-VPN-DNS">prince-m2hgamerz/M2H-VPN-DNS</a></p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-kicker">Social</span>
             <h3>Official channels</h3>
             <p>Telegram <a href="https://t.me/m2hgamerz">@m2hgamerz</a> · Instagram <a href="https://instagram.com/m2hgamerz">@m2hgamerz</a></p>

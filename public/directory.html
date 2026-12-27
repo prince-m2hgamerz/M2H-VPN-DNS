@@ -54,9 +54,9 @@
     <section class="page-hero">
       <div class="container">
         <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Directory</span></nav>
-        <span class="eyebrow">Signed directory</span>
-        <h1>The server directory, in the open.</h1>
-        <p class="lead">This page displays the same Ed25519-signed manifest that M.2.H VPN &amp; DNS downloads from <code>m2hvpn.m2hwebsolution.in</code>. Signature verification happens on-device against the embedded M.2.H public key.</p>
+        <span class="eyebrow" data-reveal>Signed directory</span>
+        <h1 data-motion-text>The server directory,<br>in the open.</h1>
+        <p class="lead" data-reveal data-reveal-delay="0.16">This page displays the same Ed25519-signed manifest that M.2.H VPN &amp; DNS downloads from <code>m2hvpn.m2hwebsolution.in</code>. Signature verification happens on-device against the embedded M.2.H public key.</p>
       
         <div class="hero-doodles" aria-hidden="true">
           <svg class="doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-shield-key" width="64" height="64"></use></svg>
@@ -68,20 +68,20 @@
 
     <section class="section-tight">
       <div class="container">
-        <div class="stat-grid">
-          <div class="stat">
+        <div class="stat-grid" data-reveal-group>
+          <div class="stat" data-reveal-item>
             <span class="stat-label">Locations</span>
             <span class="stat-value" data-manifest-stat="locations">21</span>
           </div>
-          <div class="stat">
+          <div class="stat" data-reveal-item>
             <span class="stat-label">Signed entries</span>
             <span class="stat-value" data-manifest-stat="nodes">76</span>
           </div>
-          <div class="stat">
+          <div class="stat" data-reveal-item>
             <span class="stat-label">Manifest key ID</span>
             <span class="stat-value small-value" data-manifest-stat="key-id">659b74f4033d1642</span>
           </div>
-          <div class="stat">
+          <div class="stat" data-reveal-item>
             <span class="stat-label">Expires (UTC)</span>
             <span class="stat-value small-value" data-manifest-stat="expires">Dec 23, 2036</span>
           </div>
@@ -117,10 +117,10 @@
 
     <section class="section section-alt">
       <div class="container">
-        <div class="split">
+        <div class="split" data-reveal>
           <div>
             <span class="eyebrow">Verification details</span>
-            <h2>One signature root, four same-origin mirrors.</h2>
+            <h2 data-motion-text>One signature root,<br>four same-origin mirrors.</h2>
             <p>The client tries the primary manifest first and falls back across same-origin aliases when a request fails. The gzip file is transport compression only: after decompression, the exact bytes of <code>manifest.json</code> must verify against the detached signature.</p>
             <ul class="check-list">
               <li>Primary manifest: <code>/manifest.json</code> with sibling <code>/manifest.sig</code>.</li>
@@ -182,19 +182,19 @@
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Refresh behaviour</span>
-          <h2>Fresh when needed, usable offline.</h2>
+          <span class="eyebrow" data-reveal>Refresh behaviour</span>
+          <h2 data-motion-text>Fresh when needed,<br>usable offline.</h2>
         </div>
-        <div class="grid grid-3">
-          <article class="card">
+        <div class="grid grid-3" data-reveal-group>
+          <article class="card" data-reveal-item>
             <h3>Startup</h3>
             <p>The app loads the verified on-device cache first, compares it with the signed directory bundled inside the app, and keeps the newer verified copy.</p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <h3>Background refresh</h3>
             <p>If the verified copy is missing, expired or older than 15 minutes, the app refreshes from the official origin using conditional ETag / Last-Modified headers. A 304 response reuses the verified cache.</p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <h3>Offline fallback</h3>
             <p>If every mirror is unreachable, a previously verified cache is reused with an explicit warning. If no cache exists, the signed bundled seed is used.</p>
           </article>

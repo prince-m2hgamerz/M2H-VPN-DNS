@@ -22,21 +22,23 @@ class ObsidianBackdrop extends StatelessWidget {
       Color(0xFFEDEFEC),
       Color(0xFFF0F1EC),
       Color(0xFFF3F2EB),
+      Color(0xFFF3F2EA),
       Color(0xFFEEF0E4),
       Color(0xFFEBEEE1),
+      Color(0xFFF2F4EA),
     ],
-    stops: [0.0, 0.14, 0.30, 0.45, 0.78, 1.0],
+    stops: [0.0, 0.14, 0.30, 0.45, 0.62, 0.78, 0.90, 1.0],
   );
 
   static const _nightGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [
-      Color(0xFF1D1D1B),
-      Color(0xFF22221C),
-      Color(0xFF2B2C22),
+      Color(0xFF0B0C0B),
+      Color(0xFF131410),
+      Color(0xFF1D1E15),
     ],
-    stops: [0.0, 0.52, 1.0],
+    stops: [0.0, 0.64, 1.0],
   );
 
   @override

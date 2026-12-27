@@ -54,10 +54,10 @@
     <section class="page-hero">
       <div class="container">
         <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Features</span></nav>
-        <span class="eyebrow">Features</span>
-        <h1>Everything you need to route and resolve privately.</h1>
-        <p class="lead">M.2.H VPN &amp; DNS combines multi-protocol tunnel racing, Double-Hop routing, BYOS profiles and a standalone encrypted DNS engine behind one clean interface.</p>
-        <div class="anchor-links">
+        <span class="eyebrow" data-reveal>Features</span>
+        <h1 data-motion-text>Everything you need<br>to route and resolve privately.</h1>
+        <p class="lead" data-reveal data-reveal-delay="0.16">M.2.H VPN &amp; DNS combines multi-protocol tunnel racing, Double-Hop routing, BYOS profiles and a standalone encrypted DNS engine behind one clean interface.</p>
+        <div class="anchor-links" data-reveal data-reveal-delay="0.24">
           <a href="#routing">Tunnel routing</a>
           <a href="#dns">DNS Shield</a>
           <a href="#privacy">Privacy architecture</a>
@@ -74,10 +74,10 @@
 
     <section class="section" id="routing">
       <div class="container">
-        <div class="split">
+        <div class="split" data-reveal>
           <div>
             <span class="eyebrow">Tunnel routing</span>
-            <h2>Pick a location — or let the fastest verified path win.</h2>
+            <h2 data-motion-text>Pick a location — or let the<br>fastest verified path win.</h2>
             <p>Locations come from the signed server directory, and every candidate is measured before it is used. When a tunnel stalls, M.2.H can heal by swapping paths without restarting the TUN interface.</p>
             <ul class="check-list">
               <li><strong>Adaptive Hyper-Race:</strong> candidates across protocols are raced over pinned loopback probes and the healthiest path is selected.</li>
@@ -106,7 +106,7 @@
 
     <section class="section section-alt" id="dns">
       <div class="container">
-        <div class="split split-reverse">
+        <div class="split split-reverse" data-reveal>
           <div class="split-visual">
             <div class="hero-panel">
               <p class="panel-sub">DNS SHIELD — LOCAL ENGINE</p>
@@ -129,7 +129,7 @@
           </div>
           <div>
             <span class="eyebrow">DNS Shield</span>
-            <h2>Encrypted DNS that runs beside your VPN.</h2>
+            <h2 data-motion-text>Encrypted DNS that runs<br>beside your VPN.</h2>
             <p>DNS Shield is a standalone Rust engine inside the app. It can resolve over DNS-over-QUIC, DNS-over-HTTPS or DNS-over-TLS and route only DNS traffic through a minimal split route — no default route required.</p>
             <ul class="check-list">
               <li><strong>Encrypted upstreams:</strong> pick from preset resolvers such as AdGuard, Control D, Cloudflare, Quad9, Google Public DNS or DNS4EU, or supply a custom DoH/DoQ/DoT endpoint.</li>
@@ -138,8 +138,8 @@
               <li><strong>Visible activity:</strong> a live query feed and local query ring let you inspect what your device is resolving.</li>
             </ul>
             <div class="btn-row">
-              <a class="btn btn-secondary" href="/security">How it is secured</a>
-              <a class="btn btn-ghost" href="/privacy">What leaves your device</a>
+              <a class="btn btn-secondary" href="/security">How it is secured <span class="arrow" aria-hidden="true">&rarr;</span></a>
+              <a class="btn btn-ghost" href="/privacy">What leaves your device <span class="arrow" aria-hidden="true">&rarr;</span></a>
             </div>
           </div>
         </div>
@@ -149,37 +149,37 @@
     <section class="section" id="privacy">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Privacy architecture</span>
-          <h2>No account. No profile. No advertising ID.</h2>
-          <p>Privacy is a product constraint, not a settings toggle. The app is built so there is nothing to monetise and little to leak.</p>
+          <span class="eyebrow" data-reveal>Privacy architecture</span>
+          <h2 data-motion-text>No account. No profile.<br>No advertising ID.</h2>
+          <p data-reveal data-reveal-delay="0.16">Privacy is a product constraint, not a settings toggle. The app is built so there is nothing to monetise and little to leak.</p>
         </div>
-        <div class="grid grid-3">
-          <article class="card">
+        <div class="grid grid-3" data-reveal-group>
+          <article class="card" data-reveal-item>
             <span class="card-kicker">01 · Identity</span>
             <h3>Nothing to sign up for</h3>
             <p>No email, phone number, account or subscription is required. The app does not create a device fingerprint or install an advertising ID.</p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-kicker">02 · Telemetry</span>
             <h3>No analytics SDKs</h3>
             <p>No Google Play Services, Firebase, crash reporter, advertising SDK or hidden tracking endpoint is bundled. The dependency list is public.</p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-kicker">03 · Storage</span>
             <h3>Local by default</h3>
             <p>Preferences, directory cache, DNS overrides and diagnostic reports stay on the device. BYOS profiles live in an encrypted vault.</p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-kicker">04 · Diagnostics</span>
             <h3>Privacy-safe reports</h3>
             <p>Connection diagnostics mask client IPs to a /24, redact credentials and keys, and are only shared when you choose to export them.</p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-kicker">05 · Network</span>
             <h3>Minimal, documented endpoints</h3>
             <p>Every network destination is listed in the privacy policy: chosen VPN servers, chosen DNS resolvers, connectivity probes, blocklist hosts and the official <code>m2hvpn.m2hwebsolution.in</code> metadata origin.</p>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-kicker">06 · Verification</span>
             <h3>Signed metadata</h3>
             <p>The directory is verified with Ed25519 before use, and release builds pin the Android signing certificate in the native gate.</p>
@@ -191,11 +191,11 @@
     <section class="section section-alt" id="platforms">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Platform control</span>
-          <h2>Native enforcement where it matters.</h2>
+          <span class="eyebrow" data-reveal>Platform control</span>
+          <h2 data-motion-text>Native enforcement<br>where it matters.</h2>
         </div>
-        <div class="grid grid-3">
-          <article class="card">
+        <div class="grid grid-3" data-reveal-group>
+          <article class="card" data-reveal-item>
             <span class="card-kicker">Android</span>
             <h3>VpnService, done properly</h3>
             <ul class="check-list">
@@ -208,7 +208,7 @@
               <li>No <code>QUERY_ALL_PACKAGES</code> permission</li>
             </ul>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-kicker">Windows</span>
             <h3>Recoverable desktop routing</h3>
             <ul class="check-list">
@@ -220,7 +220,7 @@
               <li>Ed25519-signed release integrity seal</li>
             </ul>
           </article>
-          <article class="card">
+          <article class="card" data-reveal-item>
             <span class="card-kicker">macOS</span>
             <h3>Prepared for later</h3>
             <ul class="check-list">
@@ -236,15 +236,15 @@
 
     <section class="section">
       <div class="container">
-        <div class="cta-band">
+        <div class="cta-band" data-reveal>
           <svg class="doodle cta-doodle" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/doodles.svg#d-shield-key" width="64" height="64"></use></svg>
           <div>
-            <h2>Inspect the directory. Verify the release.</h2>
+            <h2 data-motion-text>Inspect the directory.<br>Verify the release.</h2>
             <p>The live directory page shows the same signed manifest the app consumes, and the release page publishes checksums and signing identity.</p>
           </div>
           <div class="btn-row">
-            <a class="btn btn-primary" href="/directory">View signed directory</a>
-            <a class="btn btn-secondary" href="/releases">View releases</a>
+            <a class="btn btn-primary" href="/directory">View signed directory <span class="arrow" aria-hidden="true">&rarr;</span></a>
+            <a class="btn btn-secondary" href="/releases">View releases <span class="arrow" aria-hidden="true">&rarr;</span></a>
           </div>
         </div>
       </div>

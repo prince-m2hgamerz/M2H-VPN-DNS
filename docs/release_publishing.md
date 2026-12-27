@@ -29,7 +29,7 @@ Runtime behaviour (`rust_core/src/directory_registry.rs`, `rust_core/src/integri
 
 ## Signed release feed
 
-`version.json` and `version.sig` at the repository root, `public/`, `public/m2h/`, `public/data/` and `public/updates/` are byte-identical copies. Current feed: version `1.1.4`, build `6`, `release_utc` `2026-12-27T07:05:49Z`, `deadline_utc` `2027-12-31T23:59:59Z`, Android download URL `https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/download/v1.1.4/m2h-vpndns-v1.1.4-arm64-v8a.apk` (the `v1.1.4` GitHub Release).
+`version.json` and `version.sig` at the repository root, `public/`, `public/m2h/`, `public/data/` and `public/updates/` are byte-identical copies. Current feed: version `1.1.5`, build `7`, `release_utc` `2026-12-27T07:43:31Z`, `deadline_utc` `2027-12-31T23:59:59Z`, Android download URL `https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/download/v1.1.5/m2h-vpndns-v1.1.5-arm64-v8a.apk` (the `v1.1.5` GitHub Release).
 
 To regenerate, re-sign, verify and stage every mirror:
 
@@ -89,14 +89,14 @@ If Git deployments ever serve 404s for clean URLs (`/privacy`, `/releases`) or o
 
 ## Android release
 
-Verified release artifact: `dist/releases/v1.1.4/android/m2h-vpndns-v1.1.4-arm64-v8a.apk`  
-Published on GitHub Releases: `https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/tag/v1.1.4` (signed APK + `SHA256SUMS-android.txt`).
+Verified release artifact: `dist/releases/v1.1.5/android/m2h-vpndns-v1.1.5-arm64-v8a.apk`  
+Published on GitHub Releases: `https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/tag/v1.1.5` (signed APK + `SHA256SUMS-android.txt`).
 
 | Field | Value |
 | --- | --- |
-| Size | 93,977,219 bytes (89.6 MB) |
-| SHA-256 | `7401600676cd766cc5c127805137967c70e87b0d25df788f901fca360724a265` |
-| Package / version | `com.m2hwebsolution.vpndns` / `1.1.4` (versionCode 6) |
+| Size | 93,977,047 bytes (89.6 MB) |
+| SHA-256 | `49e730c68b556785a56f26edde0ea2213f7c620facedd54a2a7dcd6e4ec3c2c7` |
+| Package / version | `com.m2hwebsolution.vpndns` / `1.1.5` (versionCode 7) |
 | SDK | minSdk 24, targetSdk 36, compileSdk 37 |
 | Native ABI | `arm64-v8a` only (7 native `.so` files, all 16 KB ELF LOAD-aligned and `zipalign -P 16` verified) |
 | Signing cert | `app/android/m2h-release.jks`, alias `m2h-release`, `CN=M.2.H VPN and DNS, OU=M.2.H, O=M2H Web Solution, L=Private, ST=Private, C=IN` |

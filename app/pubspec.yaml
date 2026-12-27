@@ -1,7 +1,7 @@
 name: m2h_vpn_dns
 description: "M.2.H VPN & DNS - privacy-first, multi-hop VPN client and DNS shield for Android, Windows and macOS."
 publish_to: 'none'
-version: 1.1.4+6
+version: 1.1.5+7
 
 environment:
   sdk: ^3.14.0

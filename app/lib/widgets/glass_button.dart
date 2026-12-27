@@ -34,19 +34,19 @@ class GlassButton extends StatelessWidget {
     final Color borderColor;
     switch (variant) {
       case GlassButtonVariant.primary:
-        background = AppColors.activeFill;
-        foreground = AppColors.onActive;
-        borderColor = AppColors.activeFill;
+        background = AppColors.isLight ? AppColors.olive : AppColors.lemon;
+        foreground = AppColors.isLight ? AppColors.cream : AppColors.night;
+        borderColor = background;
       case GlassButtonVariant.danger:
         background = AppColors.alert.withValues(alpha: 0.14);
         foreground = AppColors.ink;
         borderColor = AppColors.activeHairline;
       case GlassButtonVariant.quiet:
-        background = AppColors.isLight
-            ? AppColors.paper.withValues(alpha: 0.72)
-            : AppColors.subtle;
+        background = AppColors.isLight ? AppColors.sage : AppColors.subtle;
         foreground = AppColors.ink;
-        borderColor = AppColors.activeHairline;
+        borderColor = AppColors.isLight
+            ? const Color(0x85FFFFFF)
+            : AppColors.activeHairline;
     }
 
     return Opacity(

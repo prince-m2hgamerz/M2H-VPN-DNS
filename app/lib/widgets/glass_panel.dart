@@ -9,7 +9,7 @@ class GlassPanel extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(20),
-    this.radius = 22,
+    this.radius = 24,
     this.blurSigma = 0,
     this.tint,
     this.border,
@@ -34,7 +34,7 @@ class GlassPanel extends StatelessWidget {
         (elevated
             ? AppColors.heroSurface
             : light
-            ? AppColors.paper.withValues(alpha: 0.78)
+            ? AppColors.surface
             : AppColors.surface);
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -43,10 +43,10 @@ class GlassPanel extends StatelessWidget {
             ? [
                 BoxShadow(
                   color: AppColors.night.withValues(
-                    alpha: light ? (elevated ? 0.14 : 0.06) : 0.30,
+                    alpha: light ? (elevated ? 0.12 : 0.04) : 0.30,
                   ),
-                  blurRadius: elevated ? 32 : 18,
-                  offset: Offset(0, elevated ? 16 : 8),
+                  blurRadius: elevated ? 32 : 12,
+                  offset: Offset(0, elevated ? 14 : 4),
                 ),
               ]
             : null,
@@ -63,6 +63,8 @@ class GlassPanel extends StatelessWidget {
                 Border.all(
                   color: elevated
                       ? AppColors.activeHairline
+                      : light
+                      ? const Color(0x85FFFFFF)
                       : AppColors.hairline,
                   width: 1,
                 ),
@@ -106,15 +108,13 @@ class GlassChrome extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: BackdropFilter(
           filter: ImageFilter.blur(
-            sigmaX: 18,
-            sigmaY: 18,
+            sigmaX: 12,
+            sigmaY: 12,
             tileMode: TileMode.clamp,
           ),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: light
-                  ? AppColors.paper.withValues(alpha: 0.78)
-                  : AppColors.night.withValues(alpha: 0.76),
+              color: AppColors.dockSurface,
               borderRadius: borderRadius,
               border: Border.all(
                 color: light

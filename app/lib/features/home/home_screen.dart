@@ -519,9 +519,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 VText(
                                   'M.2.H',
                                   style: AppTypography.display(
-                                    17,
-                                    FontWeight.w700,
-                                    letterSpacing: -0.3,
+                                    18.5,
+                                    FontWeight.w800,
+                                    letterSpacing: -0.65,
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -1216,12 +1216,15 @@ class _WebsiteNightPipeline extends StatelessWidget {
             color: cream.withValues(alpha: 0.7),
           ),
           const SizedBox(height: 14),
-          TwoToneHeadline(
-            primary: 'Signed bytes, ',
-            secondary: 'not just a padlock.',
-            fontSize: 28,
-            primaryColor: cream,
-            secondaryColor: cream.withValues(alpha: 0.56),
+          GaiaLineReveal(
+            motion: motionEnabled,
+            child: TwoToneHeadline(
+              primary: 'Signed bytes, ',
+              secondary: 'not just a padlock.',
+              fontSize: 28,
+              primaryColor: cream,
+              secondaryColor: cream.withValues(alpha: 0.56),
+            ),
           ),
           const SizedBox(height: 16),
           WebsiteCheckItem(
@@ -1559,16 +1562,18 @@ class _DestinationBar extends StatelessWidget {
           child: Container(
             padding: const EdgeInsetsDirectional.fromSTEB(14, 11, 6, 11),
             decoration: BoxDecoration(
-              color: light
-                  ? AppColors.heroSurface.withValues(alpha: 0.82)
-                  : AppColors.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.activeHairline),
+              color: light ? AppColors.surface : AppColors.surface,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: light
+                    ? const Color(0x85FFFFFF)
+                    : AppColors.activeHairline,
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.night.withValues(alpha: light ? 0.06 : 0.26),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
+                  color: AppColors.night.withValues(alpha: light ? 0.05 : 0.26),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),

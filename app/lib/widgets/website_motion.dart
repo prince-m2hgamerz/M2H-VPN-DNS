@@ -59,6 +59,69 @@ class WebsiteEyebrow extends StatelessWidget {
   }
 }
 
+/// Gaia masked line-by-line entrance matching `[data-motion-text] .line`.
+class GaiaLineReveal extends StatefulWidget {
+  const GaiaLineReveal({
+    super.key,
+    required this.child,
+    this.delay = Duration.zero,
+    this.duration = const Duration(milliseconds: 780),
+    this.motion = true,
+  });
+
+  final Widget child;
+  final Duration delay;
+  final Duration duration;
+  final bool motion;
+
+  @override
+  State<GaiaLineReveal> createState() => _GaiaLineRevealState();
+}
+
+class _GaiaLineRevealState extends State<GaiaLineReveal> {
+  bool _shown = false;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.motion) {
+      _shown = true;
+      return;
+    }
+    _timer = Timer(widget.delay, () {
+      if (mounted) setState(() => _shown = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final disableAnimations =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final effectiveDuration =
+        !widget.motion || disableAnimations ? Duration.zero : widget.duration;
+    return ClipRect(
+      child: AnimatedSlide(
+        offset: _shown || disableAnimations ? Offset.zero : const Offset(0, 1.05),
+        duration: effectiveDuration,
+        curve: kWebsiteEaseOut,
+        child: AnimatedOpacity(
+          opacity: _shown || disableAnimations ? 1.0 : 0.0,
+          duration: effectiveDuration,
+          curve: kWebsiteEaseOut,
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
 /// Two-tone Figtree display headline matching `<h1>...<span class="tone">...</span></h1>`.
 class TwoToneHeadline extends StatelessWidget {
   const TwoToneHeadline({
@@ -69,6 +132,7 @@ class TwoToneHeadline extends StatelessWidget {
     this.textAlign = TextAlign.start,
     this.primaryColor,
     this.secondaryColor,
+    this.motion = false,
   });
 
   final String primary;
@@ -77,6 +141,7 @@ class TwoToneHeadline extends StatelessWidget {
   final TextAlign textAlign;
   final Color? primaryColor;
   final Color? secondaryColor;
+  final bool motion;
 
   @override
   Widget build(BuildContext context) {
@@ -84,10 +149,10 @@ class TwoToneHeadline extends StatelessWidget {
     final sText = AppLocale.tr(secondary);
     final pStyle = AppTypography.display(
       fontSize,
-      FontWeight.w500,
+      FontWeight.w600,
       color: primaryColor ?? AppColors.ink,
-      height: AppLocale.isDari ? 1.35 : 1.04,
-      letterSpacing: AppLocale.isDari ? 0 : -0.035 * fontSize,
+      height: AppLocale.isDari ? 1.35 : 1.02,
+      letterSpacing: AppLocale.isDari ? 0 : -0.042 * fontSize,
     ).copyWith(
       fontFamily: AppLocale.isDari ? 'Vazirmatn' : AppTypography.displayFamily,
     );
@@ -367,92 +432,118 @@ class PopoutVerificationCard extends StatelessWidget {
           offset: shown ? Offset.zero : const Offset(0.10, -0.14),
           duration: duration,
           curve: kWebsiteEaseOut,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-            decoration: BoxDecoration(
-              color: AppColors.cream,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: const Color(0x2E686E4E),
-              ),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x291D1D1B),
-                  blurRadius: 4,
-                  offset: Offset(0, 2),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.cream,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: const Color(0x2E686E4E),
                 ),
-                BoxShadow(
-                  color: Color(0x3D1D1D1B),
-                  blurRadius: 48,
-                  offset: Offset(0, 24),
-                ),
-              ],
-            ),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  right: -2,
-                  top: -2,
-                  child: Transform.rotate(
-                    angle: 8 * math.pi / 180,
-                    child: const WebsiteDoodle(
-                      kind: WebsiteDoodleKind.shield,
-                      size: 40,
-                      inkColor: AppColors.night,
-                    ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x291D1D1B),
+                    blurRadius: 4,
+                    offset: Offset(0, 2),
                   ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const WebsiteEyebrow(
-                      'On-device check',
-                      color: Color(0xFF55564B),
-                      ruleWidth: 22,
-                      fontSize: 9.5,
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
+                  BoxShadow(
+                    color: Color(0x3D1D1D1B),
+                    blurRadius: 48,
+                    offset: Offset(0, 24),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: 8,
+                    child: Row(
                       children: [
-                        Text(
-                          '$nodeCount',
-                          style: AppTypography.display(
-                            46,
-                            FontWeight.w500,
-                            color: AppColors.night,
-                            height: 0.92,
-                            letterSpacing: -2.4,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
                         Expanded(
-                          child: VText(
-                            'signed entries',
-                            style: AppTypography.ui(
-                              12.5,
-                              FontWeight.w500,
-                              color: Color(0xFF5A5B48),
-                            ),
-                          ),
+                          flex: 2,
+                          child: Container(color: AppColors.lemon),
+                        ),
+                        Expanded(
+                          flex: 1,
+                          child: Container(color: AppColors.lemonTint),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    VText(
-                      metaText,
-                      style: AppTypography.ui(
-                        12,
-                        FontWeight.w400,
-                        color: const Color(0xFF5A5B48),
-                        height: 1.48,
-                      ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          right: -2,
+                          top: -2,
+                          child: Transform.rotate(
+                            angle: 8 * math.pi / 180,
+                            child: const WebsiteDoodle(
+                              kind: WebsiteDoodleKind.shield,
+                              size: 40,
+                              inkColor: AppColors.night,
+                            ),
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const WebsiteEyebrow(
+                              'On-device check',
+                              color: Color(0xFF55564B),
+                              ruleWidth: 22,
+                              fontSize: 9.5,
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Text(
+                                  '$nodeCount',
+                                  style: AppTypography.display(
+                                    46,
+                                    FontWeight.w500,
+                                    color: AppColors.night,
+                                    height: 0.92,
+                                    letterSpacing: -2.4,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: VText(
+                                    'signed entries',
+                                    style: AppTypography.ui(
+                                      12.5,
+                                      FontWeight.w500,
+                                      color: Color(0xFF5A5B48),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            VText(
+                              metaText,
+                              style: AppTypography.ui(
+                                12,
+                                FontWeight.w400,
+                                color: const Color(0xFF5A5B48),
+                                height: 1.48,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -544,22 +635,17 @@ class ScrollTickRail extends StatelessWidget {
 class _TickRailPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final linePaint = Paint()
-      ..color = AppColors.cream.withValues(alpha: 0.30)
-      ..strokeWidth = 1;
-    canvas.drawLine(
-      Offset(size.width - 1, 8),
-      Offset(size.width - 1, size.height - 8),
-      linePaint,
-    );
     final tickPaint = Paint()
-      ..color = AppColors.cream.withValues(alpha: 0.55)
+      ..color = AppColors.cream.withValues(alpha: 0.35)
       ..strokeWidth = 1;
-    for (double y = 12; y <= size.height - 12; y += 14) {
-      final isMajor = ((y - 12) ~/ 14) % 3 == 0;
+    const count = 25;
+    final step = (size.height - 16) / (count - 1);
+    for (int i = 0; i < count; i++) {
+      final y = 8 + i * step;
+      final isMajor = i % 4 == 0;
       canvas.drawLine(
-        Offset(size.width - (isMajor ? 10 : 6), y),
-        Offset(size.width - 1, y),
+        Offset(size.width - (isMajor ? 16 : 8), y),
+        Offset(size.width, y),
         tickPaint,
       );
     }
