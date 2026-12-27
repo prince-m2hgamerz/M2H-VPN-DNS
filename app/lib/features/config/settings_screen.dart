@@ -498,23 +498,58 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ],
                     const SizedBox(height: 8),
-                    GlassButton(
-                      label: 'Delete server telemetry data',
-                      icon: Icons.delete_outline_rounded,
-                      busy: telemetry.busy,
-                      onPressed: telemetry.busy
-                          ? null
-                          : () async {
-                              final sent = await telemetry!
-                                  .withdrawAndDeleteServerData();
-                              if (mounted) {
-                                setState(() {
-                                  _notice = sent
-                                      ? 'Deletion request sent & local consent reset.'
-                                      : 'Local consent reset and Device ID rotated.';
-                                });
-                              }
-                            },
+                    Row(
+                      children: [
+                        if (telemetry.consentTelemetry) ...[
+                          Expanded(
+                            child: GlassButton(
+                              label: 'Sync now',
+                              icon: Icons.sync_rounded,
+                              busy: telemetry.busy,
+                              onPressed: telemetry.busy
+                                  ? null
+                                  : () async {
+                                      final t = telemetry!;
+                                      final ok = await t.sendHeartbeatNow();
+                                      if (t.consentDnsAnalytics) {
+                                        await t.flushDnsAnalyticsBatch();
+                                      }
+                                      if (mounted) {
+                                        setState(() {
+                                          _notice = ok
+                                              ? 'Heartbeat synced to Admin Dashboard.'
+                                              : (t.lastSyncError ??
+                                                  'Unable to reach Admin Dashboard.');
+                                        });
+                                      }
+                                    },
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Expanded(
+                          child: GlassButton(
+                            label: telemetry.consentTelemetry
+                                ? 'Delete data'
+                                : 'Delete server telemetry data',
+                            icon: Icons.delete_outline_rounded,
+                            busy: telemetry.busy,
+                            onPressed: telemetry.busy
+                                ? null
+                                : () async {
+                                    final sent = await telemetry!
+                                        .withdrawAndDeleteServerData();
+                                    if (mounted) {
+                                      setState(() {
+                                        _notice = sent
+                                            ? 'Deletion request sent & local consent reset.'
+                                            : 'Local consent reset and Device ID rotated.';
+                                      });
+                                    }
+                                  },
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

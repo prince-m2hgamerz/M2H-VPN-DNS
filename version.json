@@ -1,10 +1,10 @@
 {
-    "latest_version":  "1.1.7",
-    "release_utc":  "2026-12-27T12:25:20Z",
+    "latest_version":  "1.1.8",
+    "release_utc":  "2026-12-27T13:04:43Z",
     "deadline_utc":  "2027-12-31T23:59:59Z",
     "release_page_url":  "https://m2hvpn.m2hwebsolution.in/releases",
-    "android_download_url":  "https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/download/v1.1.7/m2h-vpndns-v1.1.7-arm64-v8a.apk",
+    "android_download_url":  "https://github.com/prince-m2hgamerz/M2H-VPN-DNS/releases/download/v1.1.8/m2h-vpndns-v1.1.8-arm64-v8a.apk",
     "windows_download_url":  "",
-    "latest_build":  9,
-    "notes_en":  "M.2.H VPN \u0026 DNS 1.1.7 adds optional, default-off operational telemetry and aggregate DNS diagnostics with instant consent withdrawal and server data deletion."
+    "latest_build":  10,
+    "notes_en":  "M.2.H VPN \u0026 DNS 1.1.8 refines opt-in VPN \u0026 DNS Shield live diagnostics with a manual Sync now check, hostname normalization, and real-time admin dashboard heartbeats."
 }

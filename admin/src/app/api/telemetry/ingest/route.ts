@@ -35,6 +35,8 @@ const TelemetryEventSchema = z.discriminatedUnion("kind", [
     auto_heal_count: z.number().int().nonnegative().max(10000).default(0),
     consent_telemetry: z.literal(true),
     consent_dns_analytics: z.boolean().default(false),
+    dns_status: z.enum(["connected", "disconnected"]).optional(),
+    dns_protocol: z.enum(["doh", "dot", "doq"]).nullable().optional(),
     policy_version: z.string().max(40),
     tx_bytes: z.number().int().nonnegative().default(0),
     rx_bytes: z.number().int().nonnegative().default(0),
@@ -56,7 +58,8 @@ const TelemetryEventSchema = z.discriminatedUnion("kind", [
         z.object({
           domain: z
             .string()
-            .regex(/^[a-zA-Z0-9.-]{1,253}\.[a-zA-Z]{2,24}$/),
+            .transform((s) => s.trim().toLowerCase().replace(/\.+$/, ""))
+            .pipe(z.string().regex(/^[a-zA-Z0-9.-]{1,253}\.[a-zA-Z]{2,24}$/)),
           total_count: z.number().int().positive().max(10000),
           blocked_count: z.number().int().nonnegative().max(10000),
           category: z.string().max(40).default("general"),
@@ -93,6 +96,7 @@ export async function POST(req: Request) {
     headerKey.length !== configuredKey.length ||
     !crypto.timingSafeEqual(Buffer.from(headerKey), Buffer.from(configuredKey))
   ) {
+    console.warn("[telemetry] 401 unauthorized request");
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -203,6 +207,8 @@ export async function POST(req: Request) {
           vpn_status: body.vpn_status,
           selected_server_id: body.selected_server_id,
           protocol: body.protocol,
+          dns_status: body.dns_status ?? "disconnected",
+          dns_protocol: body.dns_protocol ?? null,
           consent_telemetry: true,
           consent_dns_analytics: body.consent_dns_analytics,
           policy_version: body.policy_version,
@@ -231,6 +237,9 @@ export async function POST(req: Request) {
         withdrawn_at: null,
       });
 
+      console.info(
+        `[telemetry] accepted device_heartbeat platform=${body.platform} vpn=${body.vpn_status} dns=${body.dns_status ?? "unknown"}`,
+      );
       return NextResponse.json({ accepted: true, sessionId: activeSessionId });
     }
 
@@ -292,6 +301,9 @@ export async function POST(req: Request) {
         );
       }
       await batch.commit();
+      console.info(
+        `[telemetry] accepted dns_aggregate_batch proto=${body.protocol} domains=${body.domains.length} queries=${totalQueries}`,
+      );
       return NextResponse.json({ accepted: true });
     }
 
@@ -342,9 +354,8 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ error: "Unsupported kind" }, { status: 400 });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Invalid telemetry payload" },
-      { status: 400 },
-    );
+    const msg = err instanceof Error ? err.message : "Invalid telemetry payload";
+    console.warn("[telemetry] rejected payload:", msg.slice(0, 240));
+    return NextResponse.json({ error: msg }, { status: 400 });
   }
 }

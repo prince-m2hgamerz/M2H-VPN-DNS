@@ -67,6 +67,7 @@ class TelemetryController extends ChangeNotifier {
   bool _busy = false;
   DateTime? _lastSyncedAt;
   String? _lastSyncError;
+  String _lastDnsPhase = 'disconnected';
 
   TunnelPhase _lastTunnelPhase = TunnelPhase.disconnected;
   int _sessionTxBytes = 0;
@@ -254,10 +255,18 @@ class TelemetryController extends ChangeNotifier {
 
   void _onDnsChanged() {
     _syncTimersAndDnsSubscription();
+    final dnsPhase = _dnsShield.phase;
+    if (dnsPhase != _lastDnsPhase) {
+      _lastDnsPhase = dnsPhase;
+      if (_consentTelemetry &&
+          (dnsPhase == 'connected' || dnsPhase == 'disconnected')) {
+        unawaited(sendHeartbeatNow());
+      }
+    }
   }
 
   void _syncTimersAndDnsSubscription() {
-    if (_consentTelemetry && _tunnel.isConnected) {
+    if (_consentTelemetry && (_tunnel.isConnected || _dnsShield.isConnected)) {
       _heartbeatTimer ??= Timer.periodic(
         const Duration(seconds: 15),
         (_) => unawaited(sendHeartbeatNow()),
@@ -270,7 +279,7 @@ class TelemetryController extends ChangeNotifier {
     if (_consentTelemetry && _consentDnsAnalytics && _dnsShield.isConnected) {
       _dnsShield.acquireTelemetry(_dnsTelemetryOwner);
       _dnsBatchTimer ??= Timer.periodic(
-        const Duration(seconds: 25),
+        const Duration(seconds: 15),
         (_) => unawaited(flushDnsAnalyticsBatch()),
       );
     } else {
@@ -281,7 +290,12 @@ class TelemetryController extends ChangeNotifier {
   }
 
   Future<bool> sendHeartbeatNow() async {
-    if (!_consentTelemetry || _deviceId.isEmpty || !endpointConfigured) {
+    if (!_consentTelemetry || _deviceId.isEmpty) {
+      return false;
+    }
+    if (!endpointConfigured) {
+      _lastSyncError = 'Telemetry endpoint key not configured in this build.';
+      notifyListeners();
       return false;
     }
 
@@ -293,12 +307,20 @@ class TelemetryController extends ChangeNotifier {
       _ => 'disconnected',
     };
 
-    final selectedId = _preferences.value.selectedNodeId.isNotEmpty
+    final rawSelectedId = _preferences.value.selectedNodeId.isNotEmpty
         ? _preferences.value.selectedNodeId
         : (status?.location.isNotEmpty == true ? status!.location : null);
-    final serverName = (status?.exitCountry != null && status?.exitCity != null)
-        ? '${status!.exitCountry} · ${status.exitCity}'
-        : (status?.location.isNotEmpty == true ? status!.location : null);
+    final selectedId = _truncate(rawSelectedId, 64);
+
+    final rawServerName =
+        (status?.exitCountry != null && status?.exitCity != null)
+            ? '${status!.exitCountry} · ${status.exitCity}'
+            : (status?.location.isNotEmpty == true ? status!.location : null);
+    final serverName = _truncate(rawServerName, 120);
+
+    final rawError = phase == TunnelPhase.error
+        ? (_tunnel.snapshot.message ?? _tunnel.snapshot.errorCode)
+        : null;
 
     final payload = <String, dynamic>{
       'kind': 'device_heartbeat',
@@ -308,6 +330,10 @@ class TelemetryController extends ChangeNotifier {
       'os_version': _safeOsVersion(),
       'app_version': AppConfig.version,
       'vpn_status': vpnStatus,
+      'dns_status': _dnsShield.isConnected ? 'connected' : 'disconnected',
+      'dns_protocol': _dnsShield.isConnected
+          ? normalizeDnsProtocol(_dnsShield.transport)
+          : null,
       'selected_server_id': selectedId,
       'server_name': serverName,
       'protocol': normalizeProtocol(status?.protocol),
@@ -319,9 +345,7 @@ class TelemetryController extends ChangeNotifier {
       'policy_version': _policyVersion,
       'tx_bytes': _sessionTxBytes,
       'rx_bytes': _sessionRxBytes,
-      'last_error': phase == TunnelPhase.error
-          ? (_tunnel.snapshot.message ?? _tunnel.snapshot.errorCode)
-          : null,
+      'last_error': _truncate(rawError, 180),
     };
 
     final res = await _postJson(payload);
@@ -365,7 +389,7 @@ class TelemetryController extends ChangeNotifier {
 
     for (final entry in freshEvents) {
       if (entry.seq > _lastDnsSeq) _lastDnsSeq = entry.seq;
-      final host = entry.domain.trim().toLowerCase();
+      final host = entry.domain.trim().toLowerCase().replaceAll(RegExp(r'\.+$'), '');
       if (!_hostnameRegex.hasMatch(host)) continue;
 
       final bucket = domainMap.putIfAbsent(host, () => _DomainBucket());
@@ -473,6 +497,13 @@ class TelemetryController extends ChangeNotifier {
     } finally {
       client.close(force: false);
     }
+  }
+
+  static String? _truncate(String? raw, int maxLen) {
+    if (raw == null || raw.isEmpty) return null;
+    final clean = raw.trim();
+    if (clean.length <= maxLen) return clean;
+    return clean.substring(0, maxLen);
   }
 
   static String? normalizeProtocol(String? raw) {
